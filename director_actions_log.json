@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1795973245969",
+      "ts": "2026-11-29T17:27:25.969972+00:00",
+      "time_local": "10:27:25",
+      "user_login": "swat9248",
+      "full_name": "@swat9248 (Партнёр Офиса)",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "nlu_notebooklm_research",
+      "project": "Личный Офис: @swat9248",
+      "summary": "Исполнен запрос (#141): Так я тебе сейчас скину бизнес-план по моему проекту , изучи его, изучи нишу и внеси корректировки",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1795973219054",
       "ts": "2026-11-29T17:26:59.054362+00:00",
       "time_local": "10:26:59",
@@ -1523,5 +1536,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-11-29T17:26:59.054362+00:00"
+  "updated_at": "2026-11-29T17:27:25.969972+00:00"
 }
