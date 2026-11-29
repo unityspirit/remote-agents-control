@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1795972652690",
+      "ts": "2026-11-29T17:17:32.690823+00:00",
+      "time_local": "10:17:32",
+      "user_login": "unityspiritpartners",
+      "full_name": "Власлав (Главный Штаб)",
+      "bot_username": "Личный бот",
+      "director_name": "Тим",
+      "action_type": "media_saved",
+      "project": "Главный Штаб",
+      "summary": "Сохранено вложение @unityspiritpartners: 01_Необработанное/media/tg_8358_GATE_Project_Comprehensive_Strategy.docx",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1795971037718",
       "ts": "2026-11-29T16:50:37.718225+00:00",
       "time_local": "09:50:37",
@@ -1484,5 +1497,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-11-29T16:50:37.718225+00:00"
+  "updated_at": "2026-11-29T17:17:32.690823+00:00"
 }
