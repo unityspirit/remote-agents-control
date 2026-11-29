@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1795970659071",
+      "ts": "2026-11-29T16:44:19.071466+00:00",
+      "time_local": "09:44:19",
+      "user_login": "swat9248",
+      "full_name": "@swat9248 (Партнёр Офиса)",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "nlu_follow_up_step",
+      "project": "Личный Офис: @swat9248",
+      "summary": "Исполнен запрос (#-): Выполни конкретный Шаг #1 и дай готовый результат по запросу: Что ты можешь ?",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1795969284751",
       "ts": "2026-11-29T16:21:24.750963+00:00",
       "time_local": "09:21:24",
@@ -1445,5 +1458,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-11-29T16:21:24.750963+00:00"
+  "updated_at": "2026-11-29T16:44:19.071466+00:00"
 }
