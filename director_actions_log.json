@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1795969284751",
+      "ts": "2026-11-29T16:21:24.750963+00:00",
+      "time_local": "09:21:24",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "Личный бот",
+      "director_name": "Тим",
+      "action_type": "nlu_notebooklm_research",
+      "project": "Traffic",
+      "summary": "Исполнен запрос (#139): http://FTD.team\nИзучи и создай план для нас как мы можем делать тоже самое",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1795969016771",
       "ts": "2026-11-29T16:16:56.771839+00:00",
       "time_local": "09:16:56",
@@ -1432,5 +1445,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-11-29T16:16:56.771839+00:00"
+  "updated_at": "2026-11-29T16:21:24.750963+00:00"
 }
