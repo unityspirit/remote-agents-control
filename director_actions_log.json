@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1795968794790",
+      "ts": "2026-11-29T16:13:14.790522+00:00",
+      "time_local": "09:13:14",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "Личный бот",
+      "director_name": "Тим",
+      "action_type": "nlu_notebooklm_research",
+      "project": "Traffic",
+      "summary": "Исполнен запрос (#138): Практикум для селлеров в Москве\nhttps://dmitri-kovpak.online/?tgclid=ozlH9VHANg5E7Fg_OAtX-4jrZTr7uEOA-045Ey2hQGk",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1795948634249",
       "ts": "2026-11-29T10:37:14.249909+00:00",
       "time_local": "03:37:14",
@@ -1406,5 +1419,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-11-29T10:37:14.249909+00:00"
+  "updated_at": "2026-11-29T16:13:14.790522+00:00"
 }
