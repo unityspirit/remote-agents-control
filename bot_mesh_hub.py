@@ -2,8 +2,8 @@
 """
 Global Spirit Group ★ Unified Inter-Bot & Main Office Mesh Hub (v34.2)
 
-Connects all personal Director bots (such as @lermontovplusbot and future member
-bots) two-way with:
+Connects @unitybusinessbot (and any active optional personal Director bots)
+two-way with:
   1. Main Office live state (crm_data.json, office_memory.json, team_telemetry.json,
      and recent GitHub Issues scoped by strict user project isolation).
   2. Each other (Bot A <-> Bot B) under @unityspiritpartners governance via
@@ -74,7 +74,7 @@ def ensure_bridge_shape(obj):
         "updated_at": obj.get("updated_at") or _utc_now(),
         "bridges": bridges,
         "requests": requests[-120:],
-        "delivered_report_ids": delivered[-150:],
+        "delivered_report_ids": delivered[-500:],
     }
 
 
@@ -140,8 +140,11 @@ def save_bridge_mutated(ctx, mutator_fn, commit_msg="Update inter-bot bridge reg
         updated = mutator_fn(shaped)
         final_obj = ensure_bridge_shape(updated if isinstance(updated, dict) else shaped)
         final_obj["updated_at"] = _utc_now()
+        if isinstance(cur, dict):
+            cur.clear()
+            cur.update(final_obj)
         result_box["obj"] = final_obj
-        return final_obj
+        return True
 
     ctx["mutate_repos"](
         BRIDGE_FILE,
@@ -172,11 +175,15 @@ def resolve_bot_route(ctx, reg, target_login):
 
     pb = user_obj.get("personal_bot") or {}
     dir_name = pb.get("director_name") or "Тим"
-    bot_uname = str(pb.get("bot_username") or "").strip()
-    ctrl_status = pb.get("control_status") or ("active" if bot_uname else "not_configured")
+    raw_bot_uname = str(pb.get("bot_username") or "").strip()
+    is_removed_lermontov = "lermontov" in raw_bot_uname.lower()
+    bot_uname = "" if is_removed_lermontov else raw_bot_uname
+    ctrl_status = "not_configured" if is_removed_lermontov else (pb.get("control_status") or ("active" if bot_uname else "not_configured"))
     tokens_map = ctx.get("personal_bot_tokens") or {}
-    real_tok = (pb.get("bot_token") or "").strip() or (tokens_map.get(lg) or "").strip()
-    chat_id = str(pb.get("chat_id") or "").strip()
+    real_tok = "" if is_removed_lermontov else ((pb.get("bot_token") or "").strip() or (tokens_map.get(lg) or "").strip())
+    if not bot_uname and ctrl_status in ("not_configured", "disabled"):
+        real_tok = ""
+    chat_id = "" if is_removed_lermontov else str(pb.get("chat_id") or "").strip()
     owner_chat_id = str(ctx.get("owner_chat_id") or "").strip()
     is_owner_acc = ctx["is_owner_login"](lg)
 
@@ -195,26 +202,67 @@ def resolve_bot_route(ctx, reg, target_login):
             "owner_chat_collision": collision,
         }
 
-    # Fallback: check if this teammate has a verified separate chat_id in bot_access_registry.json
+    # Fallback: check if this teammate has a verified separate chat_id in auth_registry or bot_access_registry.json
+    ver_cid = str(user_obj.get("verified_bot_chat_id") or "").strip()
+    if ver_cid and ver_cid != owner_chat_id:
+        return {
+            "found": True,
+            "user": user_obj,
+            "login": lg,
+            "director_name": dir_name,
+            "bot_token": ctx["tg_bot_token"],
+            "bot_username": bot_uname or "@unitybusinessbot",
+            "chat_id": ver_cid,
+            "control_status": ctrl_status,
+            "mode": "hq_approved_chat",
+            "owner_chat_collision": collision,
+        }
+
+    alias_map = {
+        "alberta": {"alberta", "aliashirani", "alberta_shirani"},
+        "aliashirani": {"alberta", "aliashirani", "alberta_shirani"},
+        "alberta_shirani": {"alberta", "aliashirani", "alberta_shirani"},
+        "mshlomon": {"mshlomon", "bmwecker", "shlomo"},
+        "bmwecker": {"mshlomon", "bmwecker", "shlomo"},
+        "yvyatkin": {"yvyatkin", "yura", "jv"},
+        "yura": {"yvyatkin", "yura", "jv"},
+        "jv": {"yvyatkin", "yura", "jv"},
+        "tatianaknyazeva777": {"tatianaknyazeva777", "tatiana"},
+        "tatiana": {"tatianaknyazeva777", "tatiana"},
+        "swat9248": {"swat9248"},
+    }
+    accepted_lg = alias_map.get(lg, {lg})
+    u_tg_norm = _norm(ctx, user_obj.get("telegram") or "")
+    if u_tg_norm:
+        accepted_lg = set(accepted_lg) | {u_tg_norm}
+
     access_reg = _cached_fetch_json(ctx, BOT_ACCESS_FILE, ttl=30, default_val=dict) or {}
-    approved_chats = access_reg.get("approved_chats") or {}
-    for cid, entry in approved_chats.items():
-        if not isinstance(entry, dict):
+    for bucket_key in ("approved", "approved_chats"):
+        approved_bucket = access_reg.get(bucket_key) or {}
+        if not isinstance(approved_bucket, dict):
             continue
-        linked = _norm(ctx, entry.get("linked_login") or entry.get("tg_username") or "")
-        if linked == lg and str(cid) != owner_chat_id:
-            return {
-                "found": True,
-                "user": user_obj,
-                "login": lg,
-                "director_name": dir_name,
-                "bot_token": ctx["tg_bot_token"],
-                "bot_username": bot_uname or "@unitybusinessbot",
-                "chat_id": str(cid),
-                "control_status": ctrl_status,
-                "mode": "hq_approved_chat",
-                "owner_chat_collision": collision,
+        for cid, entry in approved_bucket.items():
+            if not isinstance(entry, dict) or str(cid) == owner_chat_id:
+                continue
+            cand_keys = {
+                _norm(ctx, entry.get("linked_login") or ""),
+                _norm(ctx, entry.get("login") or ""),
+                _norm(ctx, entry.get("tg_username") or ""),
+                _norm(ctx, entry.get("username") or ""),
             }
+            if cand_keys & accepted_lg:
+                return {
+                    "found": True,
+                    "user": user_obj,
+                    "login": lg,
+                    "director_name": dir_name,
+                    "bot_token": ctx["tg_bot_token"],
+                    "bot_username": bot_uname or "@unitybusinessbot",
+                    "chat_id": str(cid),
+                    "control_status": ctrl_status,
+                    "mode": "hq_approved_chat",
+                    "owner_chat_collision": collision,
+                }
 
     return {
         "found": True,
@@ -604,9 +652,14 @@ def handle_personal_bot_mesh_interaction(ctx, item, user_obj, bot_tok, bot_uname
         if data == "pdir:hqask":
             _PENDING_USER_PROMPTS[f"{bot_uname}:{chat_id}"] = {"mode": "to_hq", "target_login": "hq", "expires_at": time.time() + 300}
             ctx["call_tg"]("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🏛️ Жду ваш вопрос для Штаба"}, bot_token=bot_tok, bot_label=bot_uname)
+            prompt_title = (
+                "🏛️ <b>Напишите ваше сообщение для Главного Штаба и Основателя (@unityspiritpartners):</b>\nСледующее сообщение будет передано Владельцу и зафиксировано в Штабе."
+                if bot_uname == "main_hq"
+                else "🏛️ <b>Напишите ваш запрос, отчёт или задачу для Главного Штаба (@unitybusinessbot):</b>\nСледующее ваше сообщение уйдёт напрямую Владельцу и в ИИ-Штаб Офиса."
+            )
             ctx["call_tg"]("sendMessage", {
                 "chat_id": chat_id,
-                "text": "🏛️ <b>Напишите ваш запрос, отчёт или задачу для Главного Штаба (@unitybusinessbot):</b>\nСледующее ваше сообщение уйдёт напрямую Владельцу и в ИИ-Штаб Офиса.",
+                "text": prompt_title,
                 "parse_mode": "HTML",
             }, bot_token=bot_tok, bot_label=bot_uname)
             return True
@@ -668,7 +721,7 @@ def handle_personal_bot_mesh_interaction(ctx, item, user_obj, bot_tok, bot_uname
                 }, bot_token=bot_tok, bot_label=bot_uname)
             return True
 
-        if data.startswith("pdir:") and not data.startswith("pdir:setname:") and not data.startswith("pdir:exec:"):
+        if data.startswith("pdir:") and data != "pdir:rename" and not data.startswith("pdir:setname:") and not data.startswith("pdir:exec:"):
             parts = data.split(":", 2)
             act = parts[1] if len(parts) > 1 else "status"
             p_arg = parts[2] if len(parts) > 2 else proj
@@ -804,13 +857,21 @@ def handle_hq_mesh_callback(ctx, cq):
     cq_id = cq["id"]
     c_id = str((cq.get("message") or {}).get("chat", {}).get("id") or ctx["owner_chat_id"])
     from_user = cq.get("from", {})
-    if not (ctx["is_owner_chat"](c_id) or ctx["is_owner_chat"](from_user.get("id"))):
-        ctx["call_tg"]("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🚫 Только для @unityspiritpartners", "show_alert": True}, bot_token=ctx["tg_bot_token"], bot_label="main_hq")
-        return True
+    is_own = bool(ctx["is_owner_chat"](c_id) or ctx["is_owner_chat"](from_user.get("id")))
 
     if data == "cmd:bridges":
-        ctx["call_tg"]("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🤝 Загружаю мосты..."}, bot_token=ctx["tg_bot_token"], bot_label="main_hq")
-        send_owner_bridges_dashboard(ctx, c_id)
+        ctx["call_tg"]("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🤝 Загружаю сеть и мосты..."}, bot_token=ctx["tg_bot_token"], bot_label="main_hq")
+        if is_own:
+            send_owner_bridges_dashboard(ctx, c_id)
+        else:
+            reg = ctx["fetch_registry"](force=False)
+            uname = str(from_user.get("username") or c_id).strip().lstrip("@")
+            actor_u = ctx["find_user"](reg, uname) or {"login": uname, "full_name": from_user.get("first_name") or uname, "personal_bot": {"director_name": "Тим"}}
+            _send_mesh_directory_to_bot(ctx, ctx["tg_bot_token"], "main_hq", c_id, actor_u, reg)
+        return True
+
+    if not is_own:
+        ctx["call_tg"]("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🚫 Подтверждение моста доступно только @unityspiritpartners", "show_alert": True}, bot_token=ctx["tg_bot_token"], bot_label="main_hq")
         return True
 
     reg = ctx["fetch_registry"](force=False)
@@ -903,13 +964,21 @@ def handle_hq_mesh_text(ctx, msg):
     txt = str(msg.get("text") or "").strip()
     c_id = str((msg.get("chat") or {}).get("id") or "")
     from_user = msg.get("from", {})
-    if not (ctx["is_owner_chat"](c_id) or ctx["is_owner_chat"](from_user.get("id"))):
-        return False
+    is_own = bool(ctx["is_owner_chat"](c_id) or ctx["is_owner_chat"](from_user.get("id")))
 
     low = txt.lower()
     if low == "/bridges":
-        send_owner_bridges_dashboard(ctx, c_id)
+        if is_own:
+            send_owner_bridges_dashboard(ctx, c_id)
+        else:
+            reg = ctx["fetch_registry"](force=False)
+            uname = str(from_user.get("username") or c_id).strip().lstrip("@")
+            actor_u = ctx["find_user"](reg, uname) or {"login": uname, "full_name": from_user.get("first_name") or uname, "personal_bot": {"director_name": "Тим"}}
+            _send_mesh_directory_to_bot(ctx, ctx["tg_bot_token"], "main_hq", c_id, actor_u, reg)
         return True
+
+    if not is_own:
+        return False
 
     if low.startswith("/broadcast "):
         body_msg = txt.split(" ", 1)[1].strip()
@@ -1008,6 +1077,11 @@ def sync_outbox_and_cloud_reports(ctx, force=False):
             modified = True
 
     # 2. Deliver new completed Cloud Agent 24/7 work reports to requesting/assigned users' personal bots
+    try:
+        import bot_self_healer as _bsh
+    except Exception:
+        _bsh = None
+
     reports, _ = _safe_fetch_json(ctx, WORK_REPORT_FILE, branch="data", default_val=list)
     delivered_ids = set(bridge_reg.get("delivered_report_ids") or [])
     new_delivered = []
@@ -1019,12 +1093,14 @@ def sync_outbox_and_cloud_reports(ctx, force=False):
             for t in (entry.get("tasks") or []):
                 if not isinstance(t, dict):
                     continue
-                rep_id = f"rep:{cyc}:{t.get('issue')}"
+                iss_num = t.get("issue")
+                rep_id = f"rep:{cyc}:{iss_num}"
                 if rep_id in delivered_ids:
                     continue
                 actor = _norm(ctx, t.get("actor_login") or "")
                 proj = str(t.get("project") or _extract_project_from_issue(t.get("title") or "") or "")
                 recipients = set()
+                has_specific_actor = bool(actor and not ctx["is_owner_login"](actor))
                 for u in (reg.get("users") or []):
                     ulg = _norm(ctx, u.get("login") or "")
                     if not ulg or ctx["is_owner_login"](ulg):
@@ -1032,19 +1108,36 @@ def sync_outbox_and_cloud_reports(ctx, force=False):
                     pb = u.get("personal_bot") or {}
                     if pb.get("auto_send_reports") is False:
                         continue
-                    if (actor and actor == ulg) or (proj and _user_can_see_project(ctx, u, proj)):
+                    if has_specific_actor:
+                        if actor == ulg:
+                            recipients.add(ulg)
+                    elif proj and _user_can_see_project(ctx, u, proj):
                         recipients.add(ulg)
+                if has_specific_actor and not recipients:
+                    recipients.add(actor)
+
+                prev_txt = str(t.get("preview") or "")
                 for r_lg in recipients:
                     route = resolve_bot_route(ctx, reg, r_lg)
-                    if route["mode"] in ("personal_bot", "hq_approved_chat") and route["chat_id"] and route["bot_token"]:
+                    r_cid = str(route.get("chat_id") or "").strip()
+                    if route["mode"] in ("personal_bot", "hq_approved_chat") and r_cid and route["bot_token"]:
+                        if _bsh is not None:
+                            allowed, _why = _bsh.claim_report_delivery_once(
+                                rep_id,
+                                r_cid,
+                                issue_num=iss_num,
+                                preview_text=prev_txt,
+                            )
+                            if not allowed:
+                                continue
                         text = (
                             f"✅ <b>Отчёт Облачных Агентов 24/7 (Директор «{_esc(route['director_name'])}»)</b>\n\n"
-                            f"• Задача <b>#{_esc(t.get('issue'))}</b>: {_esc(t.get('title'))}\n"
+                            f"• Задача <b>#{_esc(iss_num)}</b>: {_esc(t.get('title'))}\n"
                             f"• Агент: <i>{_esc(t.get('persona'))}</i> (<code>{_esc(t.get('model'))}</code>)\n\n"
-                            f"📝 <b>Результат:</b>\n{_esc(str(t.get('preview') or '')[:550])}..."
+                            f"📝 <b>Результат:</b>\n{_esc(prev_txt[:550])}..."
                         )
                         ctx["call_tg"]("sendMessage", {
-                            "chat_id": route["chat_id"],
+                            "chat_id": r_cid,
                             "text": text,
                             "parse_mode": "HTML",
                             "reply_markup": build_mesh_director_keyboard(proj or "Мой Офис"),
