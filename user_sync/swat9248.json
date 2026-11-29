@@ -3,15 +3,26 @@
   "login": "swat9248",
   "project_title": "Личный Офис: @swat9248",
   "local_folder": "C:\\Users\\Vlaslav\\Downloads\\Входящие_Офис\\Личный Офис @swat9248",
-  "synced_at": "2026-11-29T16:44:30.826039Z",
-  "total_files": 3,
+  "synced_at": "2026-11-29T16:46:31.394908Z",
+  "total_files": 6,
   "open_issues": 0,
   "closed_issues": 0,
   "board_cards_count": 0,
   "issues": [],
   "board_cards": [],
   "files": {
-    "01_Входящие_Запросы": [],
+    "01_Входящие_Запросы": [
+      {
+        "name": "INBOX_MEDIA_SYNC.md",
+        "rel_path": "01_Входящие_Запросы/INBOX_MEDIA_SYNC.md",
+        "size": 444
+      },
+      {
+        "name": "tg_8338_photo.jpg",
+        "rel_path": "01_Входящие_Запросы/tg_8338_photo.jpg",
+        "size": 193939
+      }
+    ],
     "02_Проекты_и_Код": [],
     "03_Отчеты_и_Анализ": [
       {
@@ -28,6 +39,11 @@
         "name": "Task_chat_20261129_094404.md",
         "rel_path": "03_Отчеты_и_Анализ/Task_chat_20261129_094404.md",
         "size": 4168
+      },
+      {
+        "name": "Task_chat_20261129_094521.md",
+        "rel_path": "03_Отчеты_и_Анализ/Task_chat_20261129_094521.md",
+        "size": 2213
       }
     ]
   },
