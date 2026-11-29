@@ -3036,6 +3036,7 @@ textarea.task-inline-input {
                     <button class="chip" onclick="setCrmUserFilter('aliashirani', this)" style="border-color:rgba(236,72,153,0.6); color:#f472b6;">🌸 Alberta (@aliashirani)</button>
                     <button class="chip" onclick="setCrmUserFilter('tatianaknyazeva777', this)" style="border-color:rgba(245,158,11,0.6); color:#fbbf24;">🍯 Татьяна (tentorium.ru)</button>
                     <button class="chip" onclick="setCrmUserFilter('yvyatkin', this)" style="border-color:rgba(16,185,129,0.6); color:#34d399;">🏒 Юрий (КХЛ)</button>
+                    <button class="chip" onclick="setCrmUserFilter('swat9248', this)" style="border-color:rgba(52,211,153,0.65); color:#6ee7b7;">🛡️ @swat9248</button>
                     <button class="chip" onclick="setCrmUserFilter('study_only', this)" style="border-color:#38bdf8; color:#38bdf8; font-weight:800;">📖 Изучение & Тим</button>
                 </div>
                 <div class="filter-row" id="crm-task-filters" style="overflow-x:auto; flex-wrap:nowrap; padding-bottom:6px;">
@@ -4656,11 +4657,19 @@ textarea.task-inline-input {
             category: "clients",
             client: true,
             desc: "Ptg-Law (Пятигорск) — сервис юридических услуг, бесплатный разбор дел и генерация клиентского потока"
+        },
+        "Личный Офис: @swat9248": {
+            icon: "🛡️",
+            worked: true,
+            category: "clients",
+            client: false,
+            desc: "Isolated sync workspace for @swat9248 (@unitybusinessbot ↔ Входящие_Офис/Личный Офис @swat9248 ↔ Virtual Office). Zero user mix-up."
         }
     };
 
     const ALL_LAPTOP_FOLDERS = [
         "00_МОНИТОРИНГ_СОТРУДНИКОВ_И_ПРОЦЕССОВ",
+        "Личный Офис: @swat9248",
         "Ghost Ghetto Child (Музыка)", "Ptg-Law (Юридические услуги)", "12 IT Продуктов (Короче Капитан)", "Open V3 AI Store Builder", "Traffic", "Thought/Мысль", "AI Skills & Nobel Stabilization",
         "Позновалка", "GlobalFilms (Filmtools)", "Alberta", "Alex ChopChop", "Татьяна tentorium.ru", "Егор Трансфер",
         "Белый Доминикана", "Alex Brus Питер", "Unity Inc", "True 1 Team",
@@ -5936,6 +5945,8 @@ textarea.task-inline-input {
         const m = body.match(/<!-- ACTOR:\s*([^>|]+)/);
         if (m) {
             const raw = m[1].trim().toLowerCase();
+            if (raw.includes("swat9248")) return "swat9248";
+            if (raw.includes("mshlomon") || raw.includes("bmwecker") || raw.includes("shlomo")) return "mshlomon";
             if (raw.includes("aliashirani") || raw.includes("alberta")) return "aliashirani";
             if (raw.includes("tatiana")) return "tatianaknyazeva777";
             if (raw.includes("yvyatkin") || raw.includes("jv")) return "yvyatkin";
@@ -5946,6 +5957,8 @@ textarea.task-inline-input {
         const parsed = parseIssueProject(title);
         const proj = canonicalProjectName(parsed.project).toLowerCase();
         const tLower = title.toLowerCase();
+        if (proj.includes("swat9248") || tLower.includes("swat9248")) return "swat9248";
+        if (proj.includes("mshlomon") || proj.includes("bmwecker") || tLower.includes("mshlomon")) return "mshlomon";
         if (proj.includes("alberta") || proj.includes("aliashirani")) return "aliashirani";
         if (proj.includes("татьяна") || proj.includes("tentorium") || tLower.includes("князева")) return "tatianaknyazeva777";
         if (proj.includes("юра") || proj.includes("yvyatkin") || tLower.includes("кхл")) return "yvyatkin";
@@ -7100,6 +7113,8 @@ textarea.task-inline-input {
             if (crmUserFilter === "aliashirani" && actor !== "aliashirani") return;
             if (crmUserFilter === "tatianaknyazeva777" && actor !== "tatianaknyazeva777") return;
             if (crmUserFilter === "yvyatkin" && actor !== "yvyatkin") return;
+            if (crmUserFilter === "swat9248" && actor !== "swat9248") return;
+            if (crmUserFilter === "mshlomon" && actor !== "mshlomon") return;
             if (crmUserFilter === "study_only" && !isTimStudy) return;
 
             // Фильтры
@@ -7173,15 +7188,19 @@ textarea.task-inline-input {
             }
 
             // Карточка задачи
-            const actorBadge = actor === "true1team" 
-                ? '<span class="badge" style="background:rgba(59,130,246,0.15); border:1px solid #3b82f6; color:#93c5fd; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">👑 @true1team</span>'
-                : (actor === "aliashirani"
-                    ? '<span class="badge" style="background:rgba(236,72,153,0.15); border:1px solid #ec4899; color:#f472b6; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">🌸 @aliashirani</span>'
-                    : (actor === "tatianaknyazeva777"
-                        ? '<span class="badge" style="background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fbbf24; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">🍯 @tatiana</span>'
-                        : (actor === "yvyatkin"
-                            ? '<span class="badge" style="background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#34d399; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">🏒 @yvyatkin</span>'
-                            : '<span class="badge" style="background:rgba(148,163,184,0.15); border:1px solid #94a3b8; color:#cbd5e1; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">👤 Офис</span>')));
+            const actorBadge = actor === "swat9248"
+                ? '<span class="badge" style="background:rgba(16,185,129,0.18); border:1px solid #10b981; color:#6ee7b7; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">🛡️ @swat9248</span>'
+                : (actor === "mshlomon"
+                    ? '<span class="badge" style="background:rgba(168,85,247,0.18); border:1px solid #a855f7; color:#d8b4fe; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">🧪 @MShlomoN</span>'
+                    : (actor === "true1team"
+                        ? '<span class="badge" style="background:rgba(59,130,246,0.15); border:1px solid #3b82f6; color:#93c5fd; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">👑 @true1team</span>'
+                        : (actor === "aliashirani"
+                            ? '<span class="badge" style="background:rgba(236,72,153,0.15); border:1px solid #ec4899; color:#f472b6; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">🌸 @aliashirani</span>'
+                            : (actor === "tatianaknyazeva777"
+                                ? '<span class="badge" style="background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fbbf24; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">🍯 @tatiana</span>'
+                                : (actor === "yvyatkin"
+                                    ? '<span class="badge" style="background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#34d399; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">🏒 @yvyatkin</span>'
+                                    : '<span class="badge" style="background:rgba(148,163,184,0.15); border:1px solid #94a3b8; color:#cbd5e1; font-size:0.68rem; padding:1px 5px; border-radius:4px; margin-left:4px;">👤 Офис</span>')))));
 
             const studyBadge = isTimStudy 
                 ? '<span class="badge" style="background:rgba(56,189,248,0.18); border:1px solid #38bdf8; color:#38bdf8; font-weight:800; font-size:0.68rem; padding:1px 6px; border-radius:4px; margin-left:4px;">📖 Изучение</span>' 
@@ -7800,11 +7819,13 @@ textarea.task-inline-input {
         const feed = document.getElementById("ws-feed");
         const meta = PROJECT_META[currentProject] || {};
         const isPersonalAlberta = sameProject(currentProject, "Alberta") || String(currentProject || "").toLowerCase().includes("aliashirani") || String(currentProject || "").toLowerCase().includes("alberta");
+        const isPersonalSwat = String(currentProject || "").toLowerCase().includes("swat9248");
         const projIssues = allIssues.filter(iss => {
             const parsed = parseIssueProject(iss.title);
             if (sameProject(parsed.project, currentProject)) return true;
             // Also include Alberta's own submitted issues inside Alberta workspace so nothing requested today gets lost!
             if (isPersonalAlberta && getIssueActor(iss) === "aliashirani") return true;
+            if (isPersonalSwat && getIssueActor(iss) === "swat9248") return true;
             return false;
         });
 
@@ -7823,6 +7844,18 @@ textarea.task-inline-input {
         });
 
         let appBannerHtml = "";
+        if (isPersonalSwat) {
+            appBannerHtml = '<div style="background:linear-gradient(135deg, rgba(16,185,129,0.18), rgba(56,189,248,0.18)); border:1px solid rgba(52,211,153,0.5); border-radius:14px; padding:12px 14px; margin-bottom:8px;">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                    '<div style="font-size:0.84rem; color:#ecfdf5; font-weight:800;">🛡️ Isolated Sync Workspace @swat9248 (Full Access)</div>' +
+                    '<a href="https://t.me/unitybusinessbot" target="_blank" rel="noopener" class="mini-btn accent" style="text-decoration:none; font-weight:800;">🤖 @unitybusinessbot (/sync) ↗</a>' +
+                '</div>' +
+                '<div style="font-size:0.74rem; color:#cbd5e1; margin-top:5px; line-height:1.45;">' +
+                    '• <b>PC Sync Folder:</b> <code>Входящие_Офис/Личный Офис @swat9248</code> (<code>01_Входящие_Запросы/</code> · <code>02_Проекты_и_Код/</code> · <code>03_Отчеты_и_Анализ/</code>)<br>' +
+                    '• All messages, files, stores, and tasks from @unitybusinessbot sync bidirectionally here without mixing with other Office users.' +
+                '</div>' +
+            '</div>';
+        }
         if (meta.appUrl || meta.intlUrl) {
             appBannerHtml = '<div style="background:linear-gradient(135deg, rgba(59,130,246,0.18), rgba(139,92,246,0.18)); border:1px solid rgba(59,130,246,0.45); border-radius:14px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">' +
                 '<div style="font-size:0.8rem; color:var(--text-main); font-weight:700;">👑 Веб-Хаб и Личный Бот папки:</div>' +
@@ -9532,6 +9565,16 @@ textarea.task-inline-input {
                 statusPill: "Резерв активен",
                 statusPillColor: "#94a3b8",
                 recentAction: "Автоматический бэкап и проверка кэша"
+            },
+            "swat9248": {
+                roleBadge: "🛡️ Full-Access Partner (@swat9248)",
+                badgeColor: "#34d399",
+                activeProject: "🛡️ Личный Офис: @swat9248 · Full Access (*)",
+                currentProcess: "Bidirectional sync: @unitybusinessbot ↔ Входящие_Офис/Личный Офис @swat9248 ↔ Web Office",
+                agent: "🤖 AI Director Tim (@unitybusinessbot · Full-Access)",
+                statusPill: "Active · Dedicated Sync Folder ✅",
+                statusPillColor: "#34d399",
+                recentAction: "Provisioned isolated sync workspace and full bot access"
             }
         };
 
@@ -10486,6 +10529,8 @@ textarea.task-inline-input {
             role: userObj.role || "member",
             status: "approved",
             assigned_projects: Array.isArray(userObj.assigned_projects) ? userObj.assigned_projects : (userObj.role === "owner" ? ["*"] : []),
+            has_full_access: Boolean(userObj.has_full_access === true || userObj.role === "owner"),
+            all_projects: Boolean(userObj.all_projects === true || userObj.role === "owner"),
             gta_completed: Boolean(userObj.gta_completed || userObj.role === "owner"),
             gta_archetype: userObj.gta_archetype || (userObj.role === "owner" ? "👑 Босс Синдиката" : ""),
             trusted_pc: Boolean(viaTrustedPc)
@@ -10528,8 +10573,10 @@ textarea.task-inline-input {
         populateGlobalStudyFolders();
         startTeamActivityHeartbeat();
 
-        // Multi-tenant: Regular member enters their personal workspace; Full-Access tester sees full HQ folder hub!
-        if (!hasFullWorkspaceAccess() && currentAuthUser && currentAuthUser.login) {
+        // Multi-tenant: Regular member enters their personal workspace; swat9248 lands on his dedicated sync folder with Full Access!
+        if (currentAuthUser && currentAuthUser.login === "swat9248") {
+            selectProject("Личный Офис: @swat9248", "🛡️");
+        } else if (!hasFullWorkspaceAccess() && currentAuthUser && currentAuthUser.login) {
             const myProjs = getUserAssignedProjects();
             const primaryProj = myProjs.find(p => p && p !== "*" && !p.startsWith("Личный Офис")) || ("Личный Офис: @" + currentAuthUser.login);
             selectProject(primaryProj, "📁");
@@ -11087,6 +11134,7 @@ function sendQuickGuestPromptPortal(txt) {
             else if (/(?:grok|xai)/i.test(lower)) matchedProj = "Grok_xAI_Teammates";
             else if (/(?:личн|релокац|hive|внж)/i.test(lower)) matchedProj = "Личное — обучение и релокация";
             else if (/(?:true1team|true\s*1\s*team)/i.test(lower)) matchedProj = "Личный Офис: @true1team";
+            else if (/swat9248/i.test(lower)) matchedProj = "Личный Офис: @swat9248";
 
             const isNavWord = /(?:открой|перейди|покажи|включи|папка|проект|open|show|go to|navigate)/i.test(lower) || 
                               (matchedProj && lower.split(/\s+/).length <= 4);
