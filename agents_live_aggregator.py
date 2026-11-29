@@ -25,6 +25,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 OFFICE_DIR = Path(__file__).resolve().parent
 DATA_DIR = OFFICE_DIR / "data"
@@ -41,6 +42,22 @@ SECRET_PATTERNS = (
 
 def _utc_iso() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _extract_clean_urls(text: str) -> list[str]:
+    """Extract valid http/https URLs while rejecting redacted tokens and malformed hosts."""
+    cleaned: list[str] = []
+    for raw in re.findall(r"https?://[^\s<>'\"«»]+", text):
+        url = raw.rstrip(".,;:!?)]}»«\"'<>")
+        if not url or "[REDACTED" in url or "[" in url or "]" in url:
+            continue
+        try:
+            parsed = urlparse(url)
+            if parsed.scheme in ("http", "https") and parsed.netloc and "." in parsed.netloc:
+                cleaned.append(url)
+        except ValueError:
+            continue
+    return cleaned
 
 
 def _load_json(path: Path, default: Any) -> Any:
@@ -93,12 +110,17 @@ USER_LABELS = {
     "dima": "🏭 Дима Урал",
     "svetlana": "🎬 Светлана (GlobalFilms)",
     "mshlomon": "🧪 @MShlomoN (Full-Access QA)",
+    "swat9248": "🛡️ @swat9248 (Full-Access & Sync)",
 }
 
 
 def infer_user_owner_for_task(title: str, body: str = "", project: str = "", raw_owner: str = "") -> tuple[str, str]:
     """Identify which human stakeholder or team owns a task for per-user filtering."""
     low = f"{title}\n{body}\n{project}\n{raw_owner}".lower()
+    if re.search(r"swat9248|личный офис:?\s*@?swat9248", low):
+        return "swat9248", USER_LABELS["swat9248"]
+    if re.search(r"mshlomon|bmwecker|shlomo", low):
+        return "mshlomon", USER_LABELS["mshlomon"]
     if re.search(r"alberta|альберт|lermontov|aliashirani|лид-магн|490|точка опоры|#9005", low):
         return "alberta", USER_LABELS["alberta"]
     if re.search(r"yura|юра|юрий|yvyatkin|khl|кхл", low):
@@ -170,7 +192,7 @@ def infer_action_plan_ru(title: str, project: str = "", skills: list[str] | None
     if status == "done":
         return f"Выполнено и учтено в системе знаний Офиса (скиллы: {sk_str})."
     if user_key == "alberta":
-        return "Трипваер 490 ₽ -> клуб 1M ₽: применить CRO/Copywriting/SEO-Local, подключить ЮKassa/Prodamus и /start в @lermontovplusbot."
+        return "Трипваер 490 ₽ -> клуб 1M ₽: применить CRO/Copywriting/SEO-Local, подключить ЮKassa/Prodamus и вести работу в едином боте @unitybusinessbot."
     if user_key == "yura":
         return "Упаковка КХЛ-аналитики: бесплатный утренний дайджест (lead-magnet) -> платная подписка Live-сигналов + /set_bot yvyatkin."
     if user_key == "dima":
@@ -338,7 +360,7 @@ def build_live_snapshot(include_remote: bool = True) -> dict[str, Any]:
         num = it.get("number")
         title = _scrub_secrets(str(it.get("title") or ""))
         body = _scrub_secrets(str(it.get("body") or ""))
-        urls = [u.rstrip(".,;:!?)]}»«\"'<>") for u in re.findall(r"https?://[^\s<>'\"«»]+", f"{title}\n{body}")]
+        urls = _extract_clean_urls(f"{title}\n{body}")
         proj_m = re.search(r"PROJ:\s*([^\n|]+)", title)
         proj = proj_m.group(1).strip() if proj_m else "Главный Штаб"
         agent_id, skills = infer_seo_skills_for_task(title, body, urls[0] if urls else "")
@@ -374,7 +396,7 @@ def build_live_snapshot(include_remote: bool = True) -> dict[str, Any]:
         seen_task_keys.add(t_id)
         title = _scrub_secrets(str(c.get("title") or f"Card #{cid}"))
         proj = str(c.get("project") or "Входящие_Офис")
-        urls = [u.rstrip(".,;:!?)]}»«\"'<>") for u in re.findall(r"https?://[^\s<>'\"«»]+", str(c))]
+        urls = _extract_clean_urls(_scrub_secrets(str(c)))
         agent_id, skills = infer_seo_skills_for_task(title, "", urls[0] if urls else "")
         norm_st = (
             "done" if st == "done" else (
@@ -437,17 +459,7 @@ def build_live_snapshot(include_remote: bool = True) -> dict[str, Any]:
             "kind": "bot",
             "status": "active",
             "skills": ["/seo", "/tasks", "/store", "/bots", "/audit", "Голос/Фото OCR"],
-            "details": "Круглосуточный Telegram-шлюз v34.5 + API 127.0.0.1:18799. Принимает задачи от вас и синхронизирует личных ботов команды.",
-        },
-        {
-            "id": "bot_alberta",
-            "label": "@lermontovplusbot",
-            "sub": "Личный бот · Альберта",
-            "tier": 1,
-            "kind": "bot",
-            "status": "active",
-            "skills": ["Воронка 1M ₽", "Личный Директор"],
-            "details": "Личный бот Альберты Ширани в системе Bot Mesh под контролем Главного Штаба.",
+            "details": "Круглосуточный Telegram-шлюз v34.5 + API 127.0.0.1:18799. Принимает задачи от всей команды (включая Альберту, Shlomo, Юрия, Татьяну) и синхронизирует личные контуры.",
         },
         {
             "id": "dir_tim",
@@ -456,8 +468,18 @@ def build_live_snapshot(include_remote: bool = True) -> dict[str, Any]:
             "tier": 2,
             "kind": "director",
             "status": "active",
-            "skills": ["NLU Intent", "Memory RAG", "Multi-Agent Dispatch", "/seo", "/store"],
-            "details": "Личный ИИ-Директор: понимает ваши запросы (RU/EN), хранит контекст диалога, распределяет задачи между агентами и собирает отчёты.",
+            "skills": ["NLU Intent", "Memory RAG", "Multi-Agent Dispatch", "/seo", "/store", "/doc", "/video"],
+            "details": "Личный ИИ-Директор: понимает ваши запросы (RU/EN), хранит контекст диалога, генерирует фото/видео/PDF/DOCX/XLSX/PPTX и распределяет задачи между агентами.",
+        },
+        {
+            "id": "anthropic_hub",
+            "label": "Anthropic 7 Resources Hub",
+            "sub": "Playground · Skills · Plugins · Quickstarts",
+            "tier": 2,
+            "kind": "skill_hub",
+            "status": "active",
+            "skills": ["pdf", "docx", "xlsx", "pptx", "launch-your-agent", "blast-radius", "token-weather", "knowledge-work-plugins", "prompt-tutorial"],
+            "details": "Установлены все 7 официальных GitHub-ресурсов Anthropic: claude-code-playground, skills, claude-plugins-official, launch-your-agent, knowledge-work-plugins, claude-quickstarts, prompt-eng-interactive-tutorial.",
         },
         {
             "id": "agent_seo",
@@ -525,6 +547,17 @@ def build_live_snapshot(include_remote: bool = True) -> dict[str, Any]:
             "skills": ["12_IT_Products", "globalfilms", "AI_Skills_Suite", "seo-schema"],
             "details": "Развивает конвейер 12 Telegram Mini Apps, каталог GlobalFilms и 30 макроэкономических ИИ-навыков.",
         },
+        {
+            "id": "syntex_studio",
+            "label": "GlobalAI Studio",
+            "sub": "Render Cloud · Foto/Veo/Audio/BYOK",
+            "tier": 3,
+            "kind": "agent",
+            "status": "active",
+            "metric": "5 студий · 13 моделей",
+            "skills": ["Nano Banana Pro", "Upscale 4x HD", "Google Veo 3.1", "Gemini TTS Pro", "GlobalAI Music Synth", "Google Email BYOK + Ref"],
+            "details": "Агрегатор GlobalAI в @unitybusinessbot (/globalai), облаке Render (https://globalai-studio.onrender.com) и Web (:18799/globalai): фото, 4x апскейл, Veo-ролики, озвучка, музыка, PDF и реферальная программа.",
+        },
     ]
 
     edges: list[dict[str, Any]] = [
@@ -537,6 +570,7 @@ def build_live_snapshot(include_remote: bool = True) -> dict[str, Any]:
         {"from": "dir_tim", "to": "agent_research", "label": "Ссылки & Анализ", "active": True},
         {"from": "dir_tim", "to": "agent_traffic", "label": "Рост & Домены", "active": True},
         {"from": "dir_tim", "to": "agent_apps", "label": "Продукты & Витрины", "active": True},
+        {"from": "dir_tim", "to": "syntex_studio", "label": "/globalai · Фото/Видео/Звук", "active": True},
     ]
 
     # Attach top priority live task/domain nodes (tier 4) so the graph stays crisp and interactive
@@ -616,24 +650,46 @@ def build_live_snapshot(include_remote: bool = True) -> dict[str, Any]:
                 tk.get("status", ""),
             )
 
-    total_skills_installed = int(manifest.get("total_installed_skills_count") or manifest.get("skills_count") or 167)
+    disk_skills_dir = OFFICE_DIR.parent / "System 1" / ".agents" / "skills"
+    disk_skills_cnt = (
+        sum(1 for d in disk_skills_dir.iterdir() if d.is_dir() and (d / "SKILL.md").is_file())
+        if disk_skills_dir.is_dir()
+        else 0
+    )
+    total_skills_installed = max(
+        disk_skills_cnt,
+        int(manifest.get("total_installed_skills_count") or manifest.get("skills_count") or 167),
+    )
+    anthropic_dir = OFFICE_DIR.parent / "Anthropic_7_Resources"
+    anthropic_cnt = (
+        sum(1 for d in anthropic_dir.iterdir() if d.is_dir() and not d.name.startswith("07b"))
+        if anthropic_dir.is_dir()
+        else 0
+    )
     snapshot = {
         "schema_version": "34.7",
         "generated_at": _utc_iso(),
         "repos": {"primary": gtp_repo, "mirror": u_repo},
         "user_counts": user_counts,
+        "anthropic_7_resources_installed": anthropic_cnt,
         "skill_suites": {
             "claude_seo": list(manifest.get("skills") or []),
             "seo_agents": list(manifest.get("agents") or []),
             "marketing_cro": list(manifest.get("marketing_cro_skills") or []),
             "semrush": list(manifest.get("semrush_skills") or []),
             "automation_research": list(manifest.get("automation_research_skills") or []),
+            "anthropic_7_tools": [
+                "claude-code-playground", "skills", "claude-plugins-official",
+                "launch-your-agent", "knowledge-work-plugins", "claude-quickstarts",
+                "prompt-eng-interactive-tutorial",
+            ],
             "total_installed_skills_count": total_skills_installed,
         },
         "kpis": {
-            "agents_online": 6,
+            "agents_online": 7,
             "seo_skills_installed": int(manifest.get("skills_count") or 35),
             "total_skills_installed": total_skills_installed,
+            "anthropic_repos_installed": anthropic_cnt,
             "seo_agents_installed": int(manifest.get("agents_count") or 21),
             "local_seo_score": seo_state.get("local_avg_score") or 96.4,
             "live_seo_score": seo_state.get("live_avg_score") or 73.7,
