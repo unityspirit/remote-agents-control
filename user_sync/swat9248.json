@@ -3,12 +3,19 @@
   "login": "swat9248",
   "project_title": "Личный Офис: @swat9248",
   "local_folder": "C:\\Users\\Vlaslav\\Downloads\\Входящие_Офис\\Личный Офис @swat9248",
-  "synced_at": "2026-11-29T17:28:22.416246Z",
-  "total_files": 15,
-  "open_issues": 2,
+  "synced_at": "2026-11-29T17:30:28.493343Z",
+  "total_files": 16,
+  "open_issues": 3,
   "closed_issues": 0,
-  "board_cards_count": 2,
+  "board_cards_count": 3,
   "issues": [
+    {
+      "number": 143,
+      "state": "open",
+      "title": "CMD: TIM: [Тим] Изучи мой бизнес план, все плюсы и минусы и дай развернутый ответ по поводу моего проекта, какая вероятность на усп | PROJ: Личный Офис: @swat92",
+      "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/143",
+      "updated_at": "2026-11-29T17:29:47Z"
+    },
     {
       "number": 142,
       "state": "open",
@@ -38,6 +45,13 @@
       "project": "Личный Офис: @swat9248",
       "title": "Так я тебе сейчас скину бизнес-план по моему проекту , изучи его, изучи нишу и внеси корректировки",
       "updated": "2026-11-29 10:27:38"
+    },
+    {
+      "id": "gh-143",
+      "status": "done",
+      "project": "Личный Офис: @swat9248",
+      "title": "Изучи мой бизнес план, все плюсы и минусы и дай развернутый ответ по поводу моего проекта, какая вероятность на успех, где ожидать подводные",
+      "updated": "2026-11-29 10:29:47"
     }
   ],
   "files": {
@@ -84,6 +98,11 @@
         "name": "Task_142_20261129_102738.md",
         "rel_path": "03_Отчеты_и_Анализ/Task_142_20261129_102738.md",
         "size": 2271
+      },
+      {
+        "name": "Task_143_20261129_102947.md",
+        "rel_path": "03_Отчеты_и_Анализ/Task_143_20261129_102947.md",
+        "size": 3729
       },
       {
         "name": "Task_chat_20261129_094200.md",
