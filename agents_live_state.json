@@ -1,20 +1,21 @@
 {
   "schema_version": "34.7",
-  "generated_at": "2026-11-29T05:01:28Z",
+  "generated_at": "2026-11-29T10:40:18Z",
   "repos": {
     "primary": "GlobalTeamPartners/remote-agents-control",
     "mirror": "unityspirit/remote-agents-control"
   },
   "user_counts": {
-    "vlaslav": 175,
-    "alberta": 33,
+    "vlaslav": 170,
+    "alberta": 32,
     "yura": 2,
     "true1team": 9,
-    "tatiana": 12,
+    "tatiana": 8,
     "dominicana": 5,
     "dima": 3,
     "svetlana": 2,
-    "mshlomon": 0
+    "mshlomon": 10,
+    "swat9248": 0
   },
   "anthropic_7_resources_installed": 7,
   "skill_suites": {
@@ -227,7 +228,7 @@
     "seo_agents_installed": 21,
     "local_seo_score": 98.0,
     "live_seo_score": 83.4,
-    "cloud_cycle": 176,
+    "cloud_cycle": 177,
     "open_issues": 0,
     "closed_issues": 30,
     "board_total_cards": 199,
@@ -582,6 +583,13 @@
       "director_name": "Аршак",
       "bot_username": "pending_setup",
       "status": "active"
+    },
+    {
+      "login": "swat9248",
+      "full_name": "@swat9248 (Партнёр Офиса)",
+      "director_name": "Тим",
+      "bot_username": "@unitybusinessbot",
+      "status": "active"
     }
   ],
   "agent_task_counts": {
@@ -720,11 +728,11 @@
       {
         "id": "agent_cloud",
         "label": "Cloud Agents 24/7",
-        "sub": "Цикл #176 · Hydrogen/Argon",
+        "sub": "Цикл #177 · Hydrogen/Argon",
         "tier": 3,
         "kind": "agent",
         "status": "active",
-        "metric": "Цикл #176",
+        "metric": "Цикл #177",
         "skills": [
           "cloud_agent_worker",
           "GitHub Actions",
@@ -1868,8 +1876,8 @@
       ],
       "result": "GitHub Issue #126 · Выполнено Советом ИИ",
       "updated_at": "2026-11-26T19:07:55Z",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)",
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-ecommerce, seo-schema, pricing)."
     },
     {
@@ -1914,8 +1922,8 @@
       ],
       "result": "GitHub Issue #124 · Выполнено Советом ИИ",
       "updated_at": "2026-11-26T13:59:17Z",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)",
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
@@ -1983,8 +1991,8 @@
       ],
       "result": "GitHub Issue #121 · Выполнено Советом ИИ",
       "updated_at": "2026-11-26T12:21:18Z",
-      "user_key": "tatiana",
-      "user_label": "🐝 Татьяна",
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
@@ -2006,8 +2014,8 @@
       ],
       "result": "GitHub Issue #120 · Выполнено Советом ИИ",
       "updated_at": "2026-11-26T11:04:29Z",
-      "user_key": "tatiana",
-      "user_label": "🐝 Татьяна",
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
@@ -2503,8 +2511,8 @@
       "action_plan_ru": "GTP #126 (Render verif + GitHub Pages Admin alberta-hub/admin) и UNITY #126 (Hive Helsinki из РФ: Migri & Visa ограничения) полностью выполнены.",
       "result": "Статус на доске: done (owner=agent)",
       "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)"
     },
     {
       "id": "CARD-125",
@@ -5852,8 +5860,8 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
       "updated_at": "2026-11-25 10:51:38",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)"
     },
     {
       "id": "CARD-101",
@@ -6213,8 +6221,8 @@
       "action_plan_ru": "Мобильная адаптивность хаба подтверждена на экранах 375x812. VPN-каскад 2026 упакован и передан в Личный Офис.",
       "result": "Статус на доске: done (owner=director_tim)",
       "updated_at": "2026-11-26 08:03:03",
-      "user_key": "alberta",
-      "user_label": "💎 Альберта"
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)"
     },
     {
       "id": "CARD-120",
@@ -6234,8 +6242,8 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
       "updated_at": "2026-11-26 04:03:58",
-      "user_key": "tatiana",
-      "user_label": "🐝 Татьяна"
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)"
     },
     {
       "id": "CARD-121",
@@ -6255,8 +6263,8 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
       "updated_at": "2026-11-26 05:20:47",
-      "user_key": "tatiana",
-      "user_label": "🐝 Татьяна"
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)"
     },
     {
       "id": "CARD-122",
@@ -6297,8 +6305,8 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
       "updated_at": "2026-11-26 06:59:10",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)"
     },
     {
       "id": "CARD-gh-126",
