@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1795972680857",
+      "ts": "2026-11-29T17:18:00.856924+00:00",
+      "time_local": "10:18:00",
+      "user_login": "unityspiritpartners",
+      "full_name": "Власлав (Главный Штаб)",
+      "bot_username": "Личный бот",
+      "director_name": "Тим",
+      "action_type": "nlu_notebooklm_research",
+      "project": "Главный Штаб",
+      "summary": "Исполнен запрос (#140): изучи этот файл детально и скажи как мы можем привлеч инвистиции на этот проект для его реализации",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1795972652690",
       "ts": "2026-11-29T17:17:32.690823+00:00",
       "time_local": "10:17:32",
@@ -1497,5 +1510,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-11-29T17:17:32.690823+00:00"
+  "updated_at": "2026-11-29T17:18:00.856924+00:00"
 }
