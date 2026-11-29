@@ -48,13 +48,16 @@ DEEP_MODELS_CHAIN = ("openai/gpt-4.1", "openai/gpt-4o", "openai/gpt-4.1-mini", "
 FAST_MODELS_CHAIN = ("openai/gpt-4.1-mini", "openai/gpt-4o-mini")
 
 PROJECT_ALIASES = [
-    ("Alberta", ("alberta", "альберт", "аля", "aliashirani", "alberta-hub")),
+    ("Личный Офис: @swat9248", ("swat9248", "личный офис: @swat9248", "личный офис @swat9248", "папка swat9248")),
+    ("Личный Офис: @mshlomon", ("mshlomon", "bmwecker", "shlomo", "alya-everything", "alya-platform", "alya-archetype-platform", "alya-archetype-bot", "alya-admin", "albertaalfaver1bot")),
+    ("Alberta", ("alberta", "альберт", "aliashirani", "alberta-hub", "архетип", "alya", "аля")),
     ("True 1 Team", ("true 1", "true1", "тру 1", "тру1", "true 1 team")),
-    ("Юра", ("юра", "юр", "yvyatkin", "кхл", "khl", "крипт")),
-    ("Татьяна tentorium.ru", ("татьяна", "тат", "tentorium", "тенториум")),
+    ("Unity Inc", ("unity inc", "unity_inc")),
+    ("Юра", ("yvyatkin", "yura", "юра", "юрий", "юрия", "юре", "кхл", "khl", "криптобот")),
+    ("Татьяна tentorium.ru", ("татьяна", "татьяне", "татьяны", "tentorium", "тенториум")),
     ("Traffic", ("traffic", "трафик", "реклам")),
     ("Входящие_Офис", ("входящие", "входящ", "inbox")),
-    ("Главный Штаб", ("главный штаб", "главном штабе", "штаб", "main hq", "hq")),
+    ("Главный Штаб", ("главный штаб", "главном штабе", "main hq", "hq")),
 ]
 
 
@@ -248,6 +251,24 @@ def get_chat_context(bot_key, chat_id, default_project="Главный Штаб"
         return dict(cur)
 
 
+_NLU_SECRET_PATTERNS = (
+    (re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{12,}\b"), "[СКРЫТЫЙ_GITHUB_TOKEN]"),
+    (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"), "[СКРЫТЫЙ_GITHUB_TOKEN]"),
+    (re.compile(r"\brnd_[A-Za-z0-9_]{16,}\b"), "[СКРЫТЫЙ_RENDER_KEY]"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}\b"), "[СКРЫТЫЙ_GOOGLE_API_KEY]"),
+    (re.compile(r"\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}\b"), "[СКРЫТЫЙ_API_KEY]"),
+    (re.compile(r"\bgsk_[A-Za-z0-9_]{20,}\b"), "[СКРЫТЫЙ_API_KEY]"),
+    (re.compile(r"\b\d{8,11}:AA[A-Za-z0-9_-]{25,}\b"), "[СКРЫТЫЙ_TG_BOT_TOKEN]"),
+)
+
+
+def scrub_secrets(text):
+    out = str(text or "")
+    for pat, repl in _NLU_SECRET_PATTERNS:
+        out = pat.sub(repl, out)
+    return out
+
+
 def update_chat_context(bot_key, chat_id, turn_entry=None, **fields):
     key = _ctx_key(bot_key, chat_id)
     with _CTX_LOCK:
@@ -257,10 +278,15 @@ def update_chat_context(bot_key, chat_id, turn_entry=None, **fields):
             cur = {"active_project": "Главный Штаб", "turns": [], "last_urls": []}
         for k, v in fields.items():
             if v is not None:
+                if k in ("last_topic", "last_issue_title", "last_answer_preview") and isinstance(v, str):
+                    v = scrub_secrets(v)
                 cur[k] = v
         if isinstance(turn_entry, dict):
+            safe_turn = dict(turn_entry)
+            if isinstance(safe_turn.get("text"), str):
+                safe_turn["text"] = scrub_secrets(safe_turn["text"])
             turns = cur.setdefault("turns", [])
-            turns.append(turn_entry)
+            turns.append(safe_turn)
             cur["turns"] = turns[-12:]
         cur["updated_at"] = _utc_now()
         all_ctx[key] = cur
@@ -294,10 +320,19 @@ def user_can_see_project(ctx, user_obj, project_name, is_owner=False):
     return any(pn == ap or pn in ap or ap in pn for ap in assigned if ap)
 
 
+def _alias_matches_text(kw, low):
+    kw_low = str(kw or "").strip().lower()
+    if not kw_low:
+        return False
+    if len(kw_low) <= 4:
+        return bool(re.search(rf"(?<![а-яёa-z0-9_]){re.escape(kw_low)}(?![а-яёa-z0-9_])", low))
+    return kw_low in low
+
+
 def resolve_project_mention(text, current_project, ctx, user_obj, is_owner=False):
     low = str(text or "").lower()
     for canonical, kws in PROJECT_ALIASES:
-        if any(kw in low for kw in kws):
+        if any(_alias_matches_text(kw, low) for kw in kws):
             if user_can_see_project(ctx, user_obj, canonical, is_owner=is_owner):
                 return canonical, True
     if not is_owner:
@@ -616,10 +651,109 @@ def _call_gemini_openai_compat(gemini_key, messages, max_tokens=1500, temperatur
     return None, "", last_err if "last_err" in locals() else "gemini_failed"
 
 
-def call_ai_router(ctx_or_token, messages, fast=False, max_tokens=1400, temperature=0.25, timeout=None, json_mode=False):
-    """Tries Gemini (if key configured) -> Local Ollama (auto-detected) -> GitHub Models (strictly JSON-validated)."""
-    gemini_key = ""
-    gh_token = ""
+def _load_daemon_cfg_safe():
+    cfg_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".tg_daemon_config.json")
+    if os.path.exists(cfg_p):
+        try:
+            with open(cfg_p, "r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+                return data if isinstance(data, dict) else {}
+        except Exception:
+            pass
+    return {}
+
+
+def _resolve_open_weight_provider(ctx=None):
+    """Resolve optional Open-Weight OpenAI-compatible provider (DeepSeek / OpenRouter / custom)."""
+    c = ctx if isinstance(ctx, dict) else {}
+    dcfg = _load_daemon_cfg_safe()
+
+    ds_key = str(c.get("deepseek_api_key") or os.environ.get("DEEPSEEK_API_KEY") or dcfg.get("deepseek_api_key") or "").strip()
+    if ds_key:
+        ds_model = str(c.get("deepseek_model") or os.environ.get("DEEPSEEK_MODEL") or dcfg.get("deepseek_model") or "deepseek-chat").strip()
+        return {
+            "name": "deepseek",
+            "url": "https://api.deepseek.com/v1/chat/completions",
+            "api_key": ds_key,
+            "model": ds_model,
+            "tag": f"deepseek/{ds_model}",
+        }
+
+    or_key = str(c.get("openrouter_api_key") or os.environ.get("OPENROUTER_API_KEY") or dcfg.get("openrouter_api_key") or "").strip()
+    if or_key:
+        or_model = str(c.get("openrouter_model") or os.environ.get("OPENROUTER_MODEL") or dcfg.get("openrouter_model") or "deepseek/deepseek-chat-v3-0324:free").strip()
+        return {
+            "name": "openrouter",
+            "url": "https://openrouter.ai/api/v1/chat/completions",
+            "api_key": or_key,
+            "model": or_model,
+            "tag": f"openrouter/{or_model}",
+        }
+
+    ow_url = str(c.get("open_weight_base_url") or os.environ.get("OPEN_WEIGHT_BASE_URL") or dcfg.get("open_weight_base_url") or "").strip().rstrip("/")
+    ow_key = str(c.get("open_weight_api_key") or os.environ.get("OPEN_WEIGHT_API_KEY") or dcfg.get("open_weight_api_key") or "").strip()
+    if ow_url and ow_key:
+        ow_model = str(c.get("open_weight_model") or os.environ.get("OPEN_WEIGHT_MODEL") or dcfg.get("open_weight_model") or "deepseek-chat").strip()
+        endpoint = ow_url if ow_url.endswith("/chat/completions") else f"{ow_url}/chat/completions"
+        return {
+            "name": "custom_openai_compat",
+            "url": endpoint,
+            "api_key": ow_key,
+            "model": ow_model,
+            "tag": f"openweight/{ow_model}",
+        }
+    return None
+
+
+def _call_openai_compat_provider(provider_cfg, messages, max_tokens=1400, temperature=0.25, timeout=25, json_mode=False):
+    if not provider_cfg or not provider_cfg.get("url") or not provider_cfg.get("api_key"):
+        return None, "", "open_weight_not_configured"
+    body = {
+        "model": provider_cfg["model"],
+        "messages": messages,
+        "max_tokens": max_tokens,
+        "temperature": temperature,
+    }
+    if json_mode:
+        body["response_format"] = {"type": "json_object"}
+    req = urllib.request.Request(
+        provider_cfg["url"],
+        data=json.dumps(body).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {provider_cfg['api_key']}",
+            "Content-Type": "application/json",
+            "User-Agent": "GSG-OpenWeight-Harness/34.8",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            parsed = json.loads(resp.read().decode("utf-8", errors="replace"))
+        txt = (((parsed.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        if txt:
+            return txt, provider_cfg["tag"], ""
+        return None, "", "empty_response"
+    except Exception as e:
+        return None, "", f"{type(e).__name__}: {e}"
+
+
+def get_open_weight_harness_status(ctx=None):
+    provider = _resolve_open_weight_provider(ctx)
+    ollama_models = _get_ollama_models()
+    active = provider["tag"] if provider else (f"ollama/{_pick_ollama_model(ollama_models)}" if ollama_models else "none")
+    return {
+        "configured": bool(provider or ollama_models),
+        "remote_provider_configured": bool(provider),
+        "active_provider": active,
+        "providers_supported": ["deepseek", "openrouter", "custom_openai_compat", "ollama_local"],
+        "ollama_models": ollama_models,
+        "routing_modes": ["default_hybrid", "open_weight_first"],
+    }
+
+
+def call_ai_router(ctx_or_token, messages, fast=False, max_tokens=1400, temperature=0.25, timeout=None, json_mode=False, prefer_open_weight=False):
+    """Hybrid AI router supporting default (Gemini -> Open-Weight -> Ollama -> GitHub) and open_weight_first modes."""
+    ctx_dict = ctx_or_token if isinstance(ctx_or_token, dict) else {}
     if isinstance(ctx_or_token, dict):
         gemini_key = _resolve_runtime_gemini_key(ctx_or_token.get("gemini_api_key"))
         gh_token = str(ctx_or_token.get("gh_token") or "").strip()
@@ -627,26 +761,48 @@ def call_ai_router(ctx_or_token, messages, fast=False, max_tokens=1400, temperat
         gemini_key = _resolve_runtime_gemini_key()
         gh_token = str(ctx_or_token or "").strip()
 
+    ow_provider = _resolve_open_weight_provider(ctx_dict)
     errors = []
 
-    if gemini_key:
-        txt, gm, gerr = _call_gemini_openai_compat(gemini_key, messages, max_tokens=max_tokens, temperature=temperature, timeout=timeout or 25, json_mode=json_mode)
+    def _try_gemini():
+        if not gemini_key:
+            return None, ""
+        txt, gm, gerr = _call_gemini_openai_compat(
+            gemini_key, messages, max_tokens=max_tokens, temperature=temperature, timeout=timeout or 25, json_mode=json_mode
+        )
         if txt:
-            return txt, f"gemini/{gm}", ""
+            return txt, f"gemini/{gm}"
         errors.append(f"gemini:{gerr}")
+        return None, ""
 
-    ollama_models = _get_ollama_models()
-    omodel = _pick_ollama_model(ollama_models)
-    if omodel:
+    def _try_open_weight():
+        if not ow_provider:
+            return None, ""
+        txt, tag, oerr = _call_openai_compat_provider(
+            ow_provider, messages, max_tokens=max_tokens, temperature=temperature, timeout=timeout or (18 if fast else 30), json_mode=json_mode
+        )
+        if txt:
+            return txt, tag
+        errors.append(f"open_weight({ow_provider['name']}):{oerr}")
+        return None, ""
+
+    def _try_ollama():
+        ollama_models = _get_ollama_models()
+        omodel = _pick_ollama_model(ollama_models)
+        if not omodel:
+            return None, ""
         try:
             ol_to = timeout if timeout else (24 if fast else 75)
             txt = _call_ollama_chat(omodel, messages, max_tokens=max_tokens, temperature=temperature, timeout=ol_to, json_mode=json_mode)
             if txt:
-                return txt, f"ollama/{omodel}", ""
+                return txt, f"ollama/{omodel}"
         except Exception as oe:
             errors.append(f"ollama({omodel}):{oe}")
+        return None, ""
 
-    if gh_token:
+    def _try_gh_models():
+        if not gh_token:
+            return None, ""
         txt, ghm, gerr = call_github_models(
             gh_token,
             messages,
@@ -657,8 +813,15 @@ def call_ai_router(ctx_or_token, messages, fast=False, max_tokens=1400, temperat
             json_mode=json_mode,
         )
         if txt:
-            return txt, ghm, ""
+            return txt, ghm
         errors.append(f"gh_models:{gerr}")
+        return None, ""
+
+    chain = (_try_open_weight, _try_ollama, _try_gemini, _try_gh_models) if prefer_open_weight else (_try_gemini, _try_open_weight, _try_ollama, _try_gh_models)
+    for runner in chain:
+        txt, model_tag = runner()
+        if txt:
+            return txt, model_tag, ""
 
     return None, "", "; ".join(errors)[:240] or "no_ai_backend_ready"
 
@@ -759,9 +922,10 @@ def _gh_api_get(repo, gh_token, path, timeout=12):
 
 
 def _gh_post_issue_comment(repo, gh_token, issue_num, body_text):
+    safe_body = scrub_secrets(body_text)
     req = urllib.request.Request(
         f"https://api.github.com/repos/{repo}/issues/{int(issue_num)}/comments",
-        data=json.dumps({"body": body_text}).encode("utf-8"),
+        data=json.dumps({"body": safe_body}).encode("utf-8"),
         headers={
             "Authorization": f"token {gh_token}",
             "Accept": "application/vnd.github+json",
@@ -788,7 +952,7 @@ def _extract_issue_project(title, body=""):
     return ""
 
 
-def _fetch_scoped_tasks_with_comments(ctx, user_obj, is_owner=False, limit=10, with_comments_top=5, specific_issue=None):
+def _fetch_scoped_tasks_with_comments(ctx, user_obj, is_owner=False, limit=10, with_comments_top=5, specific_issue=None, include_global=False):
     repo = ctx["primary_repo"]
     tok = ctx["gh_token"]
     try:
@@ -810,7 +974,10 @@ def _fetch_scoped_tasks_with_comments(ctx, user_obj, is_owner=False, limit=10, w
     for iss in issues:
         proj = _extract_issue_project(iss.get("title"), iss.get("body") or "")
         body_low = str(iss.get("body") or "").lower()
-        if is_owner or (lg and lg in body_low) or user_can_see_project(ctx, user_obj, proj, is_owner=False):
+        title_low = str(iss.get("title") or "").lower()
+        is_exact_requested = bool(specific_issue and iss.get("number") == int(specific_issue))
+        is_mine = bool(lg and (f"actor: {lg}" in body_low or f"@{lg}" in body_low or f"@{lg}" in proj.lower() or f"@{lg}" in title_low))
+        if is_owner or include_global or is_exact_requested or is_mine or user_can_see_project(ctx, user_obj, proj, is_owner=False):
             scoped.append({
                 "number": iss.get("number"),
                 "state": iss.get("state"),
@@ -821,7 +988,11 @@ def _fetch_scoped_tasks_with_comments(ctx, user_obj, is_owner=False, limit=10, w
                 "comments_count": iss.get("comments", 0),
                 "latest_comment": "",
                 "has_real_deliverable": False,
+                "_is_mine": is_mine,
             })
+
+    if lg and not is_owner and not specific_issue:
+        scoped.sort(key=lambda x: (0 if x.get("_is_mine") else 1))
 
     targets = scoped[:with_comments_top]
     if specific_issue:
@@ -879,8 +1050,10 @@ def _fetch_office_memory_summary(ctx, project_name=""):
     return "\n".join(lines)
 
 
-def _persist_bot_work_to_local_and_crm(ctx, issue_num, project_name, goal_text, ans_text, urls=None):
+def _persist_bot_work_to_local_and_crm(ctx, issue_num, project_name, goal_text, ans_text, urls=None, actor_login=""):
     """Guarantees every Telegram Director answer/task is persisted in Входящие_Офис and crm_data.json."""
+    goal_text = scrub_secrets(goal_text)
+    ans_text = scrub_secrets(ans_text)
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     proj = project_name or "Главный Штаб"
     urls = list(urls or [])
@@ -898,6 +1071,13 @@ def _persist_bot_work_to_local_and_crm(ctx, issue_num, project_name, goal_text, 
                 + (f"**Ссылки:** {', '.join(urls[:3])}\n\n" if urls else "\n")
                 + f"---\n\n{ans_text[:4500]}\n"
             )
+    except Exception:
+        pass
+    try:
+        import personal_office_sync
+        personal_office_sync.mirror_deliverable_to_personal_folder(
+            actor_login or "", proj, issue_num, goal_text, ans_text, urls=urls
+        )
     except Exception:
         pass
 
@@ -984,7 +1164,10 @@ def _persist_bot_work_to_local_and_crm(ctx, issue_num, project_name, goal_text, 
         pass
 
 
-def _save_fact_to_office_memory(ctx, issue_num, project_name, summary_text, goal_text="", urls=None, full_answer=""):
+def _save_fact_to_office_memory(ctx, issue_num, project_name, summary_text, goal_text="", urls=None, full_answer="", actor_login=""):
+    summary_text = scrub_secrets(summary_text)
+    goal_text = scrub_secrets(goal_text)
+    full_answer = scrub_secrets(full_answer)
     fact_id = f"fact-dir-v343-iss{issue_num}" if issue_num else f"fact-dir-v343-{int(time.time())}"
     entry = {
         "id": fact_id,
@@ -1008,7 +1191,7 @@ def _save_fact_to_office_memory(ctx, issue_num, project_name, summary_text, goal
         ctx["mutate_repos"]("office_memory.json", _mut, f"Director v34.3 memory sync (issue #{issue_num or '-'})", branches=["data"], default_factory=dict)
     except Exception:
         pass
-    _persist_bot_work_to_local_and_crm(ctx, issue_num, project_name, goal_text or summary_text, full_answer or summary_text, urls=urls)
+    _persist_bot_work_to_local_and_crm(ctx, issue_num, project_name, goal_text or summary_text, full_answer or summary_text, urls=urls, actor_login=actor_login)
 
 
 # ---------------------------------------------------------------------------
@@ -1051,6 +1234,10 @@ def classify_director_intent(text, chat_ctx, ctx, user_obj, is_owner=False, gh_t
         low,
     )
     if check_tasks_pat and not urls and not re.search(r"\b(research|изучи|найди|notebooklm)\b", low):
+        include_global = bool(re.search(
+            r"(?:все\s+(?:новые\s+)?задач|общ\w*\s+задач|главн\w*\s+штаб|по\s+всему\s+офис|всей\s+команд|\ball\s+tasks\b|\boffice\s+tasks\b)",
+            low,
+        ))
         goal = f"Проверить задачу #{specific_issue}" if specific_issue else f"Проверить свежие задачи и ответы агентов ({resolved_proj})"
         return {
             "intent": "check_tasks",
@@ -1058,6 +1245,7 @@ def classify_director_intent(text, chat_ctx, ctx, user_obj, is_owner=False, gh_t
             "project": resolved_proj,
             "urls": urls,
             "specific_issue": specific_issue,
+            "include_global": include_global,
             "use_previous_context": False,
             "use_notebooklm": False,
             "needs_background": False,
@@ -1212,8 +1400,10 @@ def classify_director_intent(text, chat_ctx, ctx, user_obj, is_owner=False, gh_t
 # ---------------------------------------------------------------------------
 
 def _build_check_tasks_reply(ctx, user_obj, is_owner, nlu, dir_name, proj, gh_token):
+    include_gl = bool((nlu or {}).get("include_global"))
     tasks = _fetch_scoped_tasks_with_comments(
-        ctx, user_obj, is_owner=is_owner, limit=12, with_comments_top=6, specific_issue=nlu.get("specific_issue")
+        ctx, user_obj, is_owner=is_owner, limit=12, with_comments_top=6,
+        specific_issue=nlu.get("specific_issue"), include_global=include_gl,
     )
     if not tasks:
         return (
@@ -1264,17 +1454,41 @@ def _build_check_tasks_reply(ctx, user_obj, is_owner, nlu, dir_name, proj, gh_to
 def _get_user_director_persona(login, project_name=""):
     lg = str(login or "").strip().lower().lstrip("@")
     proj_low = str(project_name or "").strip().lower()
+    if lg == "swat9248" or "swat9248" in proj_low:
+        return (
+            "Специализация: новый Full-Access партнёр Офиса `@swat9248` (отдельная изолированная папка синхронизации `Личный Офис: @swat9248` / `Входящие_Офис/Личный Офис @swat9248`). "
+            "НИКОГДА не путай его задачи и имя с Влаславом, Шломо (@mshlomon), @true1team, Альбертой или другими участниками!\n"
+            "Ключевой контур и права:\n"
+            "- Полный доступ ко всем рабочим инструментам @unitybusinessbot (/tasks, /sync, /store, /revenue, /seo, /trends, /doc, /globalai, /agency, Google Flow фото/видео) и к Веб-Офису с привязкой личных задач к `Личный Офис: @swat9248`.\n"
+            "- Автоматическая двусторонняя синхронизация сообщений, медиафайлов, отчётов и задач между `@unitybusinessbot`, папкой на ПК `Входящие_Офис/Личный Офис @swat9248` и Офисом (GitHub + Веб-интерфейс)."
+        )
+    if lg in ("mshlomon", "bmwecker", "shlomo") or "mshlomon" in proj_low or "bmwecker" in proj_low:
+        return (
+            "Специализация: технический лидер Shlomo (@MShlomoN / GitHub `@bmwecker`, папка `Личный Офис: @mshlomon`). "
+            "НИКОГДА не обращайся к нему как Власлав!\n"
+            "Ключевые проекты и актуальные факты:\n"
+            "- Render-бэкенд `alya-archetype-bot.onrender.com` (srv-dc3m86uc6qcc73b7bj2g, FastAPI, Render Key и @AlbertaAlfaVer1Bot токен живы и сохранены локально), админка 36 курсов Вариант А на `https://unityspirit.github.io/alberta-hub/admin/` (со входом по паролю или по GitHub PAT/Repo прямо на экране входа) + standalone-пакет `bmwecker_alya_admin_pages` для `bmwecker/alya-admin`.\n"
+            "- Честный статус GitHub PAT `@bmwecker`: 4 старых ключа из старых Issues #120/#123 отозваны GitHub (`HTTP 401 Bad credentials`); новый токен принимается безопасно только локально или на экране входа админки (никогда не выдумывай выполненный push).\n"
+            "- Установленные скиллы команды в `.agents/skills/`: `prospect-research-kp` (`swan4er/prospect-research-kp`), `maps-lead-scrapers` (`ruvn-1fgas/2gis-parser`, `b5401/scraper`, `gosom/google-maps-scraper` — CLI/venv, CSV без сайта), `pentest-ai-frameworks` (`hexstrike-ai`, `PentestGPT`, `pentest-ai-agents`, `pentest-ai`, `claude-pentest`, `PentestingEverything` — только авторизованный аудит)."
+        )
     if lg in ("aliashirani", "alberta_shirani", "alberta") or "alberta" in proj_low or "альберт" in proj_low:
         return (
             "Специализация: направление Alberta Shirani (`Alberta` / `Личный Офис: @aliashirani`).\n"
-            "Ключевые проекты: Закрытый женский клуб 30–50 лет «Трансформация» (опора, уверенность, стиль, доход, отношения, снятие тревожности) + VIP 99k–150k ₽, "
-            "мини-продукт «Возврат Опоры за 72 часа», Telegram-воронка подписки (ЮKassa/Prodamus), хабы alberta-hub и Международный Штаб 5-в-1, 7 Reels / VEO 3.1."
+            "Ключевые проекты и живые ссылки (HTTP 200):\n"
+            "- Хаб & Бренд-бук Kinfolk (`https://unityspirit.github.io/alberta-hub/`), Международный штаб 5-в-1 + Лендинг + Mini App (`https://unityspirit.github.io/alberta-hub/international/miniapp.html`), админка 36 курсов Вариант А (`https://unityspirit.github.io/alberta-hub/admin/`, вход по паролю или GitHub PAT).\n"
+            "- Продуктовая лестница: лид-магнит «Архитектура Внутренней Опоры за 72 часа» -> трипваер 490 ₽ -> Закрытый клуб 30–50 «Трансформация» ($50 / 4 900 ₽) -> VIP $2,500 / 99k–150k ₽. Открытый блокер #9005: ключи ЮKassa / Prodamus + PDF лид-магнит.\n"
+            "- Единый рабочий бот для всей команды: @unitybusinessbot (полный доступ ко всем инструментам Офиса без ограничений). Бот @lermontovplusbot удалён — никогда не упоминай его и не перенаправляй туда. Дополнительный внешний квиз-бот на Render: @AlbertaAlfaVer1Bot. Установлены B2B-скиллы `prospect-research-kp` и `maps-lead-scrapers`."
         )
     if lg in ("yvyatkin", "jv", "yura") or proj_low == "юра":
         return (
             "Специализация: направление Юрия Вяткина (`Юра` / `Личный Офис: @yvyatkin`).\n"
-            "Ключевые проекты: аналитика и VIP-канал прогнозов (отбор событий, критерий Келли, авто-подписка в Telegram), AI-криптомониторинг импульсов BTC/ETH/SOL (алерты UptrendDipVol), "
-            "облачные ИИ-воронки и автоматизация отчётов (старые локальные ПК-воркеры KHL/Freqtrade на паузе)."
+            "Ключевые проекты: аналитика и VIP-канал прогнозов (отбор коэффициентов >= 1.85, критерий Келли, авто-подписка в Telegram), AI-криптомониторинг импульсов BTC/ETH/SOL (алерты UptrendDipVol), "
+            "облачные ИИ-воронки и отчёты (старые локальные ПК-воркеры КХЛ/Freqtrade остановлены)."
+        )
+    if lg in ("tatianaknyazeva777", "tatiana") or "tentorium" in proj_low or "татьяна" in proj_low:
+        return (
+            "Специализация: направление Татьяны (`Татьяна tentorium.ru` / `Личный Офис: @tatianaknyazeva777`).\n"
+            "Ключевые проекты: каталог велнес-наборов Tentorium.ru (иммунитет, энергия, прополис), AI-консультант и викторина подбора наборов в Telegram, LTV-реактивация и подписки."
         )
     return f"Специализация: контур «{project_name or 'Офис'}» Global Spirit Group."
 
@@ -1284,7 +1498,20 @@ def get_personal_start_greeting(user_obj, default_proj="Мой Офис"):
     pb = (user_obj or {}).get("personal_bot") or {}
     dir_name = pb.get("director_name") or "Тим"
     full_name = user_obj.get("full_name") or login
-    if login in ("aliashirani", "alberta_shirani", "alberta"):
+    if login == "swat9248":
+        full_name = user_obj.get("full_name") or "@swat9248"
+        focus = (
+            "• 🗂️ <b>Ваша отдельная папка синхронизации:</b> <code>Личный Офис: @swat9248</code> (на ПК: <code>Входящие_Офис/Личный Офис @swat9248</code> · не пересекается с другими участниками).\n"
+            "• 🔄 <b>Синхронизация задач и файлов:</b> все ваши сообщения, фото, документы, магазины и ответы сохраняются прямо в вашу папку Офиса — команда <code>/sync</code> покажет и обновит синхронизацию.\n"
+            "• ⚡ <b>Полный доступ к @unitybusinessbot:</b> доступны <code>/tasks</code>, <code>/store</code>, <code>/seo</code>, <code>/trends</code>, <code>/doc</code>, <code>/globalai</code>, <code>/agency</code>, Google Flow и Веб-Офис."
+        )
+    elif login in ("mshlomon", "bmwecker", "shlomo"):
+        full_name = "Shlomo (@MShlomoN)"
+        focus = (
+            "• 🎯 <b>Ваш контур (@bmwecker / Alberta Tech):</b> сервис <code>alya-archetype-bot.onrender.com</code>, бот <code>@AlbertaAlfaVer1Bot</code>, Админка 36 курсов (Вариант А с GitHub JSON sync).\n"
+            "• 🔐 <b>Токены безопасности:</b> отправленные в чат PAT/ключи проверяются через API и сохраняются только локально (без утечек в GitHub Issues)."
+        )
+    elif login in ("aliashirani", "alberta_shirani", "alberta"):
         focus = (
             "• 🎯 <b>Ваши проекты:</b> Закрытый клуб 30–50 «Трансформация», мини-продукт, Telegram-воронка подписки, хаб <code>alberta-hub</code> и контент Reels/VEO.\n"
             "• 💡 Напишите любую задачу (например: <i>«сделай оффер для клуба», «проверь задачи», «разбери ссылку»</i>) — сразу подключу весь Офис."
@@ -1305,48 +1532,91 @@ def get_personal_start_greeting(user_obj, default_proj="Мой Офис"):
 
 
 def _handle_direct_chat_sync(ctx, user_obj, is_owner, nlu, clean_text, chat_ctx, dir_name, proj, bot_key, chat_id, bot_token, bot_label, reply_markup, gh_token):
-    lang = nlu.get("lang") or "ru"
-    mem_facts = _fetch_office_memory_summary(ctx, proj)
-    nlm_st = check_nlm_status()
-    persona_ctx = _get_user_director_persona((user_obj or {}).get("login"), proj)
-    recent = []
-    for t in (chat_ctx.get("turns") or [])[-6:]:
-        recent.append({"role": "user" if t.get("role") == "user" else "assistant", "content": str(t.get("text") or "")[:500]})
+    try:
+        clean_text = scrub_secrets(clean_text)
+        lang = nlu.get("lang") or "ru"
+        mem_facts = _fetch_office_memory_summary(ctx, proj)
+        nlm_st = check_nlm_status()
+        u_login = str((user_obj or {}).get("login") or "").strip()
+        u_name = str((user_obj or {}).get("full_name") or u_login or "Пользователь").strip()
+        persona_ctx = _get_user_director_persona(u_login, proj)
+        recent_limit = 6
+        try:
+            import anthropic_ecosystem_bridge as _aeb
+            tw = _aeb.assess_token_weather(len(chat_ctx.get("turns") or []), len(clean_text))
+            if tw.get("weather") == "storm":
+                recent_limit = 3
+            br = _aeb.assess_blast_radius(clean_text)
+        except Exception:
+            br = {"level": "safe"}
 
-    sys_p = (
-        f"Ты — Личный ИИ-Директор «{dir_name}» в Global Spirit Group ★ Виртуальный Офис v34.3.\n"
-        f"Роль пользователя: {'Владелец Главного Штаба (@unityspiritpartners)' if is_owner else '@' + str((user_obj or {}).get('login') or '')}.\n"
-        f"{persona_ctx}\n"
-        f"Активная папка: {proj}. Текущая задача в контексте: #{chat_ctx.get('last_issue_number')} ({chat_ctx.get('last_topic')}).\n"
-        f"Статус локального NotebookLM (`nlm`): {'Авторизован' if nlm_st.get('authenticated') else 'Установлен, но не авторизован (нужен 1x `nlm login`)'}.\n"
-        f"Память Офиса:\n{mem_facts or 'Нет недавних записей.'}\n\n"
-        f"Отвечай на {'English' if lang == 'en' else 'Русском'} языке точно, по делу, без канцелярита и шаблонов. "
-        "Если пользователь просит проверить или объяснить — отвечай конкретно по существу, не создавая лишних тикетов."
-    )
-    msgs = [{"role": "system", "content": sys_p}] + recent + [{"role": "user", "content": clean_text}]
-    ai_txt, model_used, err = call_ai_router(ctx, msgs, fast=True, max_tokens=900, temperature=0.35, timeout=22)
+        recent = []
+        for t in (chat_ctx.get("turns") or [])[-recent_limit:]:
+            recent.append({"role": "user" if t.get("role") == "user" else "assistant", "content": scrub_secrets(str(t.get("text") or ""))[:500]})
 
-    if not ai_txt:
-        last_prev = str(chat_ctx.get("last_answer_preview") or "").strip()
-        ai_txt = (
-            f"👑 **Директор «{dir_name}» (папка «{proj}»)**\n\n"
-            f"Понял запрос: *{nlu.get('understood_goal') or clean_text[:140]}*\n"
-            f"• Контекст: задача `#{chat_ctx.get('last_issue_number') or '—'}` ({chat_ctx.get('last_topic') or 'свободный диалог'})\n"
-            + (f"• Недавний факт из памяти Офиса:\n{mem_facts[:400]}\n" if mem_facts else "")
-            + (f"\n• Последний разбор: {last_prev[:250]}...\n" if last_prev else "")
-            + "\nНапишите `/tasks` для живого аудита задач или пришлите ссылку/вопрос для детального разбора."
+        blast_note = (
+            "\n⚠️ <safety_guard>Обнаружена потенциально разрушительная команда (blast-radius: HIGH) — не одобряй без явного подтверждения Владельца.</safety_guard>"
+            if br.get("level") == "high"
+            else ""
         )
-    else:
-        ai_txt = f"👑 **Директор «{dir_name}»** (`{model_used}`) · _{proj}_\n\n{ai_txt}"
+        sys_p = (
+            f"<role>Ты — Личный ИИ-Директор «{dir_name}» в Global Spirit Group ★ Виртуальный Офис v34.5.</role>\n"
+            f"<user_context>Собеседник: {u_name} (@{u_login}; {'Владелец Главного Штаба' if is_owner else 'Участник @unitybusinessbot с полным доступом к возможностям бота'}). НИКОГДА не путай его имя с другими людьми!\n"
+            f"{persona_ctx}\n"
+            f"Активная папка по умолчанию: {proj}. Текущая задача: #{chat_ctx.get('last_issue_number')} ({chat_ctx.get('last_topic')}). Не путай работу «{proj}» с чужими проектами.</user_context>\n"
+            "<installed_anthropic_tools>\n"
+            "• В @unitybusinessbot доступны все инструменты наравне с Влаславом: /tasks, /seo, /trends, /store, /revenue, /agency, /article, /ad_sprint, /studio, /antigravity, /audit, /hydrogen, /heal, Google Flow фото/альбомы 2+ фото, видео MP4+TTS (/video), документы PDF/DOCX/XLSX/PPTX (/doc pdf <тема>), студия GlobalAI Studio (/globalai, /syntex, /imagine, /upscale, /tts, /music, /ref, /sales, Web: https://globalai-studio.onrender.com и http://127.0.0.1:18799/globalai), и каталог 7 установленных ресурсов Anthropic (/anthropic: playground, skills, claude-plugins-official, launch-your-agent, knowledge-work-plugins, claude-quickstarts, prompt-eng-interactive-tutorial).\n"
+            f"• Статус NotebookLM (`nlm`): {'Авторизован' if nlm_st.get('authenticated') else 'Установлен, не авторизован (нужен 1x `nlm login`)'}.\n"
+            "</installed_anthropic_tools>\n"
+            f"<office_memory>\n{mem_facts or 'Нет недавних записей.'}\n</office_memory>\n"
+            f"<grounding_rules>Отвечай на {'English' if lang == 'en' else 'Русском'} языке точно, по делу, без канцелярита и шаблонов (по методике Anthropic Prompt Tutorial: разделяй факты и догадки, думай пошагово).\n"
+            "• Из текстового чата у тебя НЕТ прямого bash/git терминала. НИКОГДА не пиши, что ты сейчас «клонируешь репозиторий», «делаешь git push», «создал PR» или «задеплоил», если нет `[SYSTEM_VERIFIED_TOKEN_STATUS]`!\n"
+            "• Никогда не выдумывай бюджеты ($50,000 и т.п.), чужие стеки или статусы токенов.\n"
+            f"• Никогда не повторяй сырые секреты/токены в ответе.</grounding_rules>{blast_note}"
+        )
+        msgs = [{"role": "system", "content": sys_p}] + recent + [{"role": "user", "content": clean_text}]
+        ai_txt, model_used, err = call_ai_router(ctx, msgs, fast=True, max_tokens=900, temperature=0.35, timeout=22)
+        if ai_txt:
+            ai_txt = scrub_secrets(ai_txt)
 
-    update_chat_context(
-        bot_key,
-        chat_id,
-        active_project=proj,
-        last_answer_preview=ai_txt[:350],
-        turn_entry={"ts": _utc_now(), "role": "assistant", "text": ai_txt[:450], "intent": "direct_chat", "project": proj},
-    )
-    send_tg_smart(ctx, bot_token, chat_id, ai_txt, reply_markup=reply_markup, bot_label=bot_label, as_markdown=True)
+        if not ai_txt:
+            last_prev = str(chat_ctx.get("last_answer_preview") or "").strip()
+            ai_txt = (
+                f"👑 **Директор «{dir_name}» (папка «{proj}»)**\n\n"
+                f"Понял запрос: *{nlu.get('understood_goal') or clean_text[:140]}*\n"
+                f"• Контекст: задача `#{chat_ctx.get('last_issue_number') or '—'}` ({chat_ctx.get('last_topic') or 'свободный диалог'})\n"
+                + (f"• Недавний факт из памяти Офиса:\n{mem_facts[:400]}\n" if mem_facts else "")
+                + (f"\n• Последний разбор: {last_prev[:250]}...\n" if last_prev else "")
+                + "\nНапишите `/tasks` для живого аудита задач или пришлите ссылку/вопрос для детального разбора."
+            )
+        else:
+            ai_txt = f"👑 **Директор «{dir_name}»** (`{model_used}`) · _{proj}_\n\n{ai_txt}"
+
+        update_chat_context(
+            bot_key,
+            chat_id,
+            active_project=proj,
+            last_answer_preview=ai_txt[:350],
+            turn_entry={"ts": _utc_now(), "role": "assistant", "text": ai_txt[:450], "intent": "direct_chat", "project": proj},
+        )
+        try:
+            import personal_office_sync
+            if str(proj or "").startswith("Личный Офис") or u_login == "swat9248":
+                personal_office_sync.mirror_deliverable_to_personal_folder(u_login, proj, None, clean_text, ai_txt)
+        except Exception:
+            pass
+        send_tg_smart(ctx, bot_token, chat_id, ai_txt, reply_markup=reply_markup, bot_label=bot_label, as_markdown=True)
+    except Exception as _dc_err:
+        print(f"[DirectChat ERR] {bot_label}/{chat_id}: {_dc_err}", flush=True)
+        send_tg_smart(
+            ctx,
+            bot_token,
+            chat_id,
+            f"⚠️ <b>Директор «{_esc(dir_name)}» ({_esc(proj)}):</b> временная ошибка обработки (<code>{_esc(str(_dc_err)[:140])}</code>). Повторите сообщение или нажмите /tasks.",
+            reply_markup=reply_markup,
+            bot_label=bot_label,
+            as_markdown=False,
+        )
 
 
 def _run_background_execution(
@@ -1404,20 +1674,25 @@ def _run_background_execution(
 
         urls_block = json.dumps(url_findings, ensure_ascii=False, indent=2)[:2800] if url_findings else "Ссылки не переданы"
         prev_topic = chat_ctx.get("last_topic") or ""
-        persona_ctx = _get_user_director_persona((user_obj or {}).get("login"), proj)
+        u_login = str((user_obj or {}).get("login") or "").strip()
+        u_name = str((user_obj or {}).get("full_name") or u_login or "Пользователь").strip()
+        persona_ctx = _get_user_director_persona(u_login, proj)
         sys_p = (
             f"Ты — «{dir_name}», Личный ИИ-Директор в Global Spirit Group ★ Виртуальный Офис (v34.3).\n"
             f"Язык ответа: {'English' if lang == 'en' else 'Русский'}.\n"
+            f"Собеседник: {u_name} (@{u_login}). НИКОГДА не путай @swat9248, @mshlomon, @true1team или других участников с Влаславом и строго разделяй их личные папки!\n"
             f"Папка: {proj}. Задача #{issue_num or 'в контексте'}.\n"
             f"{persona_ctx}\n"
             "КРИТИЧЕСКИЕ ПРАВИЛА:\n"
             "1. Дай КОНКРЕТНЫЙ, глубокий и сразу применимый ответ по сути запроса пользователя — НИКАКИХ отписок 'принял поручение'.\n"
             "2. Ничего не выдумывай про содержимое видео/страниц, если в извлечённых данных URL этого нет: честно укажи, что именно удалось прочитать по ссылке (Final URL, og:title, og:description), а по самому запросу пользователя дай проверенную экспертизу и инструменты.\n"
-            "3. Если пользователь просил NotebookLM, а профиль `nlm` не авторизован — прямо в 1 строке отметь, что нужно 1 раз выполнить `nlm login` на ПК, и дай полноценный разбор силами Gemini / локальной ИИ-модели + Памяти Офиса.\n"
-            "4. В конце предложи 1–3 чётких следующих шага применительно к контуру пользователя/бизнеса (без воды)."
+            "3. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО притворяться, что ты запустил git clone / git push / PR / терминал / деплой на GitHub Pages или проверил код приватных репозиториев, если этого НЕТ в `[SYSTEM_VERIFIED_TOKEN_STATUS]` или в извлечённых данных ниже! Никогда не выдумывай чужой стек (React/Vite) или вымышленные бюджеты ($50,000).\n"
+            "4. Если пользователь просил NotebookLM, а профиль `nlm` не авторизован — прямо в 1 строке отметь, что нужно 1 раз выполнить `nlm login` на ПК, и дай полноценный разбор силами Gemini / локальной ИИ-модели + Памяти Офиса.\n"
+            "5. В конце предложи 1–3 чётких следующих шага применительно к контуру пользователя/бизнеса (без воды)."
         )
+        safe_bg_text = scrub_secrets(clean_text)
         user_p = (
-            f"Запрос пользователя: {clean_text}\n"
+            f"Запрос пользователя: {safe_bg_text}\n"
             f"Понимание цели: {nlu.get('understood_goal')}\n"
             f"Предыдущая тема в диалоге: {prev_topic}\n\n"
             f"### Извлечённые данные по ссылкам:\n{urls_block}\n\n"
@@ -1471,9 +1746,9 @@ def _run_background_execution(
                 _gh_post_issue_comment(ctx["primary_repo"], gh_token, issue_num, gh_comment)
             except Exception:
                 pass
-            _save_fact_to_office_memory(ctx, issue_num, proj, f"{nlu.get('understood_goal')}: {ans_txt[:280]}", goal_text=clean_text, urls=urls, full_answer=ans_txt)
+            _save_fact_to_office_memory(ctx, issue_num, proj, f"{nlu.get('understood_goal')}: {ans_txt[:280]}", goal_text=clean_text, urls=urls, full_answer=ans_txt, actor_login=u_login)
         else:
-            _persist_bot_work_to_local_and_crm(ctx, None, proj, clean_text, ans_txt, urls=urls)
+            _persist_bot_work_to_local_and_crm(ctx, None, proj, clean_text, ans_txt, urls=urls, actor_login=u_login)
 
         update_chat_context(
             bot_key,
@@ -1481,7 +1756,7 @@ def _run_background_execution(
             active_project=proj,
             last_issue_number=issue_num or chat_ctx.get("last_issue_number"),
             last_topic=clean_text[:200],
-            last_urls=urls or chat_ctx.get("last_urls") or [],
+            last_urls=urls if (urls or nlu.get("intent") != "follow_up_step") else (chat_ctx.get("last_urls") or []),
             last_answer_preview=ans_txt[:450],
             turn_entry={
                 "ts": _utc_now(),
@@ -1506,6 +1781,20 @@ def _run_background_execution(
             ]
         kb = reply_markup_fn(proj, extra_row=extra_row)
         send_tg_smart(ctx, bot_token, chat_id, full_tg, reply_markup=kb, bot_label=bot_label, as_markdown=True)
+    except Exception as _bg_err:
+        print(f"[BgExec ERR] {bot_label}/{chat_id} iss=#{issue_num}: {_bg_err}", flush=True)
+        try:
+            send_tg_smart(
+                ctx,
+                bot_token,
+                chat_id,
+                f"⚠️ <b>Директор «{_esc(dir_name)}» ({_esc(proj)}):</b> сбой фонового разбора (<code>{_esc(str(_bg_err)[:160])}</code>). Попробуйте повторить запрос или нажмите «📋 Свежие задачи».",
+                reply_markup=reply_markup_fn(proj),
+                bot_label=bot_label,
+                as_markdown=False,
+            )
+        except Exception:
+            pass
     finally:
         with _ACTIVE_EXEC_LOCK:
             _ACTIVE_EXEC_KEYS.pop(exec_key, None)
@@ -1550,7 +1839,7 @@ def handle_director_text(
         bot_key,
         chat_id,
         active_project=proj,
-        last_urls=nlu.get("urls") or chat_ctx.get("last_urls") or [],
+        last_urls=nlu.get("urls") if (nlu.get("urls") or intent != "follow_up_step") else (chat_ctx.get("last_urls") or []),
         last_topic=clean_text[:200] if intent != "follow_up_step" else (chat_ctx.get("last_topic") or clean_text[:200]),
         turn_entry={
             "ts": _utc_now(),
@@ -1567,6 +1856,25 @@ def handle_director_text(
         msg = f"📁 <b>Директор «{_esc(dir_name)}»:</b> активная папка переключена на <b>«{_esc(proj)}»</b>.\n\n<i>Теперь все запросы и анализ привязаны к «{_esc(proj)}». Пишите любую задачу!</i>"
         send_tg_smart(ctx, tok, chat_id, msg, reply_markup=reply_markup_fn(proj), bot_label=bot_label, as_markdown=False)
         return True
+
+    if re.search(r"(?:^/(?:sync|folder|myoffice)\b|(?:синхрониз\w*|покаж\w*|открой)\s+(?:мою\s+)?папк\w*|моя\s+папка\s+синхрониз\w*)", clean_text, re.IGNORECASE):
+        try:
+            import personal_office_sync
+            sync_target = login if (login and login != "user") else proj
+            sync_res = personal_office_sync.run_user_bidirectional_sync(
+                sync_target,
+                full_name=(user_obj or {}).get("full_name") or f"@{login}",
+                ingest_local_dropins=True,
+                sync_github_manifest=True,
+                gh_repo=ctx.get("primary_repo") or "",
+                gh_token=gh_token,
+            )
+            msg_s = personal_office_sync.format_sync_status_telegram(sync_res)
+            send_tg_smart(ctx, tok, chat_id, msg_s, reply_markup=reply_markup_fn(sync_res.get("project_title") or proj), bot_label=bot_label, as_markdown=False)
+            update_chat_context(bot_key, chat_id, active_project=sync_res.get("project_title") or proj, last_answer_preview=msg_s[:350])
+            return True
+        except Exception:
+            pass
 
     if re.search(r"(?:^/trends\b|\bmoney\s*trends?\b|\bfacebook\s*trends?\b|\bdaily\s*trends?\b|тренды\s+(?:дохода|заработка|рынка|дня)|на\s+ч[её]м\s+заработать\s+сегодня)", clean_text, re.IGNORECASE):
         try:
@@ -1676,16 +1984,17 @@ def handle_director_text(
         prev_u = ", ".join(chat_ctx.get("last_urls") or [])
         eff_text = f"{clean_text} — контекст: {prev_t}" + (f" ({prev_u})" if prev_u else "")
 
+    safe_clean = scrub_secrets(clean_text)
     if nlu.get("requires_issue") or not issue_num:
         create_fn = ctx.get("create_issue_full")
         if callable(create_fn):
             body_text = (
-                f"Отправлено @{login} через бота (Директор: {dir_name}):\n\n{clean_text}\n\n"
-                f"<!-- NLU_GOAL: {nlu.get('understood_goal')} -->\n<!-- ACTOR: {login} -->"
+                f"Отправлено @{login} через бота (Директор: {dir_name}):\n\n{safe_clean}\n\n"
+                f"<!-- NLU_GOAL: {scrub_secrets(nlu.get('understood_goal'))} -->\n<!-- ACTOR: {login} -->"
             )
-            issue_num = create_fn(proj, f"TIM: [{dir_name}] {clean_text[:115]}", body_text)
+            issue_num = create_fn(proj, f"TIM: [{dir_name}] {safe_clean[:115]}", body_text)
         if issue_num:
-            update_chat_context(bot_key, chat_id, last_issue_number=issue_num, last_issue_title=clean_text[:120])
+            update_chat_context(bot_key, chat_id, last_issue_number=issue_num, last_issue_title=safe_clean[:120])
 
     # Instant crystal-clear acknowledgment proving comprehension
     urls_found = nlu.get("urls") or []
@@ -1802,45 +2111,55 @@ def handle_director_callback(
         th.start()
         return True
 
-    # Smart Upgrade for pdir:exec:<proj> so clicking "Шаг #1" executes the ACTUAL previous request/URL!
+    # Smart Upgrade for pdir:exec:<proj> so clicking "Шаг #1" ALWAYS runs real AI/RAG synthesis (even without prior turn)
     if data.startswith("pdir:exec"):
         parts = data.split(":", 2)
         proj = parts[2] if len(parts) > 2 else (chat_ctx.get("active_project") or default_project)
         last_iss = chat_ctx.get("last_issue_number")
         last_topic = chat_ctx.get("last_topic") or ""
         last_urls = list(chat_ctx.get("last_urls") or [])
-        if last_iss or last_topic or last_urls:
-            ctx["call_tg"]("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"⚡ Выполняю шаг #1 по #{last_iss or 'контексту'}..."}, bot_token=tok, bot_label=bot_label)
-            nlu = {
-                "intent": "follow_up_step",
-                "lang": detect_lang(last_topic),
-                "project": proj,
-                "urls": last_urls,
-                "specific_issue": last_iss,
-                "use_previous_context": True,
-                "use_notebooklm": "notebooklm" in last_topic.lower(),
-                "needs_background": True,
-                "requires_issue": False,
-                "understood_goal": f"Выполнение шага #1 по вашему предыдущему запросу ({last_topic[:100]})",
-            }
-            send_tg_smart(
-                ctx, tok, chat_id,
-                f"⚡ <b>Директор «{_esc(dir_name)}» привязал Шаг #1 к вашей задаче {('#' + str(last_iss)) if last_iss else ''}!</b>\n"
-                f"• 🎯 Контекст: <i>{_esc((last_topic or ', '.join(last_urls))[:160])}</i>\n\n"
-                f"<i>⏳ Формирую конкретное решение и практические шаги...</i>",
-                reply_markup=reply_markup_fn(proj),
-                bot_label=bot_label,
+        has_prev = bool(last_iss or last_topic or last_urls)
+        goal_hint = last_topic[:100] if has_prev else f"Приоритетный шаг #1 по папке «{proj}» на основе актуальной Памяти Офиса и открытых задач"
+        ctx["call_tg"]("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"⚡ Готовлю шаг #1 ({proj[:20]})..."}, bot_token=tok, bot_label=bot_label)
+        nlu = {
+            "intent": "follow_up_step" if has_prev else "task_create",
+            "lang": detect_lang(last_topic or proj),
+            "project": proj,
+            "urls": last_urls,
+            "specific_issue": last_iss,
+            "use_previous_context": has_prev,
+            "use_notebooklm": "notebooklm" in last_topic.lower(),
+            "needs_background": True,
+            "requires_issue": False,
+            "understood_goal": goal_hint,
+        }
+        send_tg_smart(
+            ctx, tok, chat_id,
+            (
+                f"⚡ <b>Директор «{_esc(dir_name)}» запустил Шаг #1 по вашей задаче #{last_iss}!</b>\n"
+                if last_iss
+                else f"⚡ <b>Директор «{_esc(dir_name)}» готовит приоритетный Шаг #1 для «{_esc(proj)}»!</b>\n"
             )
-            th = threading.Thread(
-                target=_run_background_execution,
-                args=(
-                    ctx, user_obj, is_owner, nlu,
-                    f"Выполни конкретный Шаг #1 и дай готовый результат по запросу: {last_topic} {' '.join(last_urls)}".strip(),
-                    chat_ctx, dir_name, proj, bot_key, chat_id, tok, bot_label, last_iss, gh_token, reply_markup_fn,
-                ),
-                daemon=True,
-            )
-            th.start()
-            return True
+            + f"• 🎯 Контекст: <i>{_esc((last_topic or ', '.join(last_urls) or goal_hint)[:160])}</i>\n\n"
+            f"<i>⏳ Собираю реальные данные из Офиса и формирую готовый ответ сюда через 5–15 сек...</i>",
+            reply_markup=reply_markup_fn(proj),
+            bot_label=bot_label,
+        )
+        prompt_exec = (
+            f"Выполни конкретный Шаг #1 и дай готовый результат по запросу: {last_topic} {' '.join(last_urls)}".strip()
+            if has_prev
+            else f"Дай конкретный, актуальный на сегодня план и готовый Шаг #1 для проекта «{proj}» на основе Памяти Офиса и реального статуса контура (без шаблонов и устаревших дат)."
+        )
+        th = threading.Thread(
+            target=_run_background_execution,
+            args=(
+                ctx, user_obj, is_owner, nlu,
+                prompt_exec,
+                chat_ctx, dir_name, proj, bot_key, chat_id, tok, bot_label, last_iss, gh_token, reply_markup_fn,
+            ),
+            daemon=True,
+        )
+        th.start()
+        return True
 
     return False
