@@ -984,6 +984,19 @@ def handle_offline_telegram_fallback(repo, gh_token, bot_token, owner_chat_id):
             txt = str(msg.get("text") or msg.get("caption") or "").strip()
             is_owner = str(c_id) == str(owner_chat_id) or str(from_u.get("id")) == str(owner_chat_id)
             if not is_owner:
+                uname_raw = str(from_u.get("username") or "").strip().lstrip("@")
+                uname_low = uname_raw.lower()
+                appr_unames = {str(x).strip().lower().lstrip("@") for x in (access.get("approved_usernames") or [])}
+                if uname_low and uname_low in (appr_unames | {"swat9248", "mshlomon", "bmwecker", "true1team", "aliashirani", "alberta_shirani", "yvyatkin", "tatianaknyazeva777"}) and c_id not in (access.get("approved") or {}) and c_id not in (access.get("banned") or {}):
+                    access.setdefault("approved", {})[c_id] = {
+                        "chat_id": c_id,
+                        "username": uname_raw or uname_low,
+                        "login": uname_low,
+                        "first_name": from_u.get("first_name") or uname_raw,
+                        "approved_by": "@unityspiritpartners",
+                        "approved_at": utc_now_iso(),
+                    }
+                    access.setdefault("pending", {}).pop(c_id, None)
                 if c_id in (access.get("banned") or {}):
                     call_telegram(bot_token, "sendMessage", {"chat_id": c_id, "text": "🚫 Доступ к @unitybusinessbot закрыт."})
                 elif c_id not in (access.get("approved") or {}):
@@ -1022,10 +1035,12 @@ def handle_offline_telegram_fallback(repo, gh_token, bot_token, owner_chat_id):
                     continue
                 elif c_id in (access.get("approved") or {}):
                     uname = from_u.get("username") or c_id
+                    u_clean = str(uname).strip().lower().lstrip("@")
+                    cloud_proj = f"Личный Офис: @{u_clean}" if u_clean and not u_clean.isdigit() else "Входящие_Офис"
                     try:
                         iss = gh_request(f"/repos/{repo}/issues", gh_token, method="POST", body={
-                            "title": f"CMD: TIM: [Тим] {txt[:100]} | PROJ: Входящие_Офис",
-                            "body": f"Отправлено @{uname} через @unitybusinessbot (Облако 24/7):\n\n{txt}\n\n<!-- CLOUD_TG_INGEST -->",
+                            "title": f"CMD: TIM: [Тим] {txt[:100]} | PROJ: {cloud_proj}",
+                            "body": f"Отправлено @{uname} через @unitybusinessbot (Облако 24/7):\n\n{txt}\n\n<!-- ACTOR: {u_clean or uname} -->\n<!-- CLOUD_TG_INGEST -->",
                         })
                         inum = iss.get("number")
                         if inum:
