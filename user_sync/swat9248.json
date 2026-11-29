@@ -3,19 +3,49 @@
   "login": "swat9248",
   "project_title": "Личный Офис: @swat9248",
   "local_folder": "C:\\Users\\Vlaslav\\Downloads\\Входящие_Офис\\Личный Офис @swat9248",
-  "synced_at": "2026-11-29T17:26:12.912573Z",
-  "total_files": 9,
-  "open_issues": 0,
+  "synced_at": "2026-11-29T17:28:22.416246Z",
+  "total_files": 15,
+  "open_issues": 2,
   "closed_issues": 0,
-  "board_cards_count": 0,
-  "issues": [],
-  "board_cards": [],
+  "board_cards_count": 2,
+  "issues": [
+    {
+      "number": 142,
+      "state": "open",
+      "title": "CMD: TIM: [Тим] Так я тебе сейчас скину бизнес-план по моему проекту , изучи его, изучи нишу и внеси корректировки | PROJ: Личный Офис: @swat9248",
+      "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/142",
+      "updated_at": "2026-11-29T17:27:35Z"
+    },
+    {
+      "number": 141,
+      "state": "open",
+      "title": "CMD: TIM: [Тим] Так я тебе сейчас скину бизнес-план по моему проекту , изучи его, изучи нишу и внеси корректировки | PROJ: Личный Офис: @swat9248",
+      "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/141",
+      "updated_at": "2026-11-29T17:27:01Z"
+    }
+  ],
+  "board_cards": [
+    {
+      "id": "gh-141",
+      "status": "done",
+      "project": "Личный Офис: @swat9248",
+      "title": "Так я тебе сейчас скину бизнес-план по моему проекту , изучи его, изучи нишу и внеси корректировки",
+      "updated": "2026-11-29 10:27:09"
+    },
+    {
+      "id": "gh-142",
+      "status": "done",
+      "project": "Личный Офис: @swat9248",
+      "title": "Так я тебе сейчас скину бизнес-план по моему проекту , изучи его, изучи нишу и внеси корректировки",
+      "updated": "2026-11-29 10:27:38"
+    }
+  ],
   "files": {
     "01_Входящие_Запросы": [
       {
         "name": "INBOX_MEDIA_SYNC.md",
         "rel_path": "01_Входящие_Запросы/INBOX_MEDIA_SYNC.md",
-        "size": 1306
+        "size": 1596
       },
       {
         "name": "tg_8338_photo.jpg",
@@ -31,10 +61,30 @@
         "name": "tg_8351_voice.ogg",
         "rel_path": "01_Входящие_Запросы/tg_8351_voice.ogg",
         "size": 416580
+      },
+      {
+        "name": "tg_8367_GATE_Project_Comprehensive_Strategy.docx",
+        "rel_path": "01_Входящие_Запросы/tg_8367_GATE_Project_Comprehensive_Strategy.docx",
+        "size": 50012
+      },
+      {
+        "name": "tg_8374_GATE_Project_Comprehensive_Strategy.docx",
+        "rel_path": "01_Входящие_Запросы/tg_8374_GATE_Project_Comprehensive_Strategy.docx",
+        "size": 50012
       }
     ],
     "02_Проекты_и_Код": [],
     "03_Отчеты_и_Анализ": [
+      {
+        "name": "Task_141_20261129_102709.md",
+        "rel_path": "03_Отчеты_и_Анализ/Task_141_20261129_102709.md",
+        "size": 2430
+      },
+      {
+        "name": "Task_142_20261129_102738.md",
+        "rel_path": "03_Отчеты_и_Анализ/Task_142_20261129_102738.md",
+        "size": 2271
+      },
       {
         "name": "Task_chat_20261129_094200.md",
         "rel_path": "03_Отчеты_и_Анализ/Task_chat_20261129_094200.md",
@@ -59,6 +109,16 @@
         "name": "Task_chat_20261129_095029.md",
         "rel_path": "03_Отчеты_и_Анализ/Task_chat_20261129_095029.md",
         "size": 1667
+      },
+      {
+        "name": "Task_chat_20261129_102652.md",
+        "rel_path": "03_Отчеты_и_Анализ/Task_chat_20261129_102652.md",
+        "size": 570
+      },
+      {
+        "name": "Task_chat_20261129_102754.md",
+        "rel_path": "03_Отчеты_и_Анализ/Task_chat_20261129_102754.md",
+        "size": 570
       }
     ]
   },
