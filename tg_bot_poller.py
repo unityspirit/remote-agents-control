@@ -23,10 +23,36 @@ import time
 import os
 import socket
 import hashlib
+import re
 import secrets
 import string
+import threading
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def _install_ipv4_first_resolver():
+    """Prefer IPv4 endpoints ahead of IPv6 when AmneziaVPN IPv6 route drops packets."""
+    if os.environ.get("GSG_PREFER_IPV4", "1") == "0":
+        return
+    if getattr(socket.getaddrinfo, "_gsg_ipv4_first", False):
+        return
+    orig_getaddrinfo = socket.getaddrinfo
+
+    def _ipv4_first_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+        res = orig_getaddrinfo(host, port, family, type, proto, flags)
+        if family in (0, socket.AF_UNSPEC) and len(res) > 1:
+            v4 = [item for item in res if item[0] == socket.AF_INET]
+            other = [item for item in res if item[0] != socket.AF_INET]
+            if v4:
+                return v4 + other
+        return res
+
+    _ipv4_first_getaddrinfo._gsg_ipv4_first = True  # type: ignore[attr-defined]
+    socket.getaddrinfo = _ipv4_first_getaddrinfo
+
+
+_install_ipv4_first_resolver()
 
 # Safe stdio setup: under pythonw.exe (Windows Task Scheduler / Startup), sys.stdout and sys.stderr are None!
 def _configure_safe_stdio():
@@ -231,6 +257,8 @@ def log_throttled_err(prefix, err):
         print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] {prefix}: {err}", flush=True)
 
 
+import bot_self_healer
+bot_self_healer.ensure_canonical_sys_path()
 import bot_mesh_hub
 import director_nlu_engine
 
@@ -299,71 +327,1493 @@ def call_tg_send_document(chat_id, file_path, caption="", bot_token=TG_BOT_TOKEN
         return None
 
 
+_last_user_photos = {}          # chat_id -> abs_path
+_last_photo_refs = {}            # chat_id -> list[abs_path]
+_last_photo_prompts = {}         # chat_id -> last_edit_prompt
+_user_photo_history = {}         # chat_id -> list[{"path", "rel", "vision", "caption", "media_group_id", "ts", "paired"}]
+_pending_multiphoto_requests = {}  # chat_id -> {"source_path", "source_rel", "vision", "prompt", "media_group_id", "ts"}
+_PHOTO_EXTS = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def _record_chat_photo(chat_id, abs_path, media_rel="", vision="", caption="", media_group_id="", paired=False):
+    """Remember uploaded photos per chat in chronological order so multi-photo requests always have both images."""
+    if not chat_id or not abs_path:
+        return
+    c_key = str(chat_id)
+    _last_user_photos[c_key] = abs_path
+    _last_user_photos[chat_id] = abs_path
+    hist = _user_photo_history.setdefault(c_key, [])
+    hist = [h for h in hist if h.get("path") != abs_path and os.path.exists(h.get("path") or "")]
+    hist.append({
+        "path": abs_path,
+        "rel": media_rel,
+        "vision": vision,
+        "caption": caption,
+        "media_group_id": str(media_group_id or ""),
+        "ts": time.time(),
+        "paired": bool(paired),
+    })
+    _user_photo_history[c_key] = hist[-6:]
+
+
+def _get_recent_chat_photos(chat_id, max_age_sec=900, only_unpaired=False):
+    """Return recent existing uploaded photos for chat_id ordered oldest -> newest."""
+    now = time.time()
+    hist = _user_photo_history.get(str(chat_id), [])
+    out = []
+    for item in hist:
+        p = item.get("path") or ""
+        if not p or not os.path.exists(p):
+            continue
+        if (now - float(item.get("ts") or 0)) > max_age_sec:
+            continue
+        if only_unpaired and item.get("paired"):
+            continue
+        out.append(item)
+    return out
+
+
+def _mark_chat_photos_paired(chat_id, paths):
+    p_set = {os.path.abspath(p) for p in (paths or []) if p}
+    for item in _user_photo_history.get(str(chat_id), []):
+        if os.path.abspath(item.get("path") or "") in p_set:
+            item["paired"] = True
+
+
+def _prompt_references_multiple_photos(raw_text):
+    """Detect whether the user prompt explicitly refers to two photos (source + reference)."""
+    low = (raw_text or "").lower()
+    markers = (
+        "фото 2", "фото2", "второе фото", "втором фото", "2 фото", "2-е фото",
+        "первом фото", "фото 1", "фото1", "1 фото", "1-е фото",
+        "исходник", "референс", "оба фото", "обоих фото",
+        "second photo", "photo 2", "photo 1", "reference photo",
+    )
+    return any(m in low for m in markers)
+
+
+_last_video_prompts = {}         # chat_id -> last_video_prompt
+_last_video_photos = {}          # chat_id -> list[abs_path]
+
+
+def _looks_like_video_create_request(raw_text, has_photo_now=False):
+    """Detect explicit AI video / Reels / photo-animation requests safely (allowing adjectives between verb and noun)."""
+    low = (raw_text or "").lower().strip()
+    if not low:
+        return False
+    if low.startswith("/video") or low.startswith("/veo") or low.startswith("/reels") or low.startswith("/clip"):
+        return True
+    if any(bad in low for bad in ("youtube", "ютуб", "скачай", "поправь кнопку", "css", "html", "задачи по видео")):
+        return False
+    if re.search(
+        r"\b(?:google\s+veo|veo\s*3(?:\.1)?|make\s+(?:\w+\s+){0,3}video|create\s+(?:\w+\s+){0,3}video|"
+        r"generate\s+(?:\w+\s+){0,3}video|animate\s+(?:\w+\s+){0,2}photo|video\s+from\s+photo)\b",
+        low,
+    ):
+        return True
+    if re.search(
+        r"(?:сдела\w*|созда\w*|сгенериру\w*|собер\w*|смонтиру\w*|хочу|нуж(?:ен|но|на))"
+        r"[а-яёa-z0-9\s,\-]{0,45}"
+        r"(?:видео\w*|ролик\w*|рилс\w*|клип\w*|\breels\b|\bshorts\b)",
+        low,
+    ):
+        return True
+    if re.search(r"(?:видео\w*|ролик\w*|рилс\w*|клип\w*)\s+(?:из|с|по)\s+(?:фото|сним|кадр|этих|них)", low):
+        return True
+    if re.search(r"(?:оживи|оживить|анимиру\w*)\s*[а-яёa-z0-9\s,\-]{0,30}(?:фото|сним|кадр|картинк|портрет|это)", low):
+        return True
+    if not has_photo_now:
+        return False
+    photo_video_markers = (
+        "видео", "ролик", "рилс", "оживи", "анимируй", "reels", "shorts", "video", "animate", "veo", "клип",
+    )
+    return any(m in low for m in photo_video_markers)
+
+
+def _looks_like_photo_edit_request(raw_text, has_photo_now=False):
+    """Detect photo editing / virtual try-on / style transformation intents safely."""
+    low = (raw_text or "").lower().strip()
+    if not low:
+        return False
+    if low.startswith("/edit_photo") or low.startswith("/flow"):
+        return True
+    strong_photo_markers = (
+        "не меняя лиц", "одень", "переоден", "примерь", "наряд", "платье",
+        "исходник", "референс", "фото 1", "фото 2", "второе фото", "втором фото",
+        "первом фото", "на фото", "на этом фото", "на первом", "на втором",
+        "гуглфло", "google flow",
+    )
+    if any(m in low for m in strong_photo_markers):
+        return True
+    if not has_photo_now:
+        return False
+    context_edit_markers = (
+        "измени", "добавь", "отредактируй", "замени", "фон", "стиль",
+        "flow", "edit", "неон", "подсветк", "сделай", "поменяй",
+        "перенеси", "образ", "дворц", "интерьер", "обработай", "улучши",
+    )
+    return any(m in low for m in context_edit_markers)
+
+
+def _group_tg_media_updates(items):
+    """Merge consecutive/batched Telegram album updates sharing media_group_id into single multi-photo items."""
+    grouped = []
+    mg_index = {}
+    for item in (items or []):
+        msg = item.get("message")
+        mgid = str((msg or {}).get("media_group_id") or "").strip() if isinstance(msg, dict) else ""
+        if msg and mgid:
+            if mgid not in mg_index:
+                merged_msg = dict(msg)
+                merged_msg["_album_messages"] = [msg]
+                merged_item = dict(item)
+                merged_item["message"] = merged_msg
+                mg_index[mgid] = len(grouped)
+                grouped.append(merged_item)
+            else:
+                host_item = grouped[mg_index[mgid]]
+                host_msg = host_item["message"]
+                host_msg["_album_messages"].append(msg)
+                host_item["update_id"] = max(int(host_item.get("update_id") or 0), int(item.get("update_id") or 0))
+                existing_caps = [
+                    (m.get("caption") or m.get("text") or "").strip()
+                    for m in host_msg["_album_messages"]
+                    if (m.get("caption") or m.get("text") or "").strip()
+                ]
+                uniq_caps = list(dict.fromkeys(existing_caps))
+                if uniq_caps:
+                    host_msg["caption"] = "\n".join(uniq_caps)
+        else:
+            grouped.append(item)
+    return grouped
+
+
+def _fetch_complete_media_batch(raw_items, cur_offset, fetch_fn, single_run=False):
+    """Pull trailing messages of an in-flight media_group_id once when live polling, then group updates."""
+    items = list(raw_items or [])
+    new_off = cur_offset
+    if not items:
+        return [], new_off
+    for it in items:
+        uid = it.get("update_id")
+        if uid is not None:
+            new_off = max(new_off, int(uid) + 1)
+    has_mgid = any(isinstance(it.get("message"), dict) and it["message"].get("media_group_id") for it in items)
+    if has_mgid and not single_run and fetch_fn is not None:
+        try:
+            time.sleep(0.9)
+            extra = fetch_fn(new_off)
+            if extra and extra.get("ok") and extra.get("result"):
+                items.extend(extra.get("result") or [])
+                for it in extra.get("result") or []:
+                    uid = it.get("update_id")
+                    if uid is not None:
+                        new_off = max(new_off, int(uid) + 1)
+        except Exception:
+            pass
+    return _group_tg_media_updates(items), new_off
+
+
+def call_tg_send_photo(chat_id, file_path, caption="", reply_markup=None, bot_token=TG_BOT_TOKEN):
+    """Upload an image file directly into Telegram chat via sendPhoto."""
+    if not bot_token or not os.path.exists(file_path):
+        return None
+    boundary = f"----GSGForm{secrets.token_hex(8)}"
+    filename = os.path.basename(file_path)
+    with open(file_path, "rb") as fh:
+        file_bytes = fh.read()
+    parts = [
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat_id}\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption[:1024]}\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"parse_mode\"\r\n\r\nHTML\r\n".encode("utf-8"),
+    ]
+    if reply_markup:
+        rm_json = json.dumps(reply_markup, ensure_ascii=False)
+        parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"reply_markup\"\r\n\r\n{rm_json}\r\n".encode("utf-8"))
+    parts.extend([
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"{filename}\"\r\nContent-Type: image/jpeg\r\n\r\n".encode("utf-8"),
+        file_bytes,
+        f"\r\n--{boundary}--\r\n".encode("utf-8"),
+    ])
+    body = b"".join(parts)
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{bot_token}/sendPhoto",
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}", "Connection": "close"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=35) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] sendPhoto error: {e}", flush=True)
+        return None
+
+
+def _trigger_flow_photo_edit(chat_id, photo_path, edit_prompt, bot_token=TG_BOT_TOKEN, reference_paths=None, target_proj="Главный Штаб"):
+    """Execute Google Flow photo edit (single or multi-photo source+reference) and deliver honest result to Telegram."""
+    refs = [p for p in (reference_paths or []) if p and os.path.exists(p)]
+    _last_user_photos[chat_id] = photo_path
+    _last_user_photos[str(chat_id)] = photo_path
+    _last_photo_refs[chat_id] = refs
+    _last_photo_refs[str(chat_id)] = refs
+    _last_photo_prompts[chat_id] = edit_prompt
+    _last_photo_prompts[str(chat_id)] = edit_prompt
+    _mark_chat_photos_paired(chat_id, [photo_path] + refs)
+
+    def _worker():
+        try:
+            n_photos = 1 + len(refs)
+            status_word = f"{n_photos} фото (исходник + референс)" if refs else "фото"
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": (
+                    f"🎨 <b>Google Flow AI анализирует {status_word}...</b>\n"
+                    f"<i>Запрос: «{_esc_h(edit_prompt[:220])}»</i>"
+                ),
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+
+            bot_self_healer.verify_and_repair_runtime()
+            try:
+                import google_flow_photo_editor as gfe
+            except ImportError:
+                sys.path.insert(0, BASE_DIR)
+                import google_flow_photo_editor as gfe
+
+            res = gfe.edit_photo_pipeline(photo_path, edit_prompt, reference_paths=refs)
+            if not res or not res.get("ok") or not res.get("edited_photo_path") or not os.path.exists(res.get("edited_photo_path")):
+                analysis = (res or {}).get("analysis") or ""
+                flow_prm = (res or {}).get("synthesized_prompt") or (res or {}).get("flow_prompt") or ""
+                err_txt = (res or {}).get("error") or "модель генерации изображений недоступна"
+                parts = [
+                    f"📸 <b>Обработка {status_word}: фото приняты и поняты!</b>\n\n"
+                    f"⚠️ <b>Почему итоговый рендер не отправлен автоматически:</b>\n{_esc_h(err_txt[:500])}"
+                ]
+                if analysis:
+                    parts.append(f"🔍 <b>Что я вижу на фото:</b>\n{_esc_h(analysis[:950])}")
+                if flow_prm:
+                    parts.append(
+                        f"📋 <b>Готовый multi-image промпт для Google Flow / Nano Banana:</b>\n"
+                        f"<code>{_esc_h(flow_prm[:750])}</code>"
+                    )
+                call_tg("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": "\n\n".join(parts)[:3900],
+                    "parse_mode": "HTML",
+                    "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(target_proj),
+                }, bot_token=bot_token)
+                return
+
+            out_path = res["edited_photo_path"]
+            fname = os.path.basename(out_path)
+            prompt_synth = res.get("synthesized_prompt") or res.get("flow_prompt") or edit_prompt
+            caption = (
+                f"✨ <b>Google Flow AI Studio · Готово!</b>\n\n"
+                f"• <b>Запрос:</b> <i>«{_esc_h(edit_prompt[:150])}»</i>\n"
+                f"• <b>Движок:</b> {_esc_h(str(res.get('engine_used') or 'Google Flow')[:80])}\n"
+                f"• <b>Промпт:</b> <code>{_esc_h(prompt_synth[:220])}</code>\n"
+                f"• <b>Файл в Офисе:</b> <code>{_esc_h(fname)}</code>"
+            )
+            kb = {
+                "inline_keyboard": [
+                    [
+                        {"text": "🔄 Ещё вариант", "callback_data": f"flow_edit_retry:{chat_id}"},
+                        {"text": "✏️ Новый промпт", "callback_data": "flow_edit_start"},
+                    ],
+                    [
+                        {"text": "📊 Сводка Офиса", "callback_data": f"pdir:status:{target_proj}"},
+                    ],
+                ]
+            }
+            resp = call_tg_send_photo(chat_id, out_path, caption=caption, reply_markup=kb, bot_token=bot_token)
+            if not resp or not resp.get("ok"):
+                call_tg_send_document(chat_id, out_path, caption=caption, bot_token=bot_token)
+        except Exception as ex:
+            print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] _trigger_flow_photo_edit exception: {ex}", flush=True)
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"❌ Ошибка при обработке фото: {_esc_h(str(ex)[:300])}",
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+
+    th = threading.Thread(target=_worker, daemon=True)
+    th.start()
+
+
+def call_tg_send_video(chat_id, file_path, caption="", reply_markup=None, bot_token=TG_BOT_TOKEN):
+    """Upload a rendered MP4 video directly into Telegram chat via sendVideo (supports_streaming=true)."""
+    if not bot_token or not os.path.exists(file_path):
+        return None
+    boundary = f"----GSGVidForm{secrets.token_hex(8)}"
+    filename = os.path.basename(file_path)
+    with open(file_path, "rb") as fh:
+        file_bytes = fh.read()
+    parts = [
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat_id}\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"supports_streaming\"\r\n\r\ntrue\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption[:1000]}\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"parse_mode\"\r\n\r\nHTML\r\n".encode("utf-8"),
+    ]
+    if reply_markup:
+        rm_json = json.dumps(reply_markup, ensure_ascii=False)
+        parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"reply_markup\"\r\n\r\n{rm_json}\r\n".encode("utf-8"))
+    parts.extend([
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"video\"; filename=\"{filename}\"\r\nContent-Type: video/mp4\r\n\r\n".encode("utf-8"),
+        file_bytes,
+        f"\r\n--{boundary}--\r\n".encode("utf-8"),
+    ])
+    body = b"".join(parts)
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{bot_token}/sendVideo",
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}", "Connection": "close"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] sendVideo error: {e}", flush=True)
+        return None
+
+
+def call_tg_send_audio(chat_id, file_path, title="", performer="GlobalAI Studio", caption="", reply_markup=None, bot_token=TG_BOT_TOKEN):
+    """Upload a WAV/MP3 speech or soundtrack file directly into Telegram audio player."""
+    if not bot_token or not os.path.exists(file_path):
+        return None
+    boundary = f"----GSGAudForm{secrets.token_hex(8)}"
+    filename = os.path.basename(file_path)
+    ctype = "audio/wav" if filename.lower().endswith(".wav") else "audio/mpeg"
+    with open(file_path, "rb") as fh:
+        file_bytes = fh.read()
+    parts = [
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat_id}\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n{caption[:950]}\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"parse_mode\"\r\n\r\nHTML\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n{(title or filename)[:100]}\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"performer\"\r\n\r\n{performer[:80]}\r\n".encode("utf-8"),
+    ]
+    if reply_markup:
+        rm_json = json.dumps(reply_markup, ensure_ascii=False)
+        parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"reply_markup\"\r\n\r\n{rm_json}\r\n".encode("utf-8"))
+    parts.extend([
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"audio\"; filename=\"{filename}\"\r\nContent-Type: {ctype}\r\n\r\n".encode("utf-8"),
+        file_bytes,
+        f"\r\n--{boundary}--\r\n".encode("utf-8"),
+    ])
+    body = b"".join(parts)
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{bot_token}/sendAudio",
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}", "Connection": "close"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] sendAudio error: {e}", flush=True)
+        return None
+
+
+def _resolve_user_project_for_hq(chat_id, from_user, is_owner):
+    if is_owner:
+        return "Главный Штаб"
+    try:
+        matched = find_users_by_tg_sender(fetch_registry(force=False), from_user or {}, chat_id)
+        if matched:
+            assg = [p for p in (matched[0].get("assigned_projects") or []) if p != "*"]
+            if assg:
+                return assg[0]
+            return f"Личный Офис: @{matched[0].get('login')}"
+    except Exception:
+        pass
+    uname = norm_login((from_user or {}).get("username")) or str(chat_id)
+    return f"Личный Офис: @{uname}"
+
+
+def send_syntex_studio_menu(chat_id, user_login="", target_proj="Главный Штаб", bot_token=TG_BOT_TOKEN):
+    """Display interactive GLOBALAI STUDIO menu with 5 studios, models, Render Web & referral."""
+    bot_self_healer.ensure_canonical_sys_path()
+    import syntex_ai_studio as sxs
+    uk = user_login or str(chat_id)
+    text = sxs.format_syntex_telegram_dashboard(uk)
+    kb = {
+        "inline_keyboard": [
+            [
+                {"text": "🖼️ Картинка AI", "callback_data": "syntx:mode:images"},
+                {"text": "✨ Апскейл 4x HD", "callback_data": "syntx:mode:upscale"},
+            ],
+            [
+                {"text": "🎬 Видео / Reels AI", "callback_data": "syntx:mode:video"},
+                {"text": "🎙️ Озвучка (TTS)", "callback_data": "syntx:mode:tts"},
+            ],
+            [
+                {"text": "🎵 Музыка (WAV)", "callback_data": "syntx:mode:music"},
+                {"text": "🧠 AI Чат / Агент", "callback_data": "syntx:mode:chat"},
+            ],
+            [
+                {"text": "🎛️ Сменить модель (13)", "callback_data": "syntx:models:all"},
+                {"text": "🎓 Промпты Academy", "callback_data": "syntx:academy"},
+            ],
+            [
+                {"text": "💰 Тарифы, Google BYOK & Рефералка", "callback_data": "syntx:sales"},
+            ],
+            [
+                {"text": "🌐 Web-студия GlobalAI (Render 24/7)", "url": "https://globalai-studio.onrender.com"},
+            ],
+            [
+                {"text": "⬅️ Главное меню", "callback_data": "cmd:home"},
+            ],
+        ]
+    }
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+        "reply_markup": kb,
+    }, bot_token=bot_token)
+
+
+def _trigger_syntex_from_tg(
+    chat_id,
+    studio,
+    prompt,
+    model_id="",
+    user_login="user",
+    target_proj="Главный Штаб",
+    photo_paths=None,
+    doc_fmt="pdf",
+    bot_token=TG_BOT_TOKEN,
+):
+    """Run GlobalAI Studio generation in background thread and deliver image/video/audio/doc/text to Telegram."""
+    def _worker():
+        try:
+            bot_self_healer.ensure_canonical_sys_path()
+            import syntex_ai_studio as sxs
+            st_lbl = (studio or "chat").upper()
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"🌐 <b>GlobalAI Studio ({_esc_h(st_lbl)}) выполняет запрос...</b>\n<i>«{_esc_h(str(prompt)[:180])}»</i>",
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+            res = sxs.run_syntex_generation(
+                studio=studio,
+                prompt=prompt,
+                model_id=model_id,
+                user_login=str(user_login or chat_id),
+                project_name=target_proj,
+                photo_paths=photo_paths,
+                doc_fmt=doc_fmt,
+            )
+            fp = res.get("file_path") or ""
+            eng = str(res.get("engine_used") or res.get("model") or st_lbl)
+            kb = {"inline_keyboard": [
+                [{"text": "🌐 Ещё в GlobalAI Studio", "callback_data": "cmd:globalai"}, {"text": "⬅️ Меню", "callback_data": "cmd:home"}]
+            ]}
+            if fp and os.path.isfile(fp):
+                low_f = fp.lower()
+                cap = f"🌐 <b>GlobalAI · {_esc_h(eng[:80])}</b>\n<i>{_esc_h(str(prompt)[:140])}</i>"
+                if low_f.endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    resp = call_tg_send_photo(chat_id, fp, caption=cap, reply_markup=kb, bot_token=bot_token)
+                    if not resp or not resp.get("ok"):
+                        call_tg_send_document(chat_id, fp, caption=cap, bot_token=bot_token)
+                elif low_f.endswith(".mp4"):
+                    resp = call_tg_send_video(chat_id, fp, caption=cap, reply_markup=kb, bot_token=bot_token)
+                    if not resp or not resp.get("ok"):
+                        call_tg_send_document(chat_id, fp, caption=cap, bot_token=bot_token)
+                elif low_f.endswith((".wav", ".mp3", ".ogg")):
+                    resp = call_tg_send_audio(chat_id, fp, title=str(prompt)[:60], caption=cap, reply_markup=kb, bot_token=bot_token)
+                    if not resp or not resp.get("ok"):
+                        call_tg_send_document(chat_id, fp, caption=cap, bot_token=bot_token)
+                else:
+                    call_tg_send_document(chat_id, fp, caption=cap, bot_token=bot_token)
+                return
+            txt_out = str(res.get("text_output") or res.get("error") or "Готово.")
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"🌐 <b>GlobalAI ({_esc_h(eng[:60])})</b>\n\n{_esc_h(txt_out[:3300])}",
+                "parse_mode": "HTML",
+                "reply_markup": kb,
+            }, bot_token=bot_token)
+        except Exception as exc:
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"❌ Ошибка GlobalAI Studio: {_esc_h(str(exc)[:260])}",
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def _trigger_flow_video_create(chat_id, video_prompt, bot_token=TG_BOT_TOKEN, photo_paths=None, target_proj="Главный Штаб"):
+    """Execute Google Flow / Office Video Studio pipeline (Image-to-Video or Text-to-Video + Gemini TTS) and send MP4 to chat."""
+    valid_photos = [p for p in (photo_paths or []) if p and os.path.exists(p)][:4]
+    _last_video_prompts[chat_id] = video_prompt
+    _last_video_prompts[str(chat_id)] = video_prompt
+    _last_video_photos[chat_id] = valid_photos
+    _last_video_photos[str(chat_id)] = valid_photos
+    if valid_photos:
+        _mark_chat_photos_paired(chat_id, valid_photos)
+
+    def _worker():
+        try:
+            mode_lbl = f"из {len(valid_photos)} фото" if valid_photos else "по вашему описанию"
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": (
+                    f"🎬 <b>Google Flow / Office Video AI создаёт видео ({mode_lbl})...</b>\n"
+                    f"<i>Запрос: «{_esc_h(video_prompt[:220])}»\n"
+                    f"Подбираю сценарий, озвучку Gemini TTS и рендерю MP4 (10–25 сек)...</i>"
+                ),
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+
+            bot_self_healer.ensure_canonical_sys_path()
+            try:
+                import google_flow_video_studio as gvs
+            except ImportError:
+                sys.path.insert(0, BASE_DIR)
+                import google_flow_video_studio as gvs
+
+            res = gvs.create_video_pipeline(video_prompt, photo_paths=valid_photos, project_name=target_proj)
+            out_mp4 = (res or {}).get("video_path") or ""
+            if not res or not res.get("ok") or not out_mp4 or not os.path.exists(out_mp4):
+                call_tg("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": (
+                        f"⚠️ <b>Не удалось отрендерить видео:</b> {_esc_h(str((res or {}).get('engine_used') or 'неизвестная ошибка')[:260])}\n\n"
+                        + (f"📋 <b>Готовый Veo 3.1 промпт:</b>\n<code>{_esc_h(str((res or {}).get('veo_prompt') or '')[:600])}</code>" if (res or {}).get("veo_prompt") else "")
+                    ),
+                    "parse_mode": "HTML",
+                    "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(target_proj),
+                }, bot_token=bot_token)
+                return
+
+            fname = os.path.basename(out_mp4)
+            eng = str(res.get("engine_used") or "Office Video Studio")
+            veo_prm = str(res.get("veo_prompt") or "")
+            vo_txt = str(res.get("voiceover") or "")
+            warn_txt = str(res.get("warning") or "")
+            caption = (
+                f"🎬 <b>Видео готово · {_esc_h(eng[:60])}</b> ({_esc_h(res.get('aspect_ratio') or '9:16')})\n\n"
+                f"• <b>Запрос:</b> <i>«{_esc_h(video_prompt[:140])}»</i>\n"
+                + (f"• <b>Озвучка:</b> <i>«{_esc_h(vo_txt[:180])}»</i>\n" if vo_txt else "")
+                + f"• <b>Файл в Офисе:</b> <code>{_esc_h(fname)}</code>"
+            )
+            kb = {
+                "inline_keyboard": [
+                    [
+                        {"text": "🔄 Ещё вариант видео", "callback_data": f"video_create_retry:{chat_id}"},
+                        {"text": "✏️ Новый видео-промпт", "callback_data": "video_create_start"},
+                    ],
+                    [
+                        {"text": "📊 Сводка Офиса", "callback_data": f"pdir:status:{target_proj[:24]}"},
+                    ],
+                ]
+            }
+            resp = call_tg_send_video(chat_id, out_mp4, caption=caption, reply_markup=kb, bot_token=bot_token)
+            if not resp or not resp.get("ok"):
+                call_tg_send_document(chat_id, out_mp4, caption=caption, bot_token=bot_token)
+
+            extra_notes = []
+            if warn_txt:
+                extra_notes.append(f"ℹ️ <b>Примечание:</b> {_esc_h(warn_txt)}")
+            if veo_prm:
+                extra_notes.append(f"🎞️ <b>Готовый промпт для Google Flow / Veo 3.1 / Kling:</b>\n<code>{_esc_h(veo_prm[:800])}</code>")
+            if extra_notes:
+                call_tg("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": "\n\n".join(extra_notes),
+                    "parse_mode": "HTML",
+                }, bot_token=bot_token)
+        except Exception as vex:
+            print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] _trigger_flow_video_create exception: {vex}", flush=True)
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"❌ Ошибка при создании видео: {_esc_h(str(vex)[:280])}",
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def _looks_like_doc_create_request(raw_text):
+    """Detect user request to generate a real PDF, DOCX, XLSX, or PPTX file (Anthropic Skills: pdf/docx/xlsx/pptx)."""
+    low = (raw_text or "").lower().strip()
+    if not low:
+        return None
+    if low.startswith("/doc"):
+        parts = low.split(None, 2)
+        fmt = parts[1].strip().lstrip(".") if len(parts) > 1 and parts[1].strip().lstrip(".") in ("pdf", "docx", "xlsx", "pptx") else "pdf"
+        return fmt
+    doc_pats = (
+        ("pdf", r"(?:сделай|создай|сгенерируй|собери|подготовь)\s+(?:мне\s+)?(?:красивый\s+|готовый\s+)?pdf\b|в\s+формате\s+pdf"),
+        ("pptx", r"(?:сделай|создай|сгенерируй|собери)\s+(?:мне\s+)?(?:презентац\w*\s+(?:в\s+)?pptx|pptx\b|слайд\w*\s+pptx)"),
+        ("xlsx", r"(?:сделай|создай|сгенерируй|собери)\s+(?:мне\s+)?(?:таблиц\w*\s+(?:в\s+)?(?:xlsx|excel)|xlsx\b|эксель)"),
+        ("docx", r"(?:сделай|создай|сгенерируй|собери)\s+(?:мне\s+)?(?:документ\s+(?:в\s+)?(?:docx|word)|docx\b|ворд)"),
+    )
+    for fmt, pat in doc_pats:
+        if re.search(pat, low):
+            return fmt
+    return None
+
+
+def _trigger_doc_create_from_tg(chat_id, fmt, topic, bot_token=TG_BOT_TOKEN, target_proj="Главный Штаб"):
+    """Generate a live PDF/DOCX/XLSX/PPTX via anthropic_office_docs_studio and deliver it to Telegram."""
+    fmt_c = (fmt or "pdf").lower()
+
+    def _worker():
+        try:
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"📄 <b>Anthropic Skills Studio собирает {fmt_c.upper()}...</b>\n<i>Тема: «{_esc_h(str(topic)[:200])}»</i>",
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+            try:
+                import anthropic_office_docs_studio as aods
+            except ImportError:
+                sys.path.insert(0, r"C:\Users\Vlaslav\Downloads\GitHub_Control_Panel")
+                import anthropic_office_docs_studio as aods
+
+            res = aods.create_office_document(topic, fmt=fmt_c, project_name=target_proj)
+            fp = (res or {}).get("file_path") or ""
+            if not res or not res.get("ok") or not fp or not os.path.exists(fp):
+                call_tg("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": f"⚠️ Не удалось создать {fmt_c.upper()}: {_esc_h(str((res or {}).get('error') or 'ошибка'))}",
+                    "parse_mode": "HTML",
+                }, bot_token=bot_token)
+                return
+            call_tg_send_document(
+                chat_id,
+                fp,
+                caption=f"📄 {res.get('title', topic)[:140]} ({fmt_c.upper()}, Anthropic Skills Studio)",
+                bot_token=bot_token,
+            )
+            try:
+                import personal_office_sync
+                personal_office_sync.mirror_media_to_personal_folder(
+                    "",
+                    target_proj,
+                    fp,
+                    kind_ru=f"Документ {fmt_c.upper()}",
+                    caption=topic,
+                    subdir="02_Проекты_и_Код",
+                )
+            except Exception:
+                pass
+        except Exception as dex:
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"❌ Ошибка генерации {fmt_c.upper()}: {_esc_h(str(dex)[:260])}",
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def _prompt_doc_create_mode(chat_id, fmt="pdf", login="user", bot_token=TG_BOT_TOKEN):
+    """Switch user chat into interactive doc_create state and explain expected input."""
+    fmt_c = fmt if fmt in ("pdf", "docx", "xlsx", "pptx") else "pdf"
+    _chat_states[chat_id] = {
+        "mode": "doc_create",
+        "fmt": fmt_c,
+        "login": str(login or chat_id),
+        "ts": time.time(),
+    }
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": (
+            f"📄 <b>Anthropic Skills Studio · Генерация {fmt_c.upper()}</b>\n\n"
+            f"Напишите одним сообщением тему, структуру или данные для создания файла <code>.{fmt_c}</code>.\n"
+            "<i>Например: «КП для партнёров GSG на 3 тарифа», «Смета запуска Alberta Hub», «Анализ рынка B2B SaaS».</i>"
+        ),
+        "parse_mode": "HTML",
+    }, bot_token=bot_token)
+
+
+def send_anthropic_tools_menu(chat_id, bot_token=TG_BOT_TOKEN):
+    """Show installed 7 Anthropic GitHub resources + one-click document generator buttons."""
+    try:
+        import anthropic_ecosystem_bridge as aeb
+    except ImportError:
+        sys.path.insert(0, r"C:\Users\Vlaslav\Downloads\GitHub_Control_Panel")
+        import anthropic_ecosystem_bridge as aeb
+    text = aeb.format_catalog_for_telegram()
+    kb = {
+        "inline_keyboard": [
+            [
+                {"text": "📄 Создать PDF", "callback_data": "doc_quick:pdf"},
+                {"text": "📊 Создать Excel (XLSX)", "callback_data": "doc_quick:xlsx"},
+            ],
+            [
+                {"text": "📽️ Презентация (PPTX)", "callback_data": "doc_quick:pptx"},
+                {"text": "📝 Документ (Word)", "callback_data": "doc_quick:docx"},
+            ],
+            [
+                {"text": "🕸️ Граф Агентов (Live)", "url": "https://globalteampartners.github.io/remote-agents-control/agents_live/"},
+            ],
+            [
+                {"text": "⬅️ Главное меню", "callback_data": "cmd:home"},
+            ],
+        ]
+    }
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+        "reply_markup": kb,
+    }, bot_token=bot_token)
+
+
+def _call_gemini_multimodal(parts, temperature=0.1, max_tokens=500, timeout=22):
+    api_key = (GEMINI_API_KEY or os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not api_key or not parts:
+        return ""
+    payload = json.dumps({
+        "contents": [{"parts": parts}],
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
+    }).encode("utf-8")
+    for model_name in ("gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview", "gemini-3-flash-preview"):
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json", "User-Agent": "GSG-Bot-Multimodal/34.9"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                obj = json.loads(resp.read().decode("utf-8"))
+            cands = obj.get("candidates") or []
+            if cands:
+                resp_parts = ((cands[0].get("content") or {}).get("parts") or [])
+                txt = "\n".join(str(p.get("text") or "").strip() for p in resp_parts if isinstance(p, dict) and p.get("text")).strip()
+                if txt:
+                    return txt[:1800]
+        except Exception as _ve:
+            print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] TG Vision/Audio ({model_name}) warn: {_ve}", flush=True)
+    return ""
+
+
+def _analyze_tg_image_with_vision(image_bytes, mime_type="image/jpeg", caption=""):
+    """Analyze ANY incoming Telegram photo/screenshot (people, clothing, interiors, documents, or UI/errors) via Gemini Vision."""
+    if not image_bytes or len(image_bytes) > 8 * 1024 * 1024:
+        return ""
+    b64 = base64.b64encode(image_bytes).decode("ascii")
+    prompt = (
+        "Опиши подробно и строго по фактам на русском языке (макс 900 символов):\n"
+        "1) Что изображено визуально (люди/внешность/пол, одежда/наряд/цвета/крой, предметы, обстановка/фон/интерьер, стиль, освещение);\n"
+        "2) Если на фото или скриншоте есть текст, надписи, бренды, ошибки, URL, версии ПО или характеристики — точно выпиши их.\n"
+        "Не выдумывай несуществующих деталей."
+    )
+    if caption:
+        prompt += f"\nПодпись пользователя: {caption[:350]}"
+    return _call_gemini_multimodal(
+        [{"text": prompt}, {"inline_data": {"mime_type": mime_type or "image/jpeg", "data": b64}}],
+        temperature=0.1,
+        max_tokens=500,
+        timeout=20,
+    )[:1400]
+
+
+def _analyze_tg_images_with_vision(photo_paths, caption=""):
+    """Analyze multiple uploaded photos together in one Gemini Vision pass (e.g. Photo 1 source + Photo 2 reference)."""
+    valid_paths = [p for p in (photo_paths or []) if p and os.path.isfile(p)][:4]
+    if not valid_paths:
+        return ""
+    parts = [{
+        "text": (
+            f"Пользователь отправил {len(valid_paths)} фото подряд. "
+            "Опиши кратко и точно по фактам на русском языке: что изображено на Фото 1, на Фото 2 (и далее), "
+            "какая одежда/цвет/обстановка на каждом фото и как они соотносятся с запросом пользователя."
+            + (f"\nЗапрос: {caption[:350]}" if caption else "")
+        )
+    }]
+    for idx, p in enumerate(valid_paths, 1):
+        try:
+            with open(p, "rb") as f:
+                raw = f.read()
+            if not raw or len(raw) > 8 * 1024 * 1024:
+                continue
+            mime = "image/png" if p.lower().endswith(".png") else ("image/webp" if p.lower().endswith(".webp") else "image/jpeg")
+            parts.append({"text": f"[Фото {idx}]"})
+            parts.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(raw).decode("ascii")}})
+        except Exception:
+            continue
+    if len(parts) <= 1:
+        return ""
+    return _call_gemini_multimodal(parts, temperature=0.15, max_tokens=650, timeout=24)[:1600]
+
+
+def _process_incoming_media_and_route(
+    msg_obj,
+    bot_token,
+    sender_login,
+    target_proj,
+    bot_label,
+    c_id,
+    raw_text,
+    is_voice_like,
+    actor_user=None,
+    persist_crm=True,
+):
+    """
+    Unified media/album/multi-photo handler used identically by BOTH @unitybusinessbot and all personal bots.
+    Returns (handled: bool, final_text: str).
+    When handled=True, response/background edit is already sent to user and caller should stop processing this message.
+    """
+    album_msgs = msg_obj.get("_album_messages") or [msg_obj]
+    mgid = str(msg_obj.get("media_group_id") or "")
+    inbox_root = r"C:\Users\Vlaslav\Downloads\Входящие_Офис"
+    downloaded = []
+    for am in album_msgs:
+        m_rel, m_desc, m_vis = _handle_tg_media_message(
+            am, bot_token, sender_login or "user", target_proj, bot_label=bot_label
+        )
+        if m_rel:
+            abs_p = os.path.join(inbox_root, m_rel)
+            is_img = m_rel.lower().endswith(_PHOTO_EXTS)
+            downloaded.append({
+                "rel": m_rel,
+                "abs": abs_p,
+                "desc": m_desc,
+                "vision": m_vis,
+                "is_image": is_img,
+                "caption": str(am.get("caption") or am.get("text") or "").strip(),
+            })
+
+    if not downloaded:
+        call_tg("sendMessage", {
+            "chat_id": c_id,
+            "text": "⚠️ <b>Вложение не удалось скачать с серверов Telegram</b> (временная ошибка сети). Отправьте, пожалуйста, ещё раз или напишите текстом.",
+            "parse_mode": "HTML",
+        }, bot_token=bot_token)
+        if not raw_text:
+            return True, ""
+        return False, raw_text
+
+    # Voice / audio / video note path
+    if is_voice_like and not raw_text and downloaded[0].get("vision"):
+        m0 = downloaded[0]
+        call_tg("sendMessage", {
+            "chat_id": c_id,
+            "text": f"🎙️ <b>Распознал {_esc_h(m0['desc'].lower())}:</b>\n<i>{_esc_h(m0['vision'][:900])}</i>",
+            "parse_mode": "HTML",
+        }, bot_token=bot_token)
+        return False, f"[Голосовое/аудио сообщение — расшифровка]:\n{m0['vision']}"
+
+    img_items = [d for d in downloaded if d["is_image"] and os.path.exists(d["abs"])]
+    for d in img_items:
+        _record_chat_photo(c_id, d["abs"], d["rel"], d["vision"], d["caption"] or raw_text, mgid)
+
+    # Case A: Album or multiple photos received in the same update batch
+    if len(img_items) >= 2:
+        _pending_multiphoto_requests.pop(str(c_id), None)
+        _pending_multiphoto_requests.pop(c_id, None)
+        photo_paths = [d["abs"] for d in img_items]
+        multi_vis = _analyze_tg_images_with_vision(photo_paths, caption=raw_text) or "\n".join(
+            f"Фото {idx}: {d['vision']}" for idx, d in enumerate(img_items, 1) if d.get("vision")
+        )
+        if raw_text and _looks_like_video_create_request(raw_text, has_photo_now=True):
+            _trigger_flow_video_create(
+                c_id, raw_text, bot_token=bot_token, photo_paths=photo_paths, target_proj=target_proj
+            )
+            return True, ""
+        if raw_text and _looks_like_photo_edit_request(raw_text, has_photo_now=True):
+            _trigger_flow_photo_edit(
+                c_id, photo_paths[0], raw_text, bot_token=bot_token, reference_paths=photo_paths[1:], target_proj=target_proj
+            )
+            return True, ""
+        if not raw_text:
+            if persist_crm:
+                director_nlu_engine._persist_bot_work_to_local_and_crm(
+                    _get_mesh_ctx(), None, target_proj,
+                    f"Альбом ({len(img_items)} фото) от @{sender_login or c_id}",
+                    "Файлы:\n" + "\n".join(d["rel"] for d in img_items) + (f"\n\nРазбор:\n{multi_vis}" if multi_vis else ""),
+                    urls=[],
+                )
+            kb = bot_mesh_hub.build_mesh_director_keyboard(target_proj)
+            kb.setdefault("inline_keyboard", []).insert(0, [
+                {"text": "🎨 Редактировать (Flow)", "callback_data": "flow_edit_start"},
+                {"text": "🎬 Сделать видео (AI)", "callback_data": "video_create_start"},
+            ])
+            vis_block = f"\n\n🔍 <b>Что я вижу на {len(img_items)} фото:</b>\n{_esc_h(multi_vis[:1200])}" if multi_vis else ""
+            files_list = "\n".join(f"• Фото {i}: <code>{_esc_h(d['rel'])}</code>" for i, d in enumerate(img_items, 1))
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": (
+                    f"✅ <b>Альбом ({len(img_items)} фото) сохранён в Офис!</b>\n"
+                    f"• Папка: <code>{_esc_h(target_proj)}</code>\n{files_list}{vis_block}\n\n"
+                    f"💡 <i>Напишите задачу (например: «сделай видео с озвучкой из этих фото» или «не меняя лица на 1 фото, одень девушку как на 2») — я учту сразу все фото!</i>"
+                ),
+                "parse_mode": "HTML",
+                "reply_markup": kb,
+            }, bot_token=bot_token)
+            if actor_user:
+                record_director_action_and_mirror(actor_user, "media_saved", target_proj, f"Сохранён альбом ({len(img_items)} фото) @{sender_login}")
+            return True, ""
+        att_lines = "\n".join(f"[Фото {i} сохранено: {d['rel']}]" for i, d in enumerate(img_items, 1))
+        extra = (
+            f"{raw_text}\n\n{att_lines}\n"
+            f"[Визуальный разбор всех {len(img_items)} фото: {multi_vis[:1200]}]\n"
+            "[ВАЖНО: пользователь приложил фотографии/изображения, это НЕ задача по вёрстке сайта, если не сказано прямо про код.]"
+        )
+        return False, extra
+
+    # Case B: Single image or non-image file
+    m0 = downloaded[0]
+    pending = _pending_multiphoto_requests.get(str(c_id)) or _pending_multiphoto_requests.get(c_id)
+    if pending and m0["is_image"] and (time.time() - float(pending.get("ts") or 0)) < 300 and os.path.exists(pending.get("source_path") or ""):
+        _pending_multiphoto_requests.pop(str(c_id), None)
+        _pending_multiphoto_requests.pop(c_id, None)
+        src_p = pending["source_path"]
+        ref_p = m0["abs"]
+        if os.path.abspath(src_p) != os.path.abspath(ref_p):
+            combined_prompt = (pending.get("prompt") or "") + (f"\n{raw_text}" if raw_text else "")
+            combined_prompt = combined_prompt.strip()
+            if _looks_like_video_create_request(combined_prompt, has_photo_now=True):
+                _trigger_flow_video_create(
+                    c_id, combined_prompt, bot_token=bot_token, photo_paths=[src_p, ref_p], target_proj=target_proj
+                )
+                return True, ""
+            if _looks_like_photo_edit_request(combined_prompt, has_photo_now=True):
+                _trigger_flow_photo_edit(
+                    c_id, src_p, combined_prompt, bot_token=bot_token, reference_paths=[ref_p], target_proj=target_proj
+                )
+                return True, ""
+            multi_vis = _analyze_tg_images_with_vision([src_p, ref_p], caption=combined_prompt)
+            extra = (
+                f"{combined_prompt}\n\n[Фото 1: {pending.get('source_rel', src_p)}]\n[Фото 2: {m0['rel']}]\n"
+                f"[Визуальный разбор обоих фото: {multi_vis[:1200]}]\n"
+                "[ВАЖНО: пользователь приложил 2 фотографии (исходник и референс), отвечай по существу его задачи с фото.]"
+            )
+            return False, extra
+
+    # Wait for Photo 2 if user just uploaded Photo 1 explicitly naming "фото 2 / референс / второе фото"
+    if m0["is_image"] and raw_text and _prompt_references_multiple_photos(raw_text):
+        unpaired = [
+            x for x in _get_recent_chat_photos(c_id, max_age_sec=180, only_unpaired=True)
+            if os.path.abspath(x["path"]) != os.path.abspath(m0["abs"])
+        ]
+        expects_next_photo = any(
+            k in raw_text.lower()
+            for k in ("фото 1 исходник", "а фото 2", "фото 2 референс", "на втором фото")
+        )
+        if unpaired and not expects_next_photo:
+            src_p = unpaired[-1]["path"]
+            ref_p = m0["abs"]
+            if _looks_like_video_create_request(raw_text, has_photo_now=True):
+                _trigger_flow_video_create(
+                    c_id, raw_text, bot_token=bot_token, photo_paths=[src_p, ref_p], target_proj=target_proj
+                )
+                return True, ""
+            if _looks_like_photo_edit_request(raw_text, has_photo_now=True):
+                _trigger_flow_photo_edit(
+                    c_id, src_p, raw_text, bot_token=bot_token, reference_paths=[ref_p], target_proj=target_proj
+                )
+                return True, ""
+            multi_vis = _analyze_tg_images_with_vision([src_p, ref_p], caption=raw_text)
+            extra = (
+                f"{raw_text}\n\n[Фото 1: {unpaired[-1].get('rel', src_p)}]\n[Фото 2: {m0['rel']}]\n"
+                f"[Визуальный разбор обоих фото: {multi_vis[:1200]}]"
+            )
+            return False, extra
+        elif not unpaired or expects_next_photo:
+            _pending_multiphoto_requests[str(c_id)] = {
+                "source_path": m0["abs"],
+                "source_rel": m0["rel"],
+                "vision": m0["vision"],
+                "prompt": raw_text,
+                "media_group_id": mgid,
+                "ts": time.time(),
+            }
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": (
+                    f"📸 <b>Фото #1 получил и понял!</b>\n"
+                    f"<i>Задача: «{_esc_h(raw_text[:220])}»</i>\n\n"
+                    f"⏳ <b>Жду Фото #2 (референс)</b> — отправьте второе фото, и я сразу объединю оба в одной обработке."
+                ),
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+            return True, ""
+
+    if not raw_text:
+        vision_block = f"\n\n🔍 <b>Что я вижу:</b>\n{_esc_h(m0['vision'][:1200])}" if m0["vision"] else ""
+        if persist_crm:
+            director_nlu_engine._persist_bot_work_to_local_and_crm(
+                _get_mesh_ctx(), None, target_proj,
+                f"Telegram вложение ({m0['desc']}) от @{sender_login or c_id}",
+                f"Файл сохранён в Офис: {m0['rel']}" + (f"\n\nРаспознано:\n{m0['vision']}" if m0["vision"] else ""),
+                urls=[],
+            )
+        kb = bot_mesh_hub.build_mesh_director_keyboard(target_proj)
+        if m0["is_image"]:
+            kb.setdefault("inline_keyboard", []).insert(0, [
+                {"text": "🎨 Редактировать (Flow)", "callback_data": "flow_edit_start"},
+                {"text": "🎬 Сделать видео (AI)", "callback_data": "video_create_start"},
+            ])
+            hint_line = "\n\n💡 <i>Нажмите «🎨 Редактировать (Flow)», «🎬 Сделать видео (AI)» или напишите задачу текстом/голосом!</i>"
+        else:
+            hint_line = "\n\n💡 <i>Напишите 1 фразой ваш вопрос или задачу, чтобы Директор сразу дал разбор!</i>"
+        call_tg("sendMessage", {
+            "chat_id": c_id,
+            "text": f"✅ <b>{_esc_h(m0['desc'])} сохранено в Офис!</b>\n• Папка: <code>{_esc_h(target_proj)}</code>\n• Файл: <code>{_esc_h(m0['rel'])}</code>{vision_block}{hint_line}",
+            "parse_mode": "HTML",
+            "reply_markup": kb,
+        }, bot_token=bot_token)
+        if actor_user:
+            record_director_action_and_mirror(actor_user, "media_saved", target_proj, f"Сохранено вложение @{sender_login}: {m0['rel']}")
+        return True, ""
+
+    if m0["is_image"] and _looks_like_video_create_request(raw_text, has_photo_now=True):
+        _trigger_flow_video_create(c_id, raw_text, bot_token=bot_token, photo_paths=[m0["abs"]], target_proj=target_proj)
+        return True, ""
+
+    if m0["is_image"] and _looks_like_photo_edit_request(raw_text, has_photo_now=True):
+        _trigger_flow_photo_edit(c_id, m0["abs"], raw_text, bot_token=bot_token, target_proj=target_proj)
+        return True, ""
+
+    final_parts = [raw_text, f"[Вложение сохранено в Офис: {m0['rel']}]"]
+    if m0["vision"]:
+        final_parts.append(f"[Распознано с изображения: {m0['vision'][:1100]}]")
+    if m0["is_image"]:
+        final_parts.append("[ВАЖНО: пользователь приложил изображение/фото, это НЕ правка CSS/HTML сайта, если он прямо не просил код.]")
+    return False, "\n".join(final_parts)
+
+
+def _maybe_route_text_to_recent_photos(c_id, text, bot_token, target_proj):
+    """
+    Shared helper for follow-up text/voice messages requesting AI video creation or referencing recently uploaded photo(s).
+    Returns (handled: bool, enriched_text: str).
+    """
+    clean_prm = (text or "").strip()
+    if clean_prm.startswith("[Голосовое/аудио сообщение — расшифровка]:"):
+        clean_prm = clean_prm.split("\n", 1)[-1].strip()
+    recent = _get_recent_chat_photos(c_id, max_age_sec=900)
+    recent_5m = _get_recent_chat_photos(c_id, max_age_sec=300)
+
+    if _looks_like_video_create_request(clean_prm, has_photo_now=False):
+        low_prm = clean_prm.lower()
+        refers_photos = _prompt_references_multiple_photos(clean_prm) or any(
+            k in low_prm for k in ("фото", "сним", "кадр", "ожив", "анимир", "этих", "эти", "из него", "из них", "слайд")
+        )
+        vid_photos = None
+        if recent_5m and refers_photos:
+            vid_photos = [x["path"] for x in recent_5m[-4:]]
+        elif recent_5m and len(clean_prm.split()) <= 4:
+            vid_photos = [x["path"] for x in recent_5m[-4:]]
+        _trigger_flow_video_create(
+            c_id, clean_prm, bot_token=bot_token, photo_paths=vid_photos, target_proj=target_proj,
+        )
+        return True, ""
+
+    doc_fmt = _looks_like_doc_create_request(clean_prm)
+    if doc_fmt and not clean_prm.startswith("/"):
+        _trigger_doc_create_from_tg(c_id, doc_fmt, clean_prm, bot_token=bot_token, target_proj=target_proj)
+        return True, ""
+
+    if not recent:
+        return False, text
+    if _looks_like_photo_edit_request(clean_prm, has_photo_now=False):
+        if len(recent) >= 2 and _prompt_references_multiple_photos(clean_prm):
+            _trigger_flow_photo_edit(
+                c_id, recent[-2]["path"], clean_prm,
+                bot_token=bot_token, reference_paths=[recent[-1]["path"]], target_proj=target_proj,
+            )
+            return True, ""
+        _trigger_flow_photo_edit(
+            c_id, recent[-1]["path"], clean_prm,
+            bot_token=bot_token, target_proj=target_proj,
+        )
+        return True, ""
+    if _prompt_references_multiple_photos(clean_prm):
+        sel = recent[-2:] if len(recent) >= 2 else recent[-1:]
+        vis = _analyze_tg_images_with_vision([x["path"] for x in sel], caption=clean_prm)
+        if vis:
+            att = "\n".join(f"[Фото {i}: {x.get('rel') or x['path']}]" for i, x in enumerate(sel, 1))
+            enriched = (
+                f"{text}\n\n{att}\n[Визуальный разбор недавних фото: {vis[:1200]}]\n"
+                "[ВАЖНО: пользователь спрашивает про свои загруженные фото, НЕ про CSS/HTML сайта.]"
+            )
+            return False, enriched
+    return False, text
+
+
+def _handle_shared_director_callback(actor_u, c_id, cq, data, cq_id, def_proj, is_owner, bot_token, bot_label):
+    """
+    Shared callback handler for flow_edit_*, video_create_* and pdir:*/dact:* across BOTH @unitybusinessbot and personal bots.
+    Never falls through to legacy create_github_issue_task with empty custom_text.
+    Returns True if handled.
+    """
+    u_login = norm_login((actor_u or {}).get("login") or "")
+    pb = (actor_u or {}).get("personal_bot") or {}
+    dir_name = pb.get("director_name") or "Тим"
+    reg_cur = fetch_registry(force=False)
+
+    if data == "video_create_start":
+        recent_vid_ph = [x["path"] for x in _get_recent_chat_photos(c_id, max_age_sec=900)[-4:]]
+        _chat_states[c_id] = {
+            "mode": "flow_video_create",
+            "login": u_login or str(c_id),
+            "photo_paths": recent_vid_ph,
+            "target_proj": def_proj,
+            "ts": time.time(),
+        }
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Напишите тему или сценарий видео!"}, bot_token=bot_token)
+        photo_note = (
+            f"\n📸 <i>Обнаружены ваши недавние фото (<b>{len(recent_vid_ph)} шт.</b>) — я сразу использую их в ролике!</i>"
+            if recent_vid_ph
+            else "\n💡 <i>Можете написать просто текст (создам Motion-Reels с озвучкой) ИЛИ сначала прислать 1–4 фото.</i>"
+        )
+        call_tg("sendMessage", {
+            "chat_id": c_id,
+            "text": (
+                "🎬 <b>Google Flow / Office Video Studio · Создание видео</b>\n\n"
+                "Напишите одним сообщением или голосом: <b>про что видео, что озвучить или какой стиль нужен?</b>\n"
+                "<i>Например: «Промо ролик для закрытого женского клуба 30–50», «Оживи эти фото с плавным переходом и голосом» или добавьте «16:9» для YouTube / «без звука» для немого ролика.</i>"
+                + photo_note
+            ),
+            "parse_mode": "HTML",
+        }, bot_token=bot_token)
+        return True
+
+    if data.startswith("video_create_retry"):
+        last_prm = _last_video_prompts.get(c_id) or _last_video_prompts.get(str(c_id)) or "Кинематографичный вертикальный Reels ролик с плавной анимацией и озвучкой"
+        v_photos = [p for p in (_last_video_photos.get(c_id) or _last_video_photos.get(str(c_id)) or []) if os.path.exists(p)]
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🎬 Создаю новый вариант видео..."}, bot_token=bot_token)
+        _trigger_flow_video_create(c_id, last_prm, bot_token=bot_token, photo_paths=v_photos, target_proj=def_proj)
+        return True
+
+    if data == "flow_edit_start":
+        p_path = _last_user_photos.get(c_id) or _last_user_photos.get(str(c_id))
+        if not p_path or not os.path.exists(p_path):
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Отправьте 1 или 2 фото в чат!"}, bot_token=bot_token)
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": (
+                    "🎨 <b>Google Flow AI · Обработка фото и альбомов</b>\n\n"
+                    "Отправьте прямо сюда:\n"
+                    "• <b>1 фото</b> с подписью (что изменить/добавить), или\n"
+                    "• <b>2 фото вместе или по очереди</b> (<i>«Фото 1 исходник, Фото 2 референс»</i>) — я сохраню оба, разберу их через Vision и выполню задачу без путаницы."
+                ),
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+        else:
+            refs = [r for r in (_last_photo_refs.get(c_id) or _last_photo_refs.get(str(c_id)) or []) if os.path.exists(r)]
+            recent = _get_recent_chat_photos(c_id, max_age_sec=900)
+            if not refs and len(recent) >= 2 and os.path.abspath(recent[-1]["path"]) == os.path.abspath(p_path):
+                p_path = recent[-2]["path"]
+                refs = [recent[-1]["path"]]
+            _chat_states[c_id] = {
+                "mode": "flow_photo_edit",
+                "login": u_login or str(c_id),
+                "photo_path": p_path,
+                "reference_paths": refs,
+                "target_proj": def_proj,
+                "ts": time.time(),
+            }
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Напишите промпт для фото"}, bot_token=bot_token)
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": (
+                    "🎨 <b>Редактирование фото через Google Flow AI</b>\n\n"
+                    "Напишите одним сообщением: <b>что изменить, добавить или перенести с референса?</b>\n"
+                    "<i>Например: «Не меняя лица, одень девушку как на втором фото» или «Сделай фон дворца и тёплый студийный свет»</i>"
+                ),
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+        return True
+
+    if data.startswith("flow_edit_retry"):
+        p_path = _last_user_photos.get(c_id) or _last_user_photos.get(str(c_id))
+        refs = [r for r in (_last_photo_refs.get(c_id) or _last_photo_refs.get(str(c_id)) or []) if os.path.exists(r)]
+        last_prm = _last_photo_prompts.get(c_id) or _last_photo_prompts.get(str(c_id)) or "улучшить освещение, кинематографичный стиль Google Flow"
+        if p_path and os.path.exists(p_path):
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Генерирую новый вариант..."}, bot_token=bot_token)
+            _trigger_flow_photo_edit(c_id, p_path, last_prm, bot_token=bot_token, reference_paths=refs, target_proj=def_proj)
+        else:
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Фото не найдено, пришлите новое!"}, bot_token=bot_token)
+        return True
+
+    if not (data.startswith("dact:") or data.startswith("pdir:")):
+        return False
+
+    if data == "pdir:rename":
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Выберите имя Директора"}, bot_token=bot_token)
+        name_kb = {
+            "inline_keyboard": [
+                [{"text": "👑 Тим (Tim)", "callback_data": "pdir:setname:Тим"}, {"text": "🧠 Джарвис (Jarvis)", "callback_data": "pdir:setname:Джарвис"}],
+                [{"text": "⚡ Атлас (Atlas)", "callback_data": "pdir:setname:Атлас"}, {"text": "🌸 Аврора (Aurora)", "callback_data": "pdir:setname:Аврора"}],
+                [{"text": "🚀 Нео (Neo)", "callback_data": "pdir:setname:Нео"}, {"text": "💎 Виктория (Victoria)", "callback_data": "pdir:setname:Виктория"}],
+            ]
+        }
+        call_tg("sendMessage", {
+            "chat_id": c_id,
+            "text": "🏷️ <b>Выберите имя Личного AI-Директора</b> или напишите: <code>/name ВашеИмя</code>",
+            "parse_mode": "HTML",
+            "reply_markup": name_kb,
+        }, bot_token=bot_token)
+        return True
+
+    if data.startswith("pdir:setname:"):
+        new_name = data.split("pdir:setname:", 1)[1].strip()
+        if u_login:
+            update_user_bot_control(u_login, "set_director", director_name=new_name)
+        if isinstance(actor_u, dict):
+            actor_u.setdefault("personal_bot", {})["director_name"] = new_name
+        record_director_action_and_mirror(actor_u, "rename", def_proj, f"Смена имени Директора на «{new_name}»")
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"✅ Директора теперь зовут «{new_name}»!"}, bot_token=bot_token)
+        call_tg("sendMessage", {
+            "chat_id": c_id,
+            "text": f"👑 <b>Теперь вашего AI-Директора зовут «{_esc_h(new_name)}»!</b>\n\nЧто делаем дальше?",
+            "parse_mode": "HTML",
+            "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(def_proj),
+        }, bot_token=bot_token)
+        return True
+
+    if is_owner and data in ("pdir:mesh", "pdir:hqask", "pdir:inbox"):
+        bot_mesh_hub.send_owner_bridges_dashboard(_get_mesh_ctx(), c_id, cq_id=cq_id)
+        return True
+
+    if not is_owner and data.startswith("pdir:") and not data.startswith("pdir:exec:"):
+        if bot_mesh_hub.handle_personal_bot_mesh_interaction(
+            _get_mesh_ctx(), {"callback_query": cq}, actor_u, bot_token, bot_label, reg_cur
+        ):
+            return True
+
+    if director_nlu_engine.handle_director_callback(
+        _get_mesh_ctx(), actor_u, c_id, data, cq_id,
+        is_owner=is_owner, default_project=def_proj,
+        bot_token=bot_token, bot_label=bot_label,
+        reply_markup_fn=bot_mesh_hub.build_mesh_director_keyboard,
+    ):
+        return True
+
+    parts = data.split(":", 2)
+    act = parts[1] if len(parts) > 1 else "status"
+    proj = parts[2] if len(parts) > 2 else def_proj
+    if act in ("status", "next", "ideas", "research", "approve"):
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"👑 Директор «{dir_name}» готовит ответ..."}, bot_token=bot_token)
+        reply_html = bot_mesh_hub.build_live_director_reply(_get_mesh_ctx(), actor_u, action_type=act, project_name=proj)
+        call_tg("sendMessage", {
+            "chat_id": c_id,
+            "text": reply_html,
+            "parse_mode": "HTML",
+            "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(proj),
+        }, bot_token=bot_token)
+        return True
+
+    call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Напишите ваш запрос текстом или голосом"}, bot_token=bot_token)
+    return True
+
+
+def _transcribe_tg_audio_with_gemini(audio_bytes, mime_type="audio/ogg", caption="", kind_ru="Голосовое сообщение"):
+    """Transcribe and extract the core request from incoming Telegram voice/audio/video_note bytes."""
+    if not audio_bytes or len(audio_bytes) > 12 * 1024 * 1024:
+        return ""
+    b64 = base64.b64encode(audio_bytes).decode("ascii")
+    prompt = (
+        f"Это {kind_ru} от пользователя в Telegram-бот. "
+        "Сделай точную дословную расшифровку речи на языке оригинала (русский/английский) без домыслов, "
+        "и в 1 строке сформулируй главную суть/вопрос пользователя."
+    )
+    if caption:
+        prompt += f"\nПодпись: {caption[:300]}"
+    return _call_gemini_multimodal(
+        [{"text": prompt}, {"inline_data": {"mime_type": mime_type or "audio/ogg", "data": b64}}],
+        temperature=0.1,
+        max_tokens=700,
+        timeout=25,
+    )
+
+
+def _record_failed_tg_media(inbox_root, msg, file_id, raw_name, sender_login, proj, err_str):
+    try:
+        media_dir = os.path.join(inbox_root, "01_Необработанное", "media")
+        os.makedirs(media_dir, exist_ok=True)
+        q_path = os.path.join(media_dir, "failed_media_queue.json")
+        rows = []
+        if os.path.exists(q_path):
+            try:
+                rows = json.load(open(q_path, "r", encoding="utf-8"))
+                if not isinstance(rows, list):
+                    rows = []
+            except Exception:
+                rows = []
+        rows.append({
+            "ts": datetime.datetime.now().isoformat(),
+            "message_id": msg.get("message_id"),
+            "file_id": file_id,
+            "raw_name": raw_name,
+            "sender_login": sender_login,
+            "project": proj,
+            "caption": str(msg.get("caption") or "")[:400],
+            "error": str(err_str)[:300],
+        })
+        with open(q_path, "w", encoding="utf-8") as qf:
+            json.dump(rows[-50:], qf, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
+
+
 def _handle_tg_media_message(msg, bot_token, sender_login, proj, bot_label="main_hq"):
-    """Download incoming Telegram photo/document to Входящие_Офис and index in MEDIA_INDEX + crm_data.json."""
+    """Download incoming Telegram photo/document/voice/audio/video to Входящие_Офис, run Vision or Audio AI, and index."""
     if not isinstance(msg, dict):
-        return "", ""
+        return "", "", ""
     file_id = ""
     raw_name = ""
     kind_ru = ""
+    media_mode = ""  # "image" | "audio" | "doc"
+    mime_type = "application/octet-stream"
     if msg.get("photo") and isinstance(msg["photo"], list):
         best = max(msg["photo"], key=lambda p: (int(p.get("file_size") or 0), int(p.get("width") or 0)))
         file_id = str(best.get("file_id") or "")
         raw_name = "photo.jpg"
         kind_ru = "Фото"
+        media_mode = "image"
+        mime_type = "image/jpeg"
+    elif isinstance(msg.get("voice"), dict):
+        vc = msg["voice"]
+        file_id = str(vc.get("file_id") or "")
+        raw_name = "voice.ogg"
+        kind_ru = "Голосовое сообщение"
+        media_mode = "audio"
+        mime_type = str(vc.get("mime_type") or "audio/ogg")
+    elif isinstance(msg.get("audio"), dict):
+        au = msg["audio"]
+        file_id = str(au.get("file_id") or "")
+        raw_name = str(au.get("file_name") or "audio.mp3")
+        kind_ru = f"Аудио ({raw_name})"
+        media_mode = "audio"
+        mime_type = str(au.get("mime_type") or "audio/mpeg")
+    elif isinstance(msg.get("video_note"), dict):
+        vn = msg["video_note"]
+        file_id = str(vn.get("file_id") or "")
+        raw_name = "video_note.mp4"
+        kind_ru = "Видеокружок"
+        media_mode = "audio"
+        mime_type = "video/mp4"
+    elif isinstance(msg.get("video"), dict):
+        vd = msg["video"]
+        file_id = str(vd.get("file_id") or "")
+        raw_name = str(vd.get("file_name") or "video.mp4")
+        kind_ru = f"Видео ({raw_name})"
+        media_mode = "audio"
+        mime_type = str(vd.get("mime_type") or "video/mp4")
     elif isinstance(msg.get("document"), dict):
         doc = msg["document"]
         file_id = str(doc.get("file_id") or "")
         raw_name = str(doc.get("file_name") or "document.bin")
         kind_ru = f"Файл ({raw_name})"
+        doc_mime = str(doc.get("mime_type") or "").lower()
+        ext_low = os.path.splitext(raw_name)[1].lower()
+        if doc_mime.startswith("image/") or ext_low in (".jpg", ".jpeg", ".png", ".webp"):
+            media_mode = "image"
+            mime_type = doc_mime or "image/jpeg"
+        elif doc_mime.startswith("audio/") or ext_low in (".ogg", ".mp3", ".m4a", ".wav", ".opus"):
+            media_mode = "audio"
+            mime_type = doc_mime or "audio/ogg"
+        else:
+            media_mode = "doc"
+            mime_type = doc_mime or "application/octet-stream"
     if not file_id or not bot_token:
-        return "", ""
+        return "", "", ""
 
+    inbox_root = r"C:\Users\Vlaslav\Downloads\Входящие_Офис"
     try:
-        gf = call_tg("getFile", {"file_id": file_id}, bot_token=bot_token, retries=2, bot_label=bot_label)
+        gf = call_tg("getFile", {"file_id": file_id}, bot_token=bot_token, retries=3, bot_label=bot_label)
         f_path = str(((gf or {}).get("result") or {}).get("file_path") or "").strip()
         if not f_path:
-            return "", ""
+            err_msg = f"getFile returned empty file_path (resp={str(gf)[:160]})"
+            print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] TG media download ERROR: {err_msg}", flush=True)
+            _record_failed_tg_media(inbox_root, msg, file_id, raw_name, sender_login, proj, err_msg)
+            return "", "", ""
         ext = os.path.splitext(raw_name)[1] or os.path.splitext(f_path)[1] or ".bin"
+        if ext.lower() == ".png":
+            mime_type = "image/png"
+        elif ext.lower() == ".webp":
+            mime_type = "image/webp"
         base_stem = re.sub(r"[^A-Za-z0-9_.\-]+", "_", os.path.splitext(raw_name)[0])[:48] or "tg_media"
         msg_id = int(msg.get("message_id") or int(time.time()))
         safe_fname = f"tg_{msg_id}_{base_stem}{ext}"
-        inbox_root = r"C:\Users\Vlaslav\Downloads\Входящие_Офис"
         media_dir = os.path.join(inbox_root, "01_Необработанное", "media")
         os.makedirs(media_dir, exist_ok=True)
         dest_path = os.path.join(media_dir, safe_fname)
 
         dl_url = f"https://api.telegram.org/file/bot{bot_token}/{f_path}"
-        req = urllib.request.Request(dl_url, headers={"User-Agent": "GSG-Bot-Daemon/34.7"})
-        with urllib.request.urlopen(req, timeout=22) as resp:
-            data_bytes = resp.read(20 * 1024 * 1024)
+        data_bytes = b""
+        last_dl_err = None
+        for _att in range(3):
+            try:
+                req = urllib.request.Request(dl_url, headers={"User-Agent": "GSG-Bot-Daemon/34.9", "Connection": "close"})
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    data_bytes = resp.read(20 * 1024 * 1024)
+                break
+            except Exception as _de:
+                last_dl_err = _de
+                if _att < 2:
+                    time.sleep(1.5)
+        if not data_bytes:
+            raise last_dl_err or RuntimeError("Empty media download response")
+
         with open(dest_path, "wb") as out_f:
             out_f.write(data_bytes)
 
         rel_path = f"01_Необработанное/media/{safe_fname}"
         caption = str(msg.get("caption") or "").strip()
+        if media_mode == "image":
+            vision_text = _analyze_tg_image_with_vision(data_bytes, mime_type=mime_type, caption=caption)
+        elif media_mode == "audio":
+            vision_text = _transcribe_tg_audio_with_gemini(data_bytes, mime_type=mime_type, caption=caption, kind_ru=kind_ru)
+        else:
+            vision_text = ""
+
         idx_path = os.path.join(media_dir, "MEDIA_INDEX.md")
-        idx_line = (
-            f"- `{safe_fname}` → **Telegram ({proj}, @{sender_login or 'unknown'})**: "
-            + (caption[:180] if caption else f"{kind_ru} сохранено без подписи ({len(data_bytes)} байт)")
-            + "\n"
-        )
+        idx_summary = caption[:180] if caption else f"{kind_ru} сохранено ({len(data_bytes)} байт)"
+        if vision_text:
+            idx_summary += (" | Транскрипт: " if media_mode == "audio" else " | Vision: ") + vision_text.replace("\n", " ")[:220]
+        idx_line = f"- `{safe_fname}` → **Telegram ({proj}, @{sender_login or 'unknown'})**: {idx_summary}\n"
         with open(idx_path, "a", encoding="utf-8") as mf:
             mf.write(idx_line)
 
         stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         note_dir = os.path.join(inbox_root, "04_База_Знаний_Синтез")
         os.makedirs(note_dir, exist_ok=True)
+        note_body = (
+            f"# Вложение из Telegram ({proj} · @{sender_login or 'user'})\n\n"
+            f"- **Тип:** {kind_ru}\n"
+            f"- **Файл:** `{rel_path}` ({len(data_bytes)} байт)\n"
+            f"- **Подпись:** {caption or '(без подписи)'}\n"
+        )
+        if vision_text:
+            hdr_lbl = "Расшифровка аудио/видео (Gemini)" if media_mode == "audio" else "Распознано с изображения (Vision)"
+            note_body += f"\n## {hdr_lbl}\n\n{vision_text}\n"
         with open(os.path.join(note_dir, f"Note_TG_Media_{msg_id}_{stamp}.md"), "w", encoding="utf-8") as nf:
-            nf.write(
-                f"# Вложение из Telegram ({proj} · @{sender_login or 'user'})\n\n"
-                f"- **Файл:** `{rel_path}` ({len(data_bytes)} байт)\n"
-                f"- **Подпись:** {caption or '(без подписи)'}\n"
+            nf.write(note_body)
+        try:
+            import personal_office_sync
+            personal_office_sync.mirror_media_to_personal_folder(
+                sender_login or "",
+                proj,
+                dest_path,
+                kind_ru=kind_ru,
+                caption=caption,
+                vision_text=vision_text,
             )
-        return rel_path, kind_ru
+        except Exception:
+            pass
+        print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] TG media saved: {rel_path} ({len(data_bytes)}B, ai={len(vision_text)}ch)", flush=True)
+        return rel_path, kind_ru, vision_text
     except Exception as exc:
-        log_throttled_err("TG media download", exc)
-        return "", ""
+        print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] TG media download ERROR: {exc}", flush=True)
+        _record_failed_tg_media(inbox_root, msg, file_id, raw_name, sender_login, proj, exc)
+        return "", "", ""
 
 
 def call_tg(method, data=None, bot_token=TG_BOT_TOKEN, retries=2, bot_label=""):
@@ -371,6 +1821,18 @@ def call_tg(method, data=None, bot_token=TG_BOT_TOKEN, retries=2, bot_label=""):
         cool_until = _TG_COOLDOWN_UNTIL.get(bot_token, 0.0)
         if cool_until and time.time() < cool_until:
             return None
+    if method == "sendMessage" and isinstance(data, dict):
+        allow_rep = bool(data.pop("_allow_repeat", False))
+        if not allow_rep:
+            ok_out, why_out = bot_self_healer.allow_outbound_message(
+                str(data.get("chat_id") or ""),
+                str(data.get("text") or ""),
+                max_identical=4,
+                window_sec=180,
+            )
+            if not ok_out:
+                log_throttled_err(f"TG sendMessage [{bot_label or 'hq'}] guard", f"Blocked repeat spam to {data.get('chat_id')}: {why_out}")
+                return {"ok": False, "suppressed": why_out}
     label = bot_label or ("main_hq" if bot_token == TG_BOT_TOKEN else f"bot:{str(bot_token)[:8]}")
     url = f"https://api.telegram.org/bot{bot_token}/{method}"
     payload = json.dumps(data or {}).encode("utf-8")
@@ -483,7 +1945,8 @@ def mutate_json_across_repos(file_path, mutator_fn, commit_msg, branches=None, d
                     changed = mutator_fn(obj)
                     if not changed:
                         break
-                    obj_to_push = _strip_bot_tokens_for_public_repo(obj) if file_path == "auth_registry.json" else obj
+                    target_obj = changed if isinstance(changed, (dict, list)) and changed is not obj else obj
+                    obj_to_push = _strip_bot_tokens_for_public_repo(target_obj) if file_path == "auth_registry.json" else target_obj
                     put_content = json.dumps(obj_to_push, indent=2, ensure_ascii=False)
                     put_b64 = base64.b64encode(put_content.encode("utf-8")).decode("ascii")
                     payload = {
@@ -508,11 +1971,11 @@ def mutate_json_across_repos(file_path, mutator_fn, commit_msg, branches=None, d
                     with urllib.request.urlopen(req_put, timeout=20) as p_resp:
                         json.loads(p_resp.read().decode("utf-8"))
                         updated_any = True
-                        latest_obj = obj
+                        latest_obj = target_obj
                         break
                 except Exception as e:
                     if attempt < 2:
-                        time.sleep(1.2)
+                        time.sleep(1.0 + 0.5 * attempt)
                     else:
                         print(f"Warn mutating {file_path} {repo}[{branch}]: {e}", flush=True)
     return updated_any, latest_obj
@@ -533,27 +1996,39 @@ def mutate_registry_across_repos(mutator_fn, commit_msg):
     return ok
 
 
+_USER_ALIAS_GROUPS = (
+    {"alberta", "aliashirani", "alberta_shirani"},
+    {"mshlomon", "bmwecker", "shlomo"},
+    {"yvyatkin", "yura", "юра", "jv"},
+    {"tatianaknyazeva777", "tatiana", "татьяна"},
+    {"true1team", "true1"},
+    {"maxprofitwork"},
+    {"swat9248"},
+    {"unityspiritpartners", "unityspiritpartner", "unityspiritteam@gmail.com", "owner", "vlaslav"},
+)
+
+
+def _expand_login_aliases(val):
+    t = norm_login(val)
+    if not t:
+        return set()
+    out = {t}
+    for grp in _USER_ALIAS_GROUPS:
+        if t in grp:
+            out |= grp
+    return out
+
+
 def find_user_in_registry(reg, target_login):
-    t = norm_login(target_login)
-    aliases = {
-        "yura": "yvyatkin",
-        "юра": "yvyatkin",
-        "jv": "yvyatkin",
-        "alberta": "aliashirani",
-        "tatiana": "tatianaknyazeva777",
-        "татьяна": "tatianaknyazeva777",
-        "owner": "unityspiritpartners",
-        "vlaslav": "unityspiritpartners",
-    }
-    t_alias = aliases.get(t, t)
+    expanded = _expand_login_aliases(target_login)
+    if not expanded:
+        return None
     users = reg.get("users", [])
     for u in users:
-        u_l = norm_login(u.get("login"))
-        if u_l == t or u_l == t_alias:
+        if norm_login(u.get("login")) in expanded:
             return u
     for u in users:
-        u_tg = norm_login(u.get("telegram"))
-        if u_tg == t or u_tg == t_alias:
+        if norm_login(u.get("telegram")) in expanded:
             return u
     return None
 
@@ -561,29 +2036,47 @@ def find_user_in_registry(reg, target_login):
 def find_users_by_tg_sender(reg, from_user, chat_id):
     uname = norm_login((from_user or {}).get("username"))
     c_str = str(chat_id or "")
+    expanded = _expand_login_aliases(uname)
     matches = []
     seen = set()
-    aliases = {
-        "yura": {"yvyatkin", "jv"},
-        "yvyatkin": {"yvyatkin", "jv"},
-        "alberta": {"aliashirani", "alberta_shirani"},
-        "tatiana": {"tatianaknyazeva777"},
-    }
-    alias_set = aliases.get(uname, set())
     for u in reg.get("users", []):
         u_l = norm_login(u.get("login"))
         if is_protected_bot_pwd_account(u_l):
             continue
         u_tg = norm_login(u.get("telegram"))
+        pb_cid = str((u.get("personal_bot") or {}).get("chat_id") or "")
         matched = False
-        if uname and (u_l == uname or u_tg == uname or u_l in alias_set):
+        if expanded and ((u_l in expanded) or (u_tg in expanded)):
             matched = True
-        elif c_str and str(u.get("verified_bot_chat_id") or "") == c_str:
+        elif c_str and (str(u.get("verified_bot_chat_id") or "") == c_str or pb_cid == c_str):
             matched = True
         if matched and u_l not in seen:
             seen.add(u_l)
             matches.append(u)
     return matches
+
+
+def _auto_link_verified_bot_chat_id(user_obj, c_id):
+    """Persist verified_bot_chat_id once for approved team members who write to @unitybusinessbot."""
+    if not isinstance(user_obj, dict) or not c_id or is_owner_chat(c_id):
+        return
+    if str(user_obj.get("verified_bot_chat_id") or "") == str(c_id):
+        return
+    u_login = norm_login(user_obj.get("login"))
+    if not u_login or is_protected_bot_pwd_account(u_login):
+        return
+    user_obj["verified_bot_chat_id"] = str(c_id)
+    def _link_verified(r):
+        did = False
+        for x in r.get("users", []):
+            if norm_login(x.get("login")) == u_login and str(x.get("verified_bot_chat_id") or "") != str(c_id):
+                x["verified_bot_chat_id"] = str(c_id)
+                did = True
+        return did
+    try:
+        mutate_registry_across_repos(_link_verified, f"feat(bot): link verified_bot_chat_id {c_id} for {u_login}")
+    except Exception:
+        pass
 
 
 def approve_user_in_github(login_to_approve):
@@ -781,13 +2274,189 @@ def update_user_bot_control(login_target, action, bot_token=None, director_name=
     return ok, bot_username
 
 
+_SECRET_SCRUB_PATTERNS = (
+    (re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{12,}\b"), "[СКРЫТЫЙ_GITHUB_TOKEN]"),
+    (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"), "[СКРЫТЫЙ_GITHUB_TOKEN]"),
+    (re.compile(r"\brnd_[A-Za-z0-9_]{16,}\b"), "[СКРЫТЫЙ_RENDER_KEY]"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}\b"), "[СКРЫТЫЙ_GOOGLE_API_KEY]"),
+    (re.compile(r"\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}\b"), "[СКРЫТЫЙ_API_KEY]"),
+    (re.compile(r"\bgsk_[A-Za-z0-9_]{20,}\b"), "[СКРЫТЫЙ_API_KEY]"),
+    (re.compile(r"\b\d{8,11}:AA[A-Za-z0-9_-]{25,}\b"), "[СКРЫТЫЙ_TG_BOT_TOKEN]"),
+)
+
+
+def _scrub_secrets(text):
+    out = str(text or "")
+    for pat, repl in _SECRET_SCRUB_PATTERNS:
+        out = pat.sub(repl, out)
+    return out
+
+
+def _mask_secret(tok):
+    s = str(tok or "").strip()
+    if len(s) <= 10:
+        return "***"
+    return f"{s[:6]}...{s[-4:]}"
+
+
+def _extract_candidate_tokens(text):
+    s = str(text or "")
+    gh = []
+    for pat in (r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{12,}\b", r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"):
+        gh.extend(re.findall(pat, s))
+    rnd = re.findall(r"\brnd_[A-Za-z0-9_]{16,}\b", s)
+    tg = re.findall(r"\b\d{8,11}:AA[A-Za-z0-9_-]{25,}\b", s)
+    # preserve order without duplicates
+    def _uniq(seq):
+        seen = set()
+        res = []
+        for x in seq:
+            if x not in seen:
+                seen.add(x)
+                res.append(x)
+        return res
+    return {"github": _uniq(gh), "render": _uniq(rnd), "telegram": _uniq(tg)}
+
+
+def _save_verified_external_tokens_local(verified_payload):
+    if not verified_payload:
+        return
+    try:
+        cfg = {}
+        if os.path.exists(CONFIG_FILE):
+            with open(CONFIG_FILE, "r", encoding="utf-8") as cf:
+                cfg = json.load(cf)
+        ext = cfg.setdefault("external_tokens", {})
+        if verified_payload.get("github"):
+            gh_map = ext.setdefault("github", {})
+            for item in verified_payload["github"]:
+                gh_map[item["login"]] = item
+        if verified_payload.get("render"):
+            rnd_map = ext.setdefault("render", {})
+            for item in verified_payload["render"]:
+                rnd_map[item["owner_key"]] = item
+        if verified_payload.get("telegram"):
+            tg_map = ext.setdefault("telegram_bots", {})
+            for item in verified_payload["telegram"]:
+                tg_map[item["username"]] = item
+        tmp_path = CONFIG_FILE + ".tmp"
+        with open(tmp_path, "w", encoding="utf-8") as cf:
+            json.dump(cfg, cf, indent=2, ensure_ascii=False)
+        os.replace(tmp_path, CONFIG_FILE)
+    except Exception as e:
+        log_throttled_err("Save external tokens local", e)
+
+
+def _process_incoming_credentials_message(c_id, from_user, raw_text, is_owner=False, matched_user=None, bot_token=TG_BOT_TOKEN):
+    cands = _extract_candidate_tokens(raw_text)
+    if not (cands["github"] or cands["render"] or cands["telegram"]):
+        return None
+    u_login = norm_login((matched_user or {}).get("login") or (from_user or {}).get("username") or c_id)
+    allowed = bool(is_owner) or bool((matched_user or {}).get("all_projects")) or bool((matched_user or {}).get("has_full_access")) or u_login in ("mshlomon", "bmwecker", "aliashirani", "alberta_shirani", "swat9248")
+    scrubbed = _scrub_secrets(raw_text)
+    if not allowed:
+        call_tg("sendMessage", {
+            "chat_id": c_id,
+            "text": "🔒 <b>Безопасность:</b> переданные ключи автоматически вырезаны и не сохранены в публичном контуре. Попросите администратора для импорта токенов.",
+            "parse_mode": "HTML",
+        }, bot_token=bot_token)
+        return {"had_tokens": True, "scrubbed_text": scrubbed, "has_meaningful_rest": False, "system_summary": "[SYSTEM_VERIFIED_TOKEN_STATUS: Токены вырезаны; нет прав на импорт]"}
+
+    now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    verified_to_save = {"github": [], "render": [], "telegram": []}
+    lines = ["🔐 <b>Безопасный приём токенов (публикация в GitHub Issues заблокирована)</b>\n"]
+    sys_parts = []
+
+    for tok in cands["github"]:
+        ok_gh = False
+        gh_login = ""
+        err_msg = "HTTP error"
+        for scheme in ("token", "Bearer"):
+            try:
+                req = urllib.request.Request(
+                    "https://api.github.com/user",
+                    headers={"Authorization": f"{scheme} {tok}", "Accept": "application/vnd.github+json", "User-Agent": "GSG-Token-Verify/1.0"},
+                )
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    info = json.loads(resp.read().decode("utf-8"))
+                    gh_login = str(info.get("login") or "unknown")
+                    ok_gh = True
+                    break
+            except urllib.error.HTTPError as he:
+                err_msg = f"HTTP {he.code} ({he.reason})"
+                if he.code != 401:
+                    break
+            except Exception as ex:
+                err_msg = str(ex)[:80]
+                break
+        if ok_gh:
+            verified_to_save["github"].append({"login": gh_login.lower(), "token": tok, "submitted_by": u_login, "verified_at": now_iso})
+            lines.append(f"• ✅ <b>GitHub (<code>{_esc_h(_mask_secret(tok))}</code>):</b> активен! Аккаунт <code>@{_esc_h(gh_login)}</code>. Сохранён локально в защищённый конфиг (не в GitHub).")
+            sys_parts.append(f"GitHub token {_mask_secret(tok)} -> HTTP 200 OK (@{gh_login}), saved locally only")
+        else:
+            lines.append(f"• 🔴 <b>GitHub (<code>{_esc_h(_mask_secret(tok))}</code>):</b> НЕ работает — <code>{_esc_h(err_msg)}</code>. Выпустите новый PAT без публикации в открытых Issue/чатах и отправьте сюда.")
+            sys_parts.append(f"GitHub token {_mask_secret(tok)} -> INVALID ({err_msg}), NOT saved")
+
+    for rkey in cands["render"]:
+        try:
+            req = urllib.request.Request(
+                "https://api.render.com/v1/services?limit=15",
+                headers={"Authorization": f"Bearer {rkey}", "Accept": "application/json", "User-Agent": "GSG-Token-Verify/1.0"},
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                svcs = json.loads(resp.read().decode("utf-8"))
+                svc_names = [str((x.get("service") or x).get("name") or "") for x in (svcs if isinstance(svcs, list) else [])][:6]
+                verified_to_save["render"].append({"owner_key": u_login or "mshlomon", "token": rkey, "services_sample": svc_names, "verified_at": now_iso})
+                lines.append(f"• ✅ <b>Render API (<code>{_esc_h(_mask_secret(rkey))}</code>):</b> активен ({len(svcs) if isinstance(svcs, list) else '?'} сервисов: {_esc_h(', '.join(svc_names[:3]))}). Сохранён локально.")
+                sys_parts.append(f"Render key {_mask_secret(rkey)} -> HTTP 200 OK ({len(svcs) if isinstance(svcs, list) else 0} services)")
+        except urllib.error.HTTPError as he:
+            lines.append(f"• 🔴 <b>Render API (<code>{_esc_h(_mask_secret(rkey))}</code>):</b> ошибка <code>HTTP {he.code}</code>.")
+            sys_parts.append(f"Render key {_mask_secret(rkey)} -> HTTP {he.code}")
+        except Exception as ex:
+            lines.append(f"• ⚠️ <b>Render API (<code>{_esc_h(_mask_secret(rkey))}</code>):</b> <code>{_esc_h(str(ex)[:80])}</code>")
+            sys_parts.append(f"Render key {_mask_secret(rkey)} -> ERR {str(ex)[:60]}")
+
+    for btok in cands["telegram"]:
+        try:
+            res = call_tg("getMe", {}, bot_token=btok)
+            if isinstance(res, dict) and res.get("ok"):
+                uname = str((res.get("result") or {}).get("username") or "bot")
+                verified_to_save["telegram"].append({"username": uname, "token": btok, "submitted_by": u_login, "verified_at": now_iso})
+                lines.append(f"• ✅ <b>Telegram Bot (<code>{_esc_h(_mask_secret(btok))}</code>):</b> активен (<code>@{_esc_h(uname)}</code>). Сохранён локально.")
+                sys_parts.append(f"Telegram bot {_mask_secret(btok)} -> OK (@{uname})")
+            else:
+                lines.append(f"• 🔴 <b>Telegram Bot (<code>{_esc_h(_mask_secret(btok))}</code>):</b> невалиден.")
+                sys_parts.append(f"Telegram bot {_mask_secret(btok)} -> INVALID")
+        except Exception as ex:
+            lines.append(f"• ⚠️ <b>Telegram Bot (<code>{_esc_h(_mask_secret(btok))}</code>):</b> ошибка проверки.")
+
+    if verified_to_save["github"] or verified_to_save["render"] or verified_to_save["telegram"]:
+        _save_verified_external_tokens_local(verified_to_save)
+
+    call_tg("sendMessage", {"chat_id": c_id, "text": "\n".join(lines), "parse_mode": "HTML"}, bot_token=bot_token)
+
+    rest_clean = scrubbed
+    for marker in ("[СКРЫТЫЙ_GITHUB_TOKEN]", "[СКРЫТЫЙ_RENDER_KEY]", "[СКРЫТЫЙ_TG_BOT_TOKEN]", "[СКРЫТЫЙ_GOOGLE_API_KEY]", "[СКРЫТЫЙ_API_KEY]"):
+        rest_clean = rest_clean.replace(marker, " ")
+    rest_clean = re.sub(r"\s+", " ", rest_clean).strip()
+    meaningful = len(re.sub(r"[^\wа-яА-ЯёЁ]+", "", rest_clean)) >= 18
+    return {
+        "had_tokens": True,
+        "scrubbed_text": scrubbed,
+        "has_meaningful_rest": meaningful,
+        "system_summary": "[SYSTEM_VERIFIED_TOKEN_STATUS: " + " | ".join(sys_parts) + "]",
+    }
+
+
 def create_github_issue_task(project_name, task_title, body_text):
+    safe_title = _scrub_secrets(task_title)
+    safe_body = _scrub_secrets(body_text)
     url = f"https://api.github.com/repos/{GTP_REPO}/issues"
     req = urllib.request.Request(
         url,
         data=json.dumps({
-            "title": f"CMD: {task_title} | PROJ: {project_name}",
-            "body": body_text
+            "title": f"CMD: {safe_title} | PROJ: {project_name}",
+            "body": safe_body
         }).encode("utf-8"),
         headers={
             "Authorization": f"token {GTP_TOKEN}",
@@ -806,6 +2475,7 @@ def create_github_issue_task(project_name, task_title, body_text):
 
 
 def record_director_action_and_mirror(user_obj, action_type, project_name, summary_text, source="telegram_bot", mirror_to_owner=True):
+    summary_text = _scrub_secrets(summary_text)
     login = norm_login(user_obj.get("login") or "user")
     full_name = user_obj.get("full_name") or login
     pb = user_obj.get("personal_bot") or {}
@@ -888,7 +2558,7 @@ def generate_director_reply(user_obj, action_type, project_name, custom_text="")
             "• 🔥 <b>Сегодняшние задачи (12 ноя):</b> обработаны 4 запроса (#47–#50): триггер женщин 30–50 + мини-продукт, пивот клуба, бот 1M ₽, быстрые клиенты.\n"
             "• 🎯 <b>Главные:</b> Закрытый клуб «Трансформация женщин 30–50 лет» (опора, уверенность, стиль, доход, отношения, снятие тревожности, свои желания) + VIP 99k–150k ₽.\n"
             "• 🪜 <b>Промежуточные:</b> Хабы <i>alberta-hub</i> и <i>Международный Штаб 5-в-1</i> подключены прямо в Офисе.\n"
-            "• ⚡ <b>Параллельные:</b> AI-бота @lermontovplusbot и 900 WebP кадров Cinema WebApp."
+            "• ⚡ <b>Параллельные:</b> единый бот @unitybusinessbot и 900 WebP кадров Cinema WebApp."
         )
         ctx_next = (
             "🔥 <b>Сегодня:</b> Утвердить тему главного триггера женщин 30–50 и оффер анти-возраженческого мини-продукта (#50).\n"
@@ -917,6 +2587,23 @@ def generate_director_reply(user_obj, action_type, project_name, custom_text="")
             "💎 <b>Идея 1:</b> Подписка «Победная Серия» — оплата только за плюсовые недели.\n"
             "💎 <b>Идея 2:</b> Авто-калькулятор ставки по критерию Келли в боте.\n"
             "💎 <b>Идея 3:</b> Кросс-пакет КХЛ + Крипто."
+        )
+    elif "mshlomon" in login or "shlomo" in login:
+        proj = "Личный Офис @mshlomon"
+        ctx_status = (
+            "• 🛡️ <b>VPN 2026 (Habr #1103460 + #1111936):</b> Непробиваемый каскад Nginx stream + XRay Reality развернут в вашей папке.\n"
+            "• 📱 <b>Alberta Hub (commit 79ae31f):</b> мобильная адаптивность 100% (0 горизонтальных скроллов на 8 вкладках и 5 языковых страницах).\n"
+            "• 🏢 <b>Global Spirit Agency Hub:</b> полный доступ ко всем 7 автономным агентам и инструментам тестирования."
+        )
+        ctx_next = (
+            "1️⃣ Протестировать генератор B2B AI-аудита (команда /agency_audit).\n"
+            "2️⃣ Запустить генерацию контент-спринта для партнерских воронок (/agency_sprint).\n"
+            "3️⃣ Проверить интеграцию VPN каскада через diagnose_vpn_2026.sh."
+        )
+        ctx_ideas = (
+            "💎 <b>Идея 1:</b> Запуск партнерской воронки B2B AI-аудитов с чеком 50 000 – 150 000 ₽.\n"
+            "💎 <b>Идея 2:</b> Совместный контент-завод видео для международных проектов.\n"
+            "💎 <b>Идея 3:</b> Развертывание суверенных VPN-узлов для клиентов агентства."
         )
     elif "tatiana" in login:
         proj = "Татьяна tentorium.ru"
@@ -1005,7 +2692,13 @@ def generate_director_reply(user_obj, action_type, project_name, custom_text="")
         )
         summary_for_log = f"Пользователь принял выполненную работу по «{proj}»"
     else:
-        iss_num = create_github_issue_task(proj, f"TIM: [{dir_name}] {custom_text[:120]}", f"Отправлено @{login} через бота (Директор: {dir_name}):\n\n{custom_text}")
+        clean_custom = str(custom_text or "").strip()
+        if not clean_custom:
+            return (
+                f"👑 <b>Директор «{dir_h}» на связи («{proj_h}»).</b>\n\n"
+                f"Напишите ваш вопрос, идею или задание одним сообщением — сразу выполню."
+            )
+        iss_num = create_github_issue_task(proj, f"TIM: [{dir_name}] {clean_custom[:120]}", f"Отправлено @{login} через бота (Директор: {dir_name}):\n\n{clean_custom}")
         num_str = f" (Задача #{iss_num})" if iss_num else ""
         reply = (
             f"👑 <b>Личный Директор «{dir_h}» принял ваше поручение{num_str}!</b>\n\n"
@@ -1030,187 +2723,211 @@ def poll_personal_user_bots():
         if not isinstance(pb, dict):
             continue
         u_login = norm_login(u.get("login"))
+        bot_uname = str(pb.get("bot_username") or "").strip()
+        ctrl_status = pb.get("control_status") or ("active" if u.get("role") == "owner" else "pending_owner")
+        if "lermontov" in bot_uname.lower() or ctrl_status in ("not_configured", "disabled"):
+            continue
         b_tok = (pb.get("bot_token") or PERSONAL_BOT_TOKENS.get(u_login) or "").strip()
         if not b_tok or ":" not in b_tok or b_tok == TG_BOT_TOKEN or b_tok in polled_tokens:
             continue
         polled_tokens.add(b_tok)
-        bot_uname = str(pb.get("bot_username") or f"@{u_login}_bot").strip()
-        ctrl_status = pb.get("control_status") or ("active" if u.get("role") == "owner" else "pending_owner")
+        if not bot_uname:
+            bot_uname = f"@{u_login}_bot"
         cur_off = int(offsets.get(b_tok, 0))
         updates = call_tg("getUpdates", {"offset": cur_off, "timeout": 1}, bot_token=b_tok, retries=1, bot_label=bot_uname)
         if not updates or not updates.get("ok"):
             continue
 
-        for item in updates.get("result", []):
-            cur_off = max(cur_off, item["update_id"] + 1)
-            offsets[b_tok] = cur_off
-            offsets_changed = True
+        raw_items = updates.get("result", [])
+        grouped_items, _polled_off = _fetch_complete_media_batch(
+            raw_items,
+            cur_off,
+            lambda off: call_tg("getUpdates", {"offset": off, "timeout": 1}, bot_token=b_tok, retries=1, bot_label=bot_uname),
+            single_run=False,
+        )
 
-            assigned = [p for p in (u.get("assigned_projects") or []) if p != "*"]
-            default_proj = assigned[0] if assigned else f"Личный Офис: @{u_login}"
-            dir_name = pb.get("director_name") or "Тим"
+        for item in grouped_items:
+            try:
+                cur_off = max(cur_off, item["update_id"] + 1)
+                offsets[b_tok] = cur_off
+                offsets_changed = True
 
-            # Determine chat_id
-            if "callback_query" in item:
-                cq = item["callback_query"]
-                c_id = str(cq.get("message", {}).get("chat", {}).get("id") or cq.get("from", {}).get("id") or "")
-            elif "message" in item:
-                c_id = str(item["message"]["chat"]["id"])
-            else:
-                continue
+                assigned = [p for p in (u.get("assigned_projects") or []) if p != "*"]
+                default_proj = assigned[0] if assigned else f"Личный Офис: @{u_login}"
+                dir_name = pb.get("director_name") or "Тим"
 
-            if c_id and str(pb.get("chat_id") or "") != c_id:
-                pb["chat_id"] = c_id
-                pair_set = set(_paired_logins_for(u_login))
-                def _link_cid(r):
-                    did = False
-                    for x in r.get("users", []):
-                        if norm_login(x.get("login")) in pair_set:
-                            x.setdefault("personal_bot", {})["chat_id"] = c_id
-                            if not is_owner_chat(c_id):
-                                x["verified_bot_chat_id"] = c_id
-                            did = True
-                    return did
-                mutate_registry_across_repos(_link_cid, f"feat(bot): auto-link chat_id {c_id} for {u_login}")
-
-            # Enforce Owner Primary Control!
-            if u.get("role") != "owner" and ctrl_status != "active":
+                # Determine chat_id
                 if "callback_query" in item:
-                    call_tg("answerCallbackQuery", {
-                        "callback_query_id": item["callback_query"]["id"],
-                        "text": "⏳ Бот ожидает одобрения или поставлен на паузу Главным Штабом.",
-                        "show_alert": True
-                    }, bot_token=b_tok)
+                    cq = item["callback_query"]
+                    c_id = str(cq.get("message", {}).get("chat", {}).get("id") or cq.get("from", {}).get("id") or "")
+                elif "message" in item:
+                    c_id = str(item["message"]["chat"]["id"])
                 else:
-                    msg_st = (
-                        f"⏸️ <b>Управление этим ботом сейчас на паузе по решению Главного Штаба.</b>"
-                        if ctrl_status in ("paused", "disabled")
-                        else f"⏳ <b>Ваш личный бот и Директор «{_esc_h(dir_name)}» ожидают подтверждения Главного Штаба (@unityspiritpartners).</b>\n\nЗаявка на активацию уже отправлена Владельцу."
-                    )
-                    call_tg("sendMessage", {"chat_id": c_id, "text": msg_st, "parse_mode": "HTML"}, bot_token=b_tok)
-                    if ctrl_status == "pending_owner":
-                        call_tg("sendMessage", {
-                            "chat_id": OWNER_TG_CHAT_ID,
-                            "text": f"🤖 <b>ПОЛЬЗОВАТЕЛЬ АКТИВИРОВАЛ БОТА (/start) — ЖДЁТ ВАШЕГО КОНТРОЛЯ</b>\n\n• Логин: <code>@{_esc_h(u_login)}</code>\n• Директор: <b>«{_esc_h(dir_name)}»</b>\n• Бот: {_esc_h(pb.get('bot_username') or 'Telegram Bot')}",
-                            "parse_mode": "HTML",
-                            "reply_markup": {"inline_keyboard": [
-                                [{"text": f"✅ Одобрить и включить бот @{u_login}", "callback_data": f"bot_appr:{u_login}"}],
-                                [{"text": "⏸️ Оставить на паузе", "callback_data": f"bot_pause:{u_login}"}]
-                            ]}
-                        })
-                continue
-
-            if "callback_query" in item:
-                cq = item["callback_query"]
-                cq_id = cq["id"]
-                data = cq.get("data", "")
-                if bot_mesh_hub.handle_personal_bot_mesh_interaction(_get_mesh_ctx(), item, u, b_tok, bot_uname, reg):
                     continue
 
-                if data == "pdir:rename":
-                    call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Выберите имя Директора"}, bot_token=b_tok)
-                    name_kb = {
-                        "inline_keyboard": [
-                            [{"text": "👑 Тим (Tim)", "callback_data": "pdir:setname:Тим"}, {"text": "🧠 Джарвис (Jarvis)", "callback_data": "pdir:setname:Джарвис"}],
-                            [{"text": "⚡ Атлас (Atlas)", "callback_data": "pdir:setname:Атлас"}, {"text": "🌸 Аврора (Aurora)", "callback_data": "pdir:setname:Аврора"}],
-                            [{"text": "🚀 Нео (Neo)", "callback_data": "pdir:setname:Нео"}, {"text": "💎 Виктория (Victoria)", "callback_data": "pdir:setname:Виктория"}]
-                        ]
-                    }
-                    call_tg("sendMessage", {
-                        "chat_id": c_id,
-                        "text": "🏷️ <b>Выберите имя Личного AI-Директора</b> или напишите: <code>/name ВашеИмя</code>",
-                        "parse_mode": "HTML",
-                        "reply_markup": name_kb
-                    }, bot_token=b_tok)
-                elif data.startswith("pdir:setname:"):
-                    new_name = data.split("pdir:setname:", 1)[1].strip()
-                    update_user_bot_control(u_login, "set_director", director_name=new_name)
-                    pb["director_name"] = new_name
-                    record_director_action_and_mirror(u, "rename", default_proj, f"Смена имени Директора на «{new_name}»")
-                    call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"✅ Директора теперь зовут «{new_name}»!"}, bot_token=b_tok)
-                    call_tg("sendMessage", {
-                        "chat_id": c_id,
-                        "text": f"👑 <b>Теперь вашего Личного AI-Директора зовут «{_esc_h(new_name)}»!</b>\n\nЧто делаем дальше?",
-                        "parse_mode": "HTML",
-                        "reply_markup": build_director_inline_keyboard(default_proj)
-                    }, bot_token=b_tok)
-                elif data.startswith("dact:") or data.startswith("pdir:"):
-                    if director_nlu_engine.handle_director_callback(
-                        _get_mesh_ctx(), u, c_id, data, cq_id,
-                        is_owner=False, default_project=default_proj,
+                if c_id and str(pb.get("chat_id") or "") != c_id:
+                    pb["chat_id"] = c_id
+                    pair_set = set(_paired_logins_for(u_login))
+                    def _link_cid(r):
+                        did = False
+                        for x in r.get("users", []):
+                            if norm_login(x.get("login")) in pair_set:
+                                x.setdefault("personal_bot", {})["chat_id"] = c_id
+                                if not is_owner_chat(c_id):
+                                    x["verified_bot_chat_id"] = c_id
+                                did = True
+                        return did
+                    mutate_registry_across_repos(_link_cid, f"feat(bot): auto-link chat_id {c_id} for {u_login}")
+
+                # Enforce Owner Primary Control!
+                if u.get("role") != "owner" and ctrl_status != "active":
+                    if "callback_query" in item:
+                        call_tg("answerCallbackQuery", {
+                            "callback_query_id": item["callback_query"]["id"],
+                            "text": "⏳ Бот ожидает одобрения или поставлен на паузу Главным Штабом.",
+                            "show_alert": True
+                        }, bot_token=b_tok)
+                    else:
+                        msg_st = (
+                            f"⏸️ <b>Управление этим ботом сейчас на паузе по решению Главного Штаба.</b>"
+                            if ctrl_status in ("paused", "disabled")
+                            else f"⏳ <b>Ваш личный бот и Директор «{_esc_h(dir_name)}» ожидают подтверждения Главного Штаба (@unityspiritpartners).</b>\n\nЗаявка на активацию уже отправлена Владельцу."
+                        )
+                        call_tg("sendMessage", {"chat_id": c_id, "text": msg_st, "parse_mode": "HTML"}, bot_token=b_tok)
+                        if ctrl_status == "pending_owner":
+                            call_tg("sendMessage", {
+                                "chat_id": OWNER_TG_CHAT_ID,
+                                "text": f"🤖 <b>ПОЛЬЗОВАТЕЛЬ АКТИВИРОВАЛ БОТА (/start) — ЖДЁТ ВАШЕГО КОНТРОЛЯ</b>\n\n• Логин: <code>@{_esc_h(u_login)}</code>\n• Директор: <b>«{_esc_h(dir_name)}»</b>\n• Бот: {_esc_h(pb.get('bot_username') or 'Telegram Bot')}",
+                                "parse_mode": "HTML",
+                                "reply_markup": {"inline_keyboard": [
+                                    [{"text": f"✅ Одобрить и включить бот @{u_login}", "callback_data": f"bot_appr:{u_login}"}],
+                                    [{"text": "⏸️ Оставить на паузе", "callback_data": f"bot_pause:{u_login}"}]
+                                ]}
+                            })
+                    continue
+
+                if "callback_query" in item:
+                    cq = item["callback_query"]
+                    cq_id = cq["id"]
+                    data = cq.get("data", "")
+                    if bot_mesh_hub.handle_personal_bot_mesh_interaction(_get_mesh_ctx(), item, u, b_tok, bot_uname, reg):
+                        continue
+                    if _handle_shared_director_callback(
+                        u, c_id, cq, data, cq_id, default_proj,
+                        is_owner=(u.get("role") == "owner"),
                         bot_token=b_tok, bot_label=bot_uname,
-                        reply_markup_fn=bot_mesh_hub.build_mesh_director_keyboard,
                     ):
                         continue
-                    parts = data.split(":", 2)
-                    act = parts[1] if len(parts) > 1 else "status"
-                    proj = parts[2] if len(parts) > 2 else default_proj
-                    call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "⚡ Выполняю..."}, bot_token=b_tok)
-                    reply_html = generate_director_reply(u, act, proj)
-                    call_tg("sendMessage", {
-                        "chat_id": c_id,
-                        "text": reply_html,
-                        "parse_mode": "HTML",
-                        "reply_markup": build_director_inline_keyboard(proj)
-                    }, bot_token=b_tok)
 
-            elif "message" in item and any(k in item["message"] for k in ("text", "photo", "document")):
-                if "text" in item["message"] and bot_mesh_hub.handle_personal_bot_mesh_interaction(_get_mesh_ctx(), item, u, b_tok, bot_uname, reg):
-                    continue
-                msg_obj = item["message"]
-                media_rel, media_desc = _handle_tg_media_message(msg_obj, b_tok, u_login, default_proj, bot_label=bot_uname)
-                text = (msg_obj.get("text") or msg_obj.get("caption") or "").strip()
-                if media_rel and not text:
-                    director_nlu_engine._persist_bot_work_to_local_and_crm(
-                        _get_mesh_ctx(), None, default_proj,
-                        f"Telegram вложение ({media_desc}) от @{u_login}",
-                        f"Файл сохранён в Офис: {media_rel}", urls=[],
-                    )
-                    call_tg("sendMessage", {
-                        "chat_id": c_id,
-                        "text": f"✅ <b>{media_desc} сохранено в Офис!</b>\n• Папка: <code>{_esc_h(default_proj)}</code>\n• Файл: <code>{_esc_h(media_rel)}</code>",
-                        "parse_mode": "HTML",
-                        "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(default_proj),
-                    }, bot_token=b_tok)
-                    record_director_action_and_mirror(u, "media_saved", default_proj, f"Сохранено вложение @{u_login}: {media_rel}")
-                    continue
-                if media_rel and text:
-                    text = f"{text}\n\n[Вложение сохранено в Офис: {media_rel}]"
-                if not text:
-                    continue
-                if text.startswith("/start"):
-                    reply_html = director_nlu_engine.get_personal_start_greeting(u, default_proj)
-                    call_tg("sendMessage", {
-                        "chat_id": c_id,
-                        "text": reply_html,
-                        "parse_mode": "HTML",
-                        "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(default_proj)
-                    }, bot_token=b_tok)
-                    record_director_action_and_mirror(u, "start", default_proj, f"Открыт личный бот пользователем @{u_login}")
-                elif text.startswith("/name"):
-                    new_name = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
-                    if new_name:
-                        update_user_bot_control(u_login, "set_director", director_name=new_name)
-                        pb["director_name"] = new_name
-                        record_director_action_and_mirror(u, "rename", default_proj, f"Смена имени Директора на «{new_name}»")
+                elif "message" in item:
+                    msg_obj = item["message"]
+                    if not any(k in msg_obj for k in ("text", "caption", "photo", "document", "voice", "audio", "video_note", "video", "sticker", "location", "contact")) and not msg_obj.get("_album_messages"):
+                        continue
+                    if "text" in msg_obj and bot_mesh_hub.handle_personal_bot_mesh_interaction(_get_mesh_ctx(), item, u, b_tok, bot_uname, reg):
+                        continue
+                    has_media = bool(msg_obj.get("_album_messages")) or any(k in msg_obj for k in ("photo", "document", "voice", "audio", "video_note", "video"))
+                    is_voice_like = any(k in msg_obj for k in ("voice", "audio", "video_note", "video"))
+                    text = (msg_obj.get("text") or msg_obj.get("caption") or "").strip()
+                    if has_media:
+                        handled_media, text = _process_incoming_media_and_route(
+                            msg_obj, b_tok, u_login, default_proj, bot_uname, c_id, text, is_voice_like,
+                            actor_user=u, persist_crm=True,
+                        )
+                        if handled_media:
+                            continue
+                    if not text:
                         call_tg("sendMessage", {
                             "chat_id": c_id,
-                            "text": f"✅ Имя Директора изменено на <b>«{_esc_h(new_name)}»</b>.",
+                            "text": f"👑 <b>Директор «{_esc_h(dir_name)}» на связи!</b> Напишите ваш вопрос текстом, пришлите фото или отправьте голосовое сообщение.",
                             "parse_mode": "HTML",
-                            "reply_markup": build_director_inline_keyboard(default_proj)
+                            "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(default_proj),
                         }, bot_token=b_tok)
-                else:
-                    director_nlu_engine.handle_director_text(
-                        _get_mesh_ctx(),
-                        u,
-                        c_id,
-                        text,
-                        is_owner=False,
-                        default_project=default_proj,
-                        bot_token=b_tok,
-                        bot_label=bot_uname,
-                        reply_markup_fn=bot_mesh_hub.build_mesh_director_keyboard,
-                    )
+                        continue
+                    if text == "/cancel":
+                        _chat_states.pop(c_id, None)
+                        _chat_states.pop(str(c_id), None)
+                        _pending_multiphoto_requests.pop(c_id, None)
+                        _pending_multiphoto_requests.pop(str(c_id), None)
+                        call_tg("sendMessage", {"chat_id": c_id, "text": "❌ Операция отменена."}, bot_token=b_tok)
+                        continue
+                    st_pb = _chat_states.get(c_id) or _chat_states.get(str(c_id))
+                    if st_pb and (time.time() - st_pb.get("ts", 0) < 600) and not text.startswith("/"):
+                        if st_pb.get("mode") == "flow_photo_edit":
+                            _chat_states.pop(c_id, None)
+                            _chat_states.pop(str(c_id), None)
+                            p_path = st_pb.get("photo_path") or _last_user_photos.get(c_id) or _last_user_photos.get(str(c_id))
+                            refs = st_pb.get("reference_paths") or _last_photo_refs.get(c_id) or _last_photo_refs.get(str(c_id)) or []
+                            if p_path and os.path.exists(p_path):
+                                _trigger_flow_photo_edit(c_id, p_path, text, bot_token=b_tok, reference_paths=refs, target_proj=default_proj)
+                            else:
+                                call_tg("sendMessage", {"chat_id": c_id, "text": "⚠️ Фото для редактирования не найдено. Отправьте новое фото!"}, bot_token=b_tok)
+                            continue
+                        if st_pb.get("mode") == "flow_video_create":
+                            _chat_states.pop(c_id, None)
+                            _chat_states.pop(str(c_id), None)
+                            v_photos = st_pb.get("photo_paths") or [x["path"] for x in _get_recent_chat_photos(c_id, max_age_sec=900)[-4:]]
+                            _trigger_flow_video_create(c_id, text, bot_token=b_tok, photo_paths=v_photos, target_proj=default_proj)
+                            continue
+                    if text.startswith("/start"):
+                        reply_html = director_nlu_engine.get_personal_start_greeting(u, default_proj)
+                        call_tg("sendMessage", {
+                            "chat_id": c_id,
+                            "text": reply_html,
+                            "parse_mode": "HTML",
+                            "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(default_proj)
+                        }, bot_token=b_tok)
+                        record_director_action_and_mirror(u, "start", default_proj, f"Открыт личный бот пользователем @{u_login}")
+                    elif text.startswith("/name"):
+                        new_name = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+                        if new_name:
+                            update_user_bot_control(u_login, "set_director", director_name=new_name)
+                            pb["director_name"] = new_name
+                            record_director_action_and_mirror(u, "rename", default_proj, f"Смена имени Директора на «{new_name}»")
+                            call_tg("sendMessage", {
+                                "chat_id": c_id,
+                                "text": f"✅ Имя Директора изменено на <b>«{_esc_h(new_name)}»</b>.",
+                                "parse_mode": "HTML",
+                                "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(default_proj),
+                            }, bot_token=b_tok)
+                    else:
+                        cred_res = _process_incoming_credentials_message(
+                            c_id, msg_obj.get("from", {}), text, is_owner=False, matched_user=u, bot_token=b_tok
+                        )
+                        if cred_res:
+                            if not cred_res.get("has_meaningful_rest"):
+                                continue
+                            text = cred_res["scrubbed_text"] + "\n\n" + cred_res["system_summary"]
+                        else:
+                            text = _scrub_secrets(text)
+                        if not has_media or is_voice_like:
+                            handled_recent, text = _maybe_route_text_to_recent_photos(c_id, text, b_tok, default_proj)
+                            if handled_recent:
+                                continue
+                        director_nlu_engine.handle_director_text(
+                            _get_mesh_ctx(),
+                            u,
+                            c_id,
+                            text,
+                            is_owner=False,
+                            default_project=default_proj,
+                            bot_token=b_tok,
+                            bot_label=bot_uname,
+                            reply_markup_fn=bot_mesh_hub.build_mesh_director_keyboard,
+                        )
+            except Exception as _pb_err:
+                log_throttled_err(f"Personal bot item [{bot_uname}]", _pb_err)
+                try:
+                    if "message" in item and item["message"].get("chat", {}).get("id"):
+                        call_tg("sendMessage", {
+                            "chat_id": item["message"]["chat"]["id"],
+                            "text": "⚠️ Временная ошибка обработки сообщения. Повторите запрос или нажмите /start.",
+                        }, bot_token=b_tok)
+                except Exception:
+                    pass
+            finally:
+                if offsets_changed:
+                    save_user_bot_offsets(offsets)
+                    offsets_changed = False
 
     if offsets_changed:
         save_user_bot_offsets(offsets)
@@ -1235,34 +2952,8 @@ def can_chat_update_user_pwd(reg, chat_id, from_user, target_login):
 
 
 def send_member_home_menu(chat_id, from_user):
-    reg = fetch_registry(force=True)
-    matched = find_users_by_tg_sender(reg, from_user or {}, chat_id)
-    fname = (from_user or {}).get("first_name") or (from_user or {}).get("username") or "Участник"
-    kb = []
-    for m in matched[:4]:
-        ml = m.get("login", "")
-        kb.append([{"text": f"🔑 Сменить мой пароль: {ml}", "callback_data": f"pwd_pick:{ml[:45]}"}])
-    kb.append([{"text": "🔐 Все доступные аккаунты (Смена пароля)", "callback_data": "cmd:passwords"}])
-    if matched:
-        kb.append([{"text": "🤖 Спросить Личного Директора", "callback_data": "pdir:status:Личный Офис"}])
-    kb.append([{"text": "🏢 Открыть Виртуальный Офис (v34.0 Antigravity 2.31)", "url": OFFICE_URL}])
-
-    matched_note = (
-        f"• Ваш подтверждённый аккаунт: <code>{_esc_h(', '.join(str(m.get('login', '')) for m in matched))}</code> (прямая смена пароля без ожидания!)\n"
-        if matched
-        else "• Для мгновенной смены пароля нажмите кнопку ниже или напишите: <code>/reset ваш_логин новый_пароль</code>\n"
-    )
-    call_tg("sendMessage", {
-        "chat_id": chat_id,
-        "text": (
-            f"👋 <b>Добро пожаловать в @unitybusinessbot v34.0 (Antigravity 2.31), {_esc_h(fname)}!</b>\n\n"
-            f"Здесь любой участник команды может обновить и сменить свой пароль (кроме защищённого аккаунта главного владельца <code>@unityspiritpartners</code>).\n\n"
-            f"{matched_note}"
-            f"• Быстрая команда: <code>/reset логин новый_пароль</code>"
-        ),
-        "parse_mode": "HTML",
-        "reply_markup": {"inline_keyboard": kb}
-    })
+    """Unified full-capability home menu entrypoint for approved team members in @unitybusinessbot."""
+    send_hq_home_menu(chat_id, from_user=from_user, force_member=True)
 
 
 def send_passwords_menu(chat_id, from_user=None):
@@ -1346,7 +3037,7 @@ def send_bots_control_menu(chat_id):
     })
 
 
-def send_directors_log_menu(chat_id, filter_login=None):
+def send_directors_log_menu(chat_id, filter_login=None, is_owner_view=True):
     actions = []
     try:
         log_obj, _ = fetch_json_from_github(GTP_REPO, GTP_TOKEN, "director_actions_log.json", "data")
@@ -1370,14 +3061,21 @@ def send_directors_log_menu(chat_id, filter_login=None):
             )
         body = "\n\n".join(chunks)
 
+    if is_owner_view:
+        kb_rows = [
+            [{"text": "🤖 Контроль ботов команды", "callback_data": "cmd:bots"}, {"text": "🔐 Смена паролей", "callback_data": "cmd:passwords"}],
+            [{"text": "🏢 Открыть в Офисе", "url": OFFICE_URL}, {"text": "⬅️ Главное меню", "callback_data": "cmd:home"}],
+        ]
+    else:
+        kb_rows = [
+            [{"text": "📋 Мои задачи (/tasks)", "callback_data": "dact:tasks:Мой Офис"}, {"text": "🔐 Смена пароля", "callback_data": "cmd:passwords"}],
+            [{"text": "🏢 Открыть в Офисе", "url": OFFICE_URL}, {"text": "⬅️ Главное меню", "callback_data": "cmd:home"}],
+        ]
     call_tg("sendMessage", {
         "chat_id": chat_id,
         "text": header + body,
         "parse_mode": "HTML",
-        "reply_markup": {"inline_keyboard": [
-            [{"text": "🤖 Контроль ботов команды", "callback_data": "cmd:bots"}, {"text": "🔐 Смена паролей", "callback_data": "cmd:passwords"}],
-            [{"text": "🏢 Открыть в Офисе", "url": OFFICE_URL}]
-        ]}
+        "reply_markup": {"inline_keyboard": kb_rows}
     })
 
 
@@ -1385,76 +3083,129 @@ def _esc_h(val):
     return str(val or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def send_hq_home_menu(chat_id, from_user=None):
-    if not (is_owner_chat(chat_id) or is_owner_chat((from_user or {}).get("id"))):
-        send_member_home_menu(chat_id, from_user or {})
-        return
-
-    reg = fetch_registry(force=True)
-    users = reg.get("users", [])
-    pending = [u for u in users if u.get("status") == "pending"]
-    resets = [u for u in users if u.get("pending_reset") and not is_protected_bot_pwd_account(u.get("login"))]
-    pend_bots = [u for u in users if (u.get("personal_bot") or {}).get("control_status") == "pending_owner"]
-    active_bots = [u for u in users if ((u.get("personal_bot") or {}).get("bot_token") or PERSONAL_BOT_TOKENS.get(norm_login(u.get("login")))) and (u.get("personal_bot") or {}).get("control_status") == "active"]
-
-    txt = (
-        f"👑 <b>ГЛАВНЫЙ БОТ ШТАБА (@unitybusinessbot v34.3 · Antigravity 2.31)</b>\n\n"
-        f"• Сотрудников в реестре: <b>{len(users)}</b>\n"
-        f"• Заявок на вход / сброс пароля: <b>{len(pending) + len(resets)}</b>\n"
-        f"• Личных ботов активно / ждут одобрения: <b>{len(active_bots)}</b> / <b>{len(pend_bots)}</b>\n"
-        f"• 🤝 Межботовые мосты A↔B и связь со Штабом: <b>активно</b> (<code>/bridges</code>)\n"
-        f"• 🧠 <b>Директор Тим NLU (RU/EN):</b> понимает задачи, контекст, ссылки и проверяет статус (<code>/tasks</code>)\n"
-        f"• 🛡️ Защита: смена пароля через бота разрешена <b>всем, кроме @unityspiritpartners</b>\n\n"
-        f"Выберите действие кнопкой ниже или просто напишите задачу:"
-    )
-    kb = []
-    for u in resets[:4]:
-        ul = u.get("login")
-        code = (u.get("pending_reset") or {}).get("code", "LOGIN")
-        kb.append([
-            {"text": f"🔑 Разрешить вход / пароль: {ul} ({code})", "callback_data": f"rst_ok:{ul}"},
-            {"text": "🚫 Отклонить", "callback_data": f"rst_no:{ul}"}
-        ])
-    for p in pending[:4]:
-        ul = p.get("login")
-        kb.append([{"text": f"✅ Одобрить доступ: {ul}", "callback_data": f"appr:{ul}"}])
-    for pb_u in pend_bots[:4]:
-        ul = pb_u.get("login")
-        kb.append([{"text": f"🤖 Одобрить личный бот: @{ul}", "callback_data": f"bot_appr:{ul}"}])
-
-    kb.append([
-        {"text": "🤖 Контроль ботов команды", "callback_data": "cmd:bots"},
-        {"text": "🤝 Мосты Ботов (A↔B)", "callback_data": "cmd:bridges"}
-    ])
-    kb.append([
-        {"text": "🔐 Сменить пароль", "callback_data": "cmd:passwords"},
-        {"text": "👁️ Что делают их Директора", "callback_data": "cmd:dirlog"}
-    ])
-    kb.extend([
+def _build_shared_hq_tools_kb(def_proj="Главный Штаб", is_owner=False):
+    """Shared full-power workspace keyboard available to Owner AND every approved @unitybusinessbot user."""
+    p_cb = str(def_proj or "Главный Штаб")[:28]
+    return [
         [
-            {"text": "📋 Проверить задачи (/tasks)", "callback_data": "dact:tasks:Главный Штаб"},
-            {"text": "🚀 План Главного Штаба", "callback_data": "pdir:next:Главный Штаб"},
+            {"text": "📋 Проверить задачи (/tasks)", "callback_data": f"dact:tasks:{p_cb}"},
+            {"text": "📂 Папка синхронизации (/sync)", "callback_data": "cmd:mysync"},
         ],
         [
-            {"text": "🔒 Доступ в бот (По запросу)", "callback_data": "cmd:botaccess"},
-            {"text": "📊 Аудит работы", "callback_data": "cmd:audit"},
+            {"text": "⚡ Шаг #1 сейчас", "callback_data": f"pdir:exec:{p_cb}"},
+            {"text": f"🚀 План: {p_cb[:18]}", "callback_data": f"pdir:next:{p_cb}"},
         ],
         [
-            {"text": "🛍️ AI-Магазин (Open V3)", "callback_data": "cmd:store_menu"},
-            {"text": "💰 Выручка и Лиды", "callback_data": "cmd:revenue"},
+            {"text": "🎨 Фото / Альбом (Flow)", "callback_data": "flow_edit_start"},
+            {"text": "🎬 Создать видео (AI)", "callback_data": "video_create_start"},
         ],
         [
             {"text": "🔎 SEO-Автопилот (/seo)", "callback_data": "cmd:seo"},
+            {"text": "🛍️ AI-Магазин (Open V3)", "callback_data": "cmd:store_menu"},
+        ],
+        [
+            {"text": "💰 Выручка и Лиды", "callback_data": "cmd:revenue"},
             {"text": "📈 Тренды дохода (/trends)", "callback_data": "cmd:trends"},
         ],
         [
-            {"text": "⚛️ Antigravity 2.31", "callback_data": "cmd:antigravity"},
-            {"text": "🏢 Главный Офис (v34.7)", "url": OFFICE_URL},
+            {"text": "🏢 Агентство (Unity Inc)", "callback_data": "cmd:agency"},
+            {"text": "🎬 Контент-Ферма (7 Reels)", "callback_data": "agency_act:sprint"},
         ],
         [
+            {"text": "⚛️ Antigravity 2.31", "callback_data": "cmd:antigravity"},
+            {"text": "📊 Аудит работы", "callback_data": "cmd:audit"},
+        ],
+        [
+            {"text": "🧰 7 Инструментов & Доки", "callback_data": "cmd:anthropic_tools"},
+            {"text": "🩺 Self-Heal (24/7)", "callback_data": "cmd:self_heal"},
+        ],
+        [
+            {"text": "🌐 GlobalAI Studio (Видео·Фото·Звук)", "callback_data": "cmd:globalai"},
+        ],
+        [
+            {"text": "🏢 Главный Офис (v34.7)", "url": OFFICE_URL},
             {"text": "🕸️ Граф Агентов (Live)", "url": "https://globalteampartners.github.io/remote-agents-control/agents_live/"},
         ],
-    ])
+    ]
+
+
+def send_hq_home_menu(chat_id, from_user=None, force_member=False):
+    reg = fetch_registry(force=True)
+    is_owner = (not force_member) and (is_owner_chat(chat_id) or is_owner_chat((from_user or {}).get("id")))
+    users = reg.get("users", [])
+    kb = []
+
+    if is_owner:
+        pending = [u for u in users if u.get("status") == "pending"]
+        resets = [u for u in users if u.get("pending_reset") and not is_protected_bot_pwd_account(u.get("login"))]
+        pend_bots = [u for u in users if (u.get("personal_bot") or {}).get("control_status") == "pending_owner"]
+        active_bots = [u for u in users if ((u.get("personal_bot") or {}).get("bot_token") or PERSONAL_BOT_TOKENS.get(norm_login(u.get("login")))) and (u.get("personal_bot") or {}).get("control_status") == "active"]
+
+        txt = (
+            f"👑 <b>ГЛАВНЫЙ БОТ ШТАБА (@unitybusinessbot v34.5 · Antigravity 2.31)</b>\n\n"
+            f"• Сотрудников в реестре: <b>{len(users)}</b>\n"
+            f"• Заявок на вход / сброс пароля: <b>{len(pending) + len(resets)}</b>\n"
+            f"• Личных ботов активно / ждут одобрения: <b>{len(active_bots)}</b> / <b>{len(pend_bots)}</b>\n"
+            f"• 🤝 Межботовые мосты A↔B и связь со Штабом: <b>активно</b> (<code>/bridges</code>)\n"
+            f"• 🧠 <b>Директор Тим NLU (RU/EN):</b> понимает задачи, фото/альбомы, голос и ссылки (<code>/tasks</code>)\n"
+            f"• 🛡️ Защита: смена пароля через бота разрешена <b>всем, кроме @unityspiritpartners</b>\n\n"
+            f"Выберите действие кнопкой ниже или просто напишите задачу:"
+        )
+        for u in resets[:4]:
+            ul = u.get("login")
+            code = (u.get("pending_reset") or {}).get("code", "LOGIN")
+            kb.append([
+                {"text": f"🔑 Разрешить вход / пароль: {ul} ({code})", "callback_data": f"rst_ok:{ul}"},
+                {"text": "🚫 Отклонить", "callback_data": f"rst_no:{ul}"}
+            ])
+        for p in pending[:4]:
+            ul = p.get("login")
+            kb.append([{"text": f"✅ Одобрить доступ: {ul}", "callback_data": f"appr:{ul}"}])
+        for pb_u in pend_bots[:4]:
+            ul = pb_u.get("login")
+            kb.append([{"text": f"🤖 Одобрить личный бот: @{ul}", "callback_data": f"bot_appr:{ul}"}])
+
+        kb.append([
+            {"text": "🤖 Контроль ботов команды", "callback_data": "cmd:bots"},
+            {"text": "🤝 Мосты Ботов (A↔B)", "callback_data": "cmd:bridges"}
+        ])
+        kb.append([
+            {"text": "🔐 Сменить пароль", "callback_data": "cmd:passwords"},
+            {"text": "👁️ Что делают их Директора", "callback_data": "cmd:dirlog"}
+        ])
+        kb.append([
+            {"text": "🔒 Доступ в бот (По запросу)", "callback_data": "cmd:botaccess"}
+        ])
+        kb.extend(_build_shared_hq_tools_kb("Главный Штаб", is_owner=True))
+    else:
+        matched = find_users_by_tg_sender(reg, from_user or {}, chat_id)
+        fname = (from_user or {}).get("first_name") or (from_user or {}).get("username") or "Участник"
+        u0 = matched[0] if matched else {}
+        assg = [p for p in (u0.get("assigned_projects") or []) if p != "*"]
+        def_proj = assg[0] if assg else (f"Личный Офис: @{u0.get('login')}" if u0.get("login") else "Главный Штаб")
+        dir_name = ((u0.get("personal_bot") or {}).get("director_name") or "Тим").strip()
+        matched_note = (
+            f"• Ваш аккаунт: <code>{_esc_h(', '.join(str(m.get('login', '')) for m in matched))}</code> · Активная папка: <b>«{_esc_h(def_proj)}»</b>\n"
+            if matched
+            else f"• Активная папка: <b>«{_esc_h(def_proj)}»</b> (быстрая смена пароля: <code>/reset логин пароль</code>)\n"
+        )
+        txt = (
+            f"👑 <b>@unitybusinessbot v34.5 · Полный доступ к ИИ-Штабу, {_esc_h(fname)}!</b>\n\n"
+            f"Ваш персональный Директор <b>«{_esc_h(dir_name)}»</b> работает прямо здесь — в едином боте без путаницы с другими ботами. Вам открыты <b>все рабочие инструменты бота</b>:\n"
+            f"{matched_note}"
+            f"• 📸 <b>Фото и Альбомы:</b> пришлите 1 или 2 фото (<i>«Фото 1 исходник, Фото 2 референс»</i>), голос, ссылку или вопрос текстом!\n"
+            f"• 🚀 Нажмите любую кнопку ниже или просто напишите задачу:"
+        )
+        for m in matched[:2]:
+            ml = m.get("login", "")
+            kb.append([{"text": f"🔑 Сменить мой пароль: {ml}", "callback_data": f"pwd_pick:{ml[:45]}"}])
+        kb.append([
+            {"text": "🤝 Команда и Штаб (/bridges)", "callback_data": "cmd:bridges"},
+            {"text": "👁️ Мой журнал (/logs)", "callback_data": "cmd:dirlog"},
+        ])
+        kb.append([{"text": "🔐 Пароли аккаунтов (/passwords)", "callback_data": "cmd:passwords"}])
+        kb.extend(_build_shared_hq_tools_kb(def_proj, is_owner=False))
+
     call_tg("sendMessage", {
         "chat_id": chat_id,
         "text": txt,
@@ -1558,6 +3309,48 @@ def check_bot_entry_gate(chat_id, from_user, message_text="", is_callback=False,
     access = fetch_bot_access_registry(force=False)
     if c_id in (access.get("approved") or {}):
         return True
+
+    # Pre-approved team usernames & verified CRM team members (Alberta, MShlomoN, Yura, Tatiana, True1Team, MaxProfitWork, Swat9248)
+    uname_raw = str((from_user or {}).get("username") or "").strip().lstrip("@")
+    uname_low = uname_raw.lower()
+    expanded_u = _expand_login_aliases(uname_low)
+    appr_unames = {str(x).strip().lower().lstrip("@") for x in (access.get("approved_usernames") or [])}
+    static_team = {"alberta", "aliashirani", "alberta_shirani", "mshlomon", "bmwecker", "true1team", "yvyatkin", "jv", "tatianaknyazeva777", "maxprofitwork", "swat9248"}
+    is_crm_approved_member = False
+    if expanded_u or c_id:
+        try:
+            reg_gate = fetch_registry(force=False)
+            for ru in (reg_gate.get("users") or []):
+                if (ru.get("status") or "approved") != "approved":
+                    continue
+                rl = norm_login(ru.get("login"))
+                rt = norm_login(ru.get("telegram"))
+                if (expanded_u and (rl in expanded_u or rt in expanded_u)) or (str(ru.get("verified_bot_chat_id") or "") == c_id):
+                    is_crm_approved_member = True
+                    break
+        except Exception:
+            pass
+    if is_crm_approved_member or (uname_low and ((expanded_u & appr_unames) or (expanded_u & static_team))):
+        def _auto_approve_user(obj):
+            obj.setdefault("approved", {})
+            obj["approved"][c_id] = {
+                "chat_id": c_id,
+                "username": uname_raw or uname_low,
+                "login": uname_low,
+                "first_name": (from_user or {}).get("first_name") or uname_raw,
+                "last_text": (message_text or "")[:180],
+                "requested_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                "last_seen_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                "approved_by": "@unityspiritpartners",
+                "approved_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            }
+            if "pending" in obj and c_id in obj["pending"]:
+                del obj["pending"][c_id]
+            return True
+        mutate_bot_access_registry(_auto_approve_user, f"bot-gate: auto-approve team member @{uname_low or c_id} ({c_id})")
+        print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] Auto-approved @{uname_low or c_id} (chat_id={c_id}) into @unitybusinessbot!", flush=True)
+        return True
+
     if c_id in (access.get("banned") or {}):
         if is_callback and cq_id:
             call_tg("answerCallbackQuery", {
@@ -1672,6 +3465,24 @@ def send_bot_access_menu(chat_id):
     })
 
 
+def send_self_heal_status_menu(chat_id, bot_token=TG_BOT_TOKEN):
+    """Run live 24/7 Self-Heal check & repair and send diagnostic summary to Telegram."""
+    rep = bot_self_healer.run_full_self_heal_cycle(check_compile=True)
+    text = bot_self_healer.format_self_heal_telegram_report(rep)
+    kb = {
+        "inline_keyboard": [
+            [{"text": "🔄 Повторить Self-Heal скан", "callback_data": "cmd:self_heal"}],
+            [{"text": "⬅️ Главное меню", "callback_data": "cmd:home"}],
+        ]
+    }
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "reply_markup": kb,
+    }, bot_token=bot_token)
+
+
 def touch_local_heartbeat_if_due(force=False):
     global _last_heartbeat_push_ts
     now = time.time()
@@ -1783,9 +3594,9 @@ def handle_hq_callback(cq):
     c_id = str(cq.get("message", {}).get("chat", {}).get("id") or from_user.get("id") or OWNER_TG_CHAT_ID)
     is_owner = is_owner_chat(c_id) or is_owner_chat(from_user.get("id"))
 
-    admin_prefixes = ("cmd:bots", "cmd:bridges", "cmd:dirlog", "cmd:botaccess", "cmd:antigravity", "cmd:audit", "appr:", "rst_ok:", "rst_no:", "bot_gate_ok:", "bot_gate_ban:", "bot_gate_rev:", "bot_pick:", "bot_appr:", "bot_pause:", "bot_ban:", "bot_asktok:", "bot_askdir:", "bot_askmsg:", "bot_log:", "brg_")
+    admin_prefixes = ("cmd:bots", "cmd:botaccess", "appr:", "rst_ok:", "rst_no:", "bot_gate_ok:", "bot_gate_ban:", "bot_gate_rev:", "bot_pick:", "bot_appr:", "bot_pause:", "bot_ban:", "bot_asktok:", "bot_askdir:", "bot_askmsg:", "bot_log:", "brg_once:", "brg_link:", "brg_deny:", "brg_close:", "brg_hq:", "brg_exec:")
     if any(data == p or data.startswith(p) for p in admin_prefixes) and not is_owner:
-        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "⛔ Эта функция доступна только Главному Штабу.", "show_alert": True})
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "⛔ Админ-управление доступом и токенами доступно только Главному Штабу.", "show_alert": True})
         return
 
     if not is_owner and not check_bot_entry_gate(c_id, from_user, message_text=f"cb:{data}", is_callback=True, cq_id=cq_id):
@@ -1797,12 +3608,139 @@ def handle_hq_callback(cq):
     if data == "cmd:home" or data == "cmd:pending":
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🔄 Обновляю..."})
         send_hq_home_menu(c_id, from_user=from_user)
+    elif data in ("flow_edit_start", "video_create_start") or data.startswith("flow_edit_retry") or data.startswith("video_create_retry"):
+        if is_owner:
+            actor_u_f = {"login": "unityspiritpartners", "full_name": "Власлав (Главный Штаб)", "personal_bot": {"director_name": "Тим"}}
+            def_proj_f = "Главный Штаб"
+        else:
+            matched_f = find_users_by_tg_sender(fetch_registry(force=False), from_user, c_id)
+            actor_u_f = matched_f[0] if matched_f else {"login": from_user.get("username") or str(c_id), "full_name": str(c_id), "personal_bot": {"director_name": "Тим"}}
+            assg_f = [p for p in (actor_u_f.get("assigned_projects") or []) if p != "*"]
+            def_proj_f = assg_f[0] if assg_f else f"Личный Офис: @{actor_u_f.get('login')}"
+        _handle_shared_director_callback(
+            actor_u_f, c_id, cq, data, cq_id, def_proj_f,
+            is_owner=is_owner, bot_token=TG_BOT_TOKEN, bot_label="main_hq",
+        )
+        return
     elif data == "cmd:antigravity":
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "⚛️ Загружаю Antigravity 2.31..."})
         send_antigravity_status_menu(c_id)
     elif data == "cmd:audit":
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "📊 Считаю аудит работы..."})
         send_saved_work_audit_menu(c_id)
+    elif data == "cmd:anthropic_tools":
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🧰 Загружаю 7 инструментов Anthropic..."})
+        send_anthropic_tools_menu(c_id)
+    elif data == "cmd:self_heal":
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🩺 Запускаю диагностику и авто-исправление..."})
+        send_self_heal_status_menu(c_id)
+    elif data in ("cmd:globalai", "cmd:syntex"):
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🌐 Открываю GlobalAI Studio..."})
+        send_syntex_studio_menu(
+            c_id,
+            user_login=(from_user.get("username") or c_id),
+            target_proj=_resolve_user_project_for_hq(c_id, from_user, is_owner),
+        )
+    elif data.startswith("syntx:"):
+        bot_self_healer.ensure_canonical_sys_path()
+        import syntex_ai_studio as sxs
+        sub_s = data.split("syntx:", 1)[1].strip()
+        u_key_s = from_user.get("username") or c_id
+        proj_s = _resolve_user_project_for_hq(c_id, from_user, is_owner)
+        if sub_s.startswith("mode:"):
+            st_mode = sub_s.split("mode:", 1)[1].strip().lower()
+            recent_ph = [x["path"] for x in _get_recent_chat_photos(c_id, max_age_sec=1800)[-4:]]
+            if st_mode == "upscale" and recent_ph:
+                call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "✨ Запускаю 4x HD Апскейл..."})
+                _trigger_syntex_from_tg(c_id, "images", "4x HD Upscale", model_id="upscale-4x-hd", user_login=u_key_s, target_proj=proj_s, photo_paths=[recent_ph[-1]])
+                return
+            _chat_states[c_id] = {
+                "mode": "syntex_prompt",
+                "studio": st_mode,
+                "model_id": "upscale-4x-hd" if st_mode == "upscale" else "",
+                "login": u_key_s,
+                "target_proj": proj_s,
+                "photo_paths": recent_ph,
+                "ts": time.time(),
+            }
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"🌐 Режим GlobalAI: {st_mode.upper()}"})
+            hints = {
+                "images": "🖼️ <b>GlobalAI Фото &amp; Дизайн:</b> напишите промпт для генерации картинки (можно с <code>9:16</code> или <code>16:9</code>) — или пришлите фото + подпись!",
+                "upscale": "✨ <b>GlobalAI 4x HD Апскейл:</b> пришлите фото в этот чат, а затем напишите <code>/upscale</code> (или я запущу сразу на последнем фото).",
+                "video": "🎬 <b>GlobalAI Видео &amp; Reels AI:</b> напишите сценарий или оживите недавние фото (подхвачу автоматически).",
+                "tts": "🎙️ <b>GlobalAI Озвучка (Gemini TTS Pro):</b> напишите текст — пришлю студийную озвучку в WAV прямо в чат!",
+                "music": "🎵 <b>GlobalAI Музыка (WAV):</b> опишите настроение трека (<code>cinematic ambient</code>, <code>lofi chill</code>, <code>tech drive</code>) — сгенерирую оригинальный WAV!",
+                "chat": "🧠 <b>GlobalAI Чат / Агент:</b> задайте вопрос, задачу на сценарий воронки, код или анализ.",
+            }
+            call_tg("sendMessage", {"chat_id": c_id, "text": hints.get(st_mode, "Напишите запрос для GlobalAI Studio:"), "parse_mode": "HTML"})
+            return
+        if sub_s.startswith("models:"):
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🎛️ Каталог моделей GlobalAI Studio"})
+            prefs = sxs.get_user_prefs(u_key_s)
+            active_set = set((prefs.get("selected_models") or {}).values())
+            rows_m = [[{"text": f"{'✅ ' if m['id'] in active_set else ''}{m['name']} ({m['credits_cost']} cr)", "callback_data": f"syntx:setmodel:{m['id']}"}] for m in sxs.SYNTEX_MODELS]
+            rows_m.append([{"text": "⬅️ В GlobalAI Studio", "callback_data": "cmd:globalai"}])
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": "🎛️ <b>ВЫБОР АКТИВНОЙ МОДЕЛИ GLOBALAI STUDIO</b>\n\nНажмите любую модель, чтобы активировать её по умолчанию для вашего аккаунта:",
+                "parse_mode": "HTML",
+                "reply_markup": {"inline_keyboard": rows_m},
+            })
+            return
+        if sub_s.startswith("setmodel:"):
+            mid = sub_s.split("setmodel:", 1)[1].strip()
+            spec_m = sxs.set_user_model(u_key_s, mid)
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"✅ Выбрана {mid}" if spec_m else "⚠️ Модель не найдена"})
+            if spec_m:
+                send_syntex_studio_menu(c_id, user_login=u_key_s, target_proj=proj_s)
+            return
+        if sub_s == "academy":
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🎓 Промпты GlobalAI Academy"})
+            rows_p = [[{"text": p["title"], "callback_data": f"syntx:preset:{p['id']}"}] for p in sxs.SYNTEX_ACADEMY_PRESETS]
+            rows_p.append([{"text": "⬅️ В GlobalAI Studio", "callback_data": "cmd:globalai"}])
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": "🎓 <b>GLOBALAI ACADEMY · ГОТОВЫЕ ПРОМПТ-СЦЕНАРИИ В 1 КЛИК</b>\n\nНажмите любой шаблон — студия сразу запустит генерацию:",
+                "parse_mode": "HTML",
+                "reply_markup": {"inline_keyboard": rows_p},
+            })
+            return
+        if sub_s == "sales":
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "💰 Тарифы, BYOK и Рефералка GlobalAI"})
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": (
+                    "💰 <b>GLOBALAI STUDIO — МОНЕТИЗАЦИЯ, GOOGLE BYOK И РЕФЕРАЛКА</b>\n\n"
+                    "• <b>Web (Render 24/7):</b> https://globalai-studio.onrender.com\n"
+                    "• <b>Google Email + BYOK ($0 база):</b> пользователь входит по Gmail и привязывает свой ключ <code>aistudio.google.com/apikey</code> (работает на своей квоте Google).\n"
+                    "• <b>2-сторонняя рефералка:</b> приглашённый по <code>?ref=</code> получает <b>+150 cr</b>, пригласивший <b>+30 cr</b> после 1-й генерации друга + <b>15% доли</b> от оплат.\n"
+                    "• <b>Тарифы:</b> Free BYOK ($0) · Starter $15 (400 cr) · Pro $39 (1,500 cr) · Agency $119 (5,500 cr) + пакеты без сгорания ($9 / $25 / $79).\n"
+                    "• <b>B2B-программы Google:</b> Google Workspace Referral Program + Google for Startups (до $350,000 AI-кредитов)."
+                ),
+                "parse_mode": "HTML",
+                "reply_markup": {"inline_keyboard": [[{"text": "🌐 Открыть GlobalAI (Render)", "url": "https://globalai-studio.onrender.com"}], [{"text": "⬅️ В GlobalAI Studio", "callback_data": "cmd:globalai"}]]},
+            })
+            return
+        if sub_s.startswith("preset:"):
+            pid = sub_s.split("preset:", 1)[1].strip()
+            pr = next((x for x in sxs.SYNTEX_ACADEMY_PRESETS if x["id"] == pid), None)
+            if not pr:
+                call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Шаблон не найден"})
+                return
+            recent_ph = [x["path"] for x in _get_recent_chat_photos(c_id, max_age_sec=1800)[-4:]]
+            if pr["model"] == "upscale-4x-hd" and not recent_ph:
+                call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Пришлите фото в чат!"})
+                _chat_states[c_id] = {"mode": "syntex_prompt", "studio": "images", "model_id": "upscale-4x-hd", "login": u_key_s, "target_proj": proj_s, "ts": time.time()}
+                call_tg("sendMessage", {"chat_id": c_id, "text": "✨ Пришлите фото в этот чат и введите <code>/upscale</code> — сделаю 4x HD апскейл!", "parse_mode": "HTML"})
+                return
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"🚀 Запускаю {pr['title'][:25]}..."})
+            _trigger_syntex_from_tg(c_id, pr["studio"], pr["prompt"], model_id=pr["model"], user_login=u_key_s, target_proj=proj_s, photo_paths=recent_ph)
+            return
+    elif data.startswith("doc_quick:"):
+        fmt_q = data.split("doc_quick:", 1)[1].strip().lower()
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"📄 Режим создания {fmt_q.upper()}"})
+        _prompt_doc_create_mode(c_id, fmt=fmt_q, login=user_name)
+        return
     elif data == "cmd:botaccess":
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🔒 Загружаю список доступа..."})
         send_bot_access_menu(c_id)
@@ -1869,13 +3807,21 @@ def handle_hq_callback(cq):
         send_bots_control_menu(c_id)
     elif data == "cmd:dirlog":
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "👁️ Загружаю журнал..."})
-        send_directors_log_menu(c_id)
+        if is_owner:
+            send_directors_log_menu(c_id, filter_login=None, is_owner_view=True)
+        else:
+            matched_dl = find_users_by_tg_sender(fetch_registry(force=False), from_user, c_id)
+            f_lg = (matched_dl[0].get("login") if matched_dl else from_user.get("username")) or str(c_id)
+            send_directors_log_menu(c_id, filter_login=f_lg, is_owner_view=False)
     elif data == "cmd:store_menu":
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🛍️ Open V3 AI-Билдер"})
         send_store_builder_menu(c_id)
     elif data == "cmd:revenue":
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "💰 Сводка выручки Офиса"})
         send_revenue_summary_menu(c_id)
+    elif data in ("cmd:mysync", "cmd:sync_now", "cmd:sync_sendmd"):
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🔄 Синхронизирую папку Офиса..."})
+        _send_personal_sync_status_menu(c_id, from_user=from_user, send_md_doc=(data == "cmd:sync_sendmd"), sync_github=True)
     elif data == "cmd:seo":
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🔎 Запускаю Claude SEO-аудит..."})
         _trigger_seo_from_tg(c_id, "")
@@ -1891,7 +3837,48 @@ def handle_hq_callback(cq):
     elif data.startswith("store_quick:"):
         niche_Pick = data.split("store_quick:", 1)[1].strip()
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"🛍️ Собираю магазин: {niche_Pick[:25]}..."})
-        _execute_store_build_from_tg(c_id, niche_Pick)
+        _execute_store_build_from_tg(c_id, niche_Pick, from_user=from_user)
+    elif data.startswith("agency_act:"):
+        act = data.split("agency_act:", 1)[1].strip()
+        import agency_orchestrator
+        if act == "status":
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🤖 Загружаю статус роя..."})
+            m = agency_orchestrator.get_agency_manifest()
+            lines = [f"🤖 <b>СТАТУС 7 АВТОНОМНЫХ АГЕНТОВ АГЕНТСТВА (v{m['version']})</b>\n"]
+            for a in m["agents"]:
+                lines.append(f"• <b>{_esc_h(a['name'])}</b> ({_esc_h(a['role'])})\n  Статус: 🟢 <code>{_esc_h(a['status'])}</code> | Движок: <code>{_esc_h(a['model'])}</code>")
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": "\n".join(lines),
+                "parse_mode": "HTML",
+                "reply_markup": {"inline_keyboard": [[{"text": "⬅️ В меню Агентства", "callback_data": "cmd:agency"}]]}
+            })
+            return
+        elif act == "prices":
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "💎 Загружаю каталог..."})
+            m = agency_orchestrator.get_agency_manifest()
+            lines = ["💎 <b>КАТАЛОГ УСЛУГ И ТАРИФОВ GLOBAL SPIRIT AGENCY</b>\n"]
+            for s in m["services"]:
+                lines.append(f"• <b>{_esc_h(s['title'])}</b>\n  Стоимость: <b>${s['price_usd']} / {s['price_rub']:,} ₽</b> ({_esc_h(s['terms'])})")
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": "\n".join(lines),
+                "parse_mode": "HTML",
+                "reply_markup": {"inline_keyboard": [[{"text": "⬅️ В меню Агентства", "callback_data": "cmd:agency"}]]}
+            })
+            return
+        elif act == "audit":
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🔍 Запускаю 180-сек аудит..."})
+            _trigger_agency_audit_from_tg(c_id, "")
+            return
+        elif act == "sprint":
+            call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🎬 Генерирую 7-дневный спринт..."})
+            _trigger_agency_sprint_from_tg(c_id, "")
+            return
+    elif data == "cmd:agency":
+        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🏢 Агентство..."})
+        send_agency_menu(c_id)
+        return
     elif data.startswith("pwd_pick:"):
         ul = data.split("pwd_pick:", 1)[1]
         reg = fetch_registry(force=True)
@@ -2221,24 +4208,11 @@ def handle_hq_callback(cq):
             actor_u = matched_d[0] if matched_d else {"login": user_name, "full_name": user_name, "personal_bot": {"director_name": "Тим"}}
             assg = [p for p in (actor_u.get("assigned_projects") or []) if p != "*"]
             def_proj = assg[0] if assg else f"Личный Офис: @{actor_u.get('login')}"
-        if director_nlu_engine.handle_director_callback(
-            _get_mesh_ctx(), actor_u, c_id, data, cq_id,
-            is_owner=is_owner, default_project=def_proj,
-            bot_token=TG_BOT_TOKEN, bot_label="main_hq",
-            reply_markup_fn=bot_mesh_hub.build_mesh_director_keyboard,
+        if _handle_shared_director_callback(
+            actor_u, c_id, cq, data, cq_id, def_proj,
+            is_owner=is_owner, bot_token=TG_BOT_TOKEN, bot_label="main_hq",
         ):
             return
-        parts = data.split(":", 2)
-        act = parts[1] if len(parts) > 1 else "status"
-        proj = parts[2] if len(parts) > 2 else def_proj
-        call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "⚡ Выполняю..."})
-        reply_html = generate_director_reply(actor_u, act, proj)
-        call_tg("sendMessage", {
-            "chat_id": c_id,
-            "text": reply_html,
-            "parse_mode": "HTML",
-            "reply_markup": build_director_inline_keyboard(proj)
-        })
     else:
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "OK"})
 
@@ -2324,6 +4298,114 @@ def send_store_builder_menu(chat_id):
     })
 
 
+def send_agency_menu(chat_id):
+    try:
+        import agency_orchestrator
+        manifest = agency_orchestrator.get_agency_manifest()
+    except Exception:
+        manifest = {"total_agents": 7, "version": "2026.1"}
+
+    txt = (
+        "🏢 <b>GLOBAL SPIRIT AGENCY — ЦЕНТР АВТОНОМНЫХ АГЕНТОВ (v2026.1)</b>\n\n"
+        "Объединённый холдинг <b>Unity Inc</b> &amp; <b>Главный Штаб</b>:\n"
+        "• 🤖 <b>Рой агентов:</b> 7 боевых автономных ролей 24/7 (Тим, Скаут, Closer, GRIC, Видео-Завод, TMA Fullstack, Cyber Sentinel).\n"
+        "• 💎 <b>Высокочековый B2B:</b> Экспресс-аудит (180 сек) + внедрение под ключ ($1,000–$3,500 / 50k–250k ₽) по модели JoinTECH.\n"
+        "• 🎬 <b>Контент-Завод (Reels/Shorts):</b> 75 вертикальных роликов/неделю (HeyGen + Kling + ElevenLabs) для клиник и недвижимости.\n"
+        "• 📱 <b>Telegram Mini Apps (MRR):</b> Навигатор каналов (29 000 ₽ + 1 490 ₽/мес подписка).\n"
+        "• 🛡️ <b>Суверенная Защита:</b> Непробиваемый каскад VPN (Habr 2026) + обезличивание коммерческих данных.\n\n"
+        "<b>Быстрые команды:</b>\n"
+        "• <code>/agency_audit [Клиент или Ссылка]</code>\n"
+        "• <code>/agency_sprint [Тема контента]</code>\n"
+        "• <code>/agency_status</code>"
+    )
+
+    kb = {
+        "inline_keyboard": [
+            [
+                {"text": "🔍 B2B Аудит (180 сек)", "callback_data": "agency_act:audit"},
+                {"text": "🎬 Спринт Контента (7 Reels)", "callback_data": "agency_act:sprint"}
+            ],
+            [
+                {"text": "🤖 Статус 7 Агентов", "callback_data": "agency_act:status"},
+                {"text": "💎 Пакеты & Цены", "callback_data": "agency_act:prices"}
+            ],
+            [
+                {"text": "🏢 Открыть Веб-Офис v35.0", "url": OFFICE_URL},
+                {"text": "⬅️ Главное меню", "callback_data": "cmd:home"}
+            ]
+        ]
+    }
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": txt,
+        "parse_mode": "HTML",
+        "reply_markup": kb
+    })
+
+
+def _trigger_agency_audit_from_tg(chat_id, arg=""):
+    import agency_orchestrator
+    c_name = arg.strip() if arg.strip() else "B2B Клиент (Экспресс-Тест)"
+    res = agency_orchestrator.audit_b2b_client(c_name, "Коммерческий сектор / Услуги / Клиника")
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": f"✅ <b>ЭКСПРЕСС-АУДИТ ВЫПОЛНЕН АВТОНОМНО (JoinTECH Модель)!</b>\n\n{_esc_h(res['report_markdown'][:3500])}",
+        "parse_mode": "HTML",
+        "reply_markup": {"inline_keyboard": [[{"text": "⬅️ В меню Агентства", "callback_data": "cmd:agency"}]]}
+    })
+
+
+def _trigger_agency_sprint_from_tg(chat_id, arg=""):
+    import agency_orchestrator
+    topic = arg.strip() if arg.strip() else "B2B AI Автоматизация и рост продаж без раздувания штата"
+    res = agency_orchestrator.generate_content_sprint(topic)
+    preview = "\n\n".join([f"<b>{d['title']}</b>\n• Хук: <i>{_esc_h(d['hook'])}</i>\n• Промпт: <code>{_esc_h(d['video_prompt_veo_kling'][:120])}...</code>" for d in res["sprint_days"][:3]])
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": f"🎬 <b>ПАКЕТ КОНТЕНТ-ФЕРМЫ (7 ДНЕЙ) СФОРМИРОВАН!</b>\n\n{preview}\n\n<i>Полный пакет из 7 сценариев и промптов для Kling/Veo 3 сохранён в Офис.</i>",
+        "parse_mode": "HTML",
+        "reply_markup": {"inline_keyboard": [[{"text": "⬅️ В меню Агентства", "callback_data": "cmd:agency"}]]}
+    })
+
+
+def _send_personal_sync_status_menu(chat_id, from_user=None, send_md_doc=False, sync_github=True):
+    import personal_office_sync
+    is_owner = is_owner_chat(chat_id) or is_owner_chat((from_user or {}).get("id"))
+    reg = fetch_registry(force=False)
+    matched = [] if is_owner else (find_users_by_tg_sender(reg, from_user or {}, chat_id) or [])
+    if matched:
+        u_login = norm_login(matched[0].get("login"))
+        full_name = str(matched[0].get("full_name") or f"@{u_login}")
+    elif is_owner:
+        u_login = norm_login((from_user or {}).get("username") or "unityspiritpartners")
+        full_name = "Власлав (Главный Штаб)"
+    else:
+        u_login = norm_login((from_user or {}).get("username") or chat_id)
+        full_name = str((from_user or {}).get("first_name") or f"@{u_login}")
+    sync_res = personal_office_sync.run_user_bidirectional_sync(
+        u_login,
+        full_name=full_name,
+        ingest_local_dropins=True,
+        sync_github_manifest=sync_github,
+        gh_repo=GTP_REPO,
+        gh_token=GTP_TOKEN,
+    )
+    msg_txt = personal_office_sync.format_sync_status_telegram(sync_res)
+    p_title = sync_res.get("project_title") or f"Личный Офис: @{u_login}"
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": msg_txt,
+        "parse_mode": "HTML",
+        "reply_markup": {"inline_keyboard": [
+            [{"text": "🔄 Синхронизировать сейчас", "callback_data": "cmd:sync_now"}, {"text": "📄 Скачать TASKS_SYNC.md", "callback_data": "cmd:sync_sendmd"}],
+            [{"text": "📋 Мои задачи (/tasks)", "callback_data": f"dact:tasks:{p_title[:28]}"}, {"text": "🏢 Открыть Офис", "url": OFFICE_URL}],
+            [{"text": "⬅️ Главное меню", "callback_data": "cmd:home"}],
+        ]},
+    })
+    if send_md_doc and sync_res.get("tasks_sync_md") and os.path.exists(sync_res["tasks_sync_md"]):
+        call_tg_send_document(chat_id, sync_res["tasks_sync_md"], caption=f"🔄 Сводка синхронизации {p_title}")
+
+
 def send_revenue_summary_menu(chat_id):
     import store_builder_engine
     rev = store_builder_engine.get_revenue_summary()
@@ -2351,10 +4433,84 @@ def send_revenue_summary_menu(chat_id):
     })
 
 
-def _execute_store_build_from_tg(chat_id, niche):
+def send_agency_menu(chat_id):
+    try:
+        import agency_orchestrator
+        manifest = agency_orchestrator.get_agency_manifest()
+    except Exception:
+        manifest = {"total_agents": 7, "version": "2026.1"}
+
+    txt = (
+        "🏢 <b>GLOBAL SPIRIT AGENCY — ЦЕНТР АВТОНОМНЫХ АГЕНТОВ (v2026.1)</b>\n\n"
+        "Объединённый холдинг <b>Unity Inc</b> &amp; <b>Главный Штаб</b>:\n"
+        "• 🤖 <b>Рой агентов:</b> 7 боевых автономных ролей 24/7 (Тим, Скаут, Closer, GRIC, Видео-Завод, TMA Fullstack, Cyber Sentinel).\n"
+        "• 💎 <b>Высокочековый B2B:</b> Экспресс-аудит (180 сек) + внедрение под ключ ($1,000–$3,500 / 50k–250k ₽) по модели JoinTECH.\n"
+        "• 🎬 <b>Контент-Завод (Reels/Shorts):</b> 75 вертикальных роликов/неделю (HeyGen + Kling + ElevenLabs) для клиник и недвижимости.\n"
+        "• 📱 <b>Telegram Mini Apps (MRR):</b> Навигатор каналов (29 000 ₽ + 1 490 ₽/мес подписка).\n"
+        "• 🛡️ <b>Суверенная Защита:</b> Непробиваемый каскад VPN (Habr 2026) + обезличивание коммерческих данных.\n\n"
+        "<b>Быстрые команды:</b>\n"
+        "• <code>/agency_audit [Клиент или Ссылка]</code>\n"
+        "• <code>/agency_sprint [Тема контента]</code>\n"
+        "• <code>/agency_status</code>"
+    )
+
+    kb = {
+        "inline_keyboard": [
+            [
+                {"text": "🔍 B2B Аудит (180 сек)", "callback_data": "agency_act:audit"},
+                {"text": "🎬 Спринт Контента (7 Reels)", "callback_data": "agency_act:sprint"}
+            ],
+            [
+                {"text": "🤖 Статус 7 Агентов", "callback_data": "agency_act:status"},
+                {"text": "💎 Пакеты & Цены", "callback_data": "agency_act:prices"}
+            ],
+            [
+                {"text": "🏢 Открыть Веб-Офис v35.0", "url": OFFICE_URL},
+                {"text": "⬅️ Главное меню", "callback_data": "cmd:home"}
+            ]
+        ]
+    }
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": txt,
+        "parse_mode": "HTML",
+        "reply_markup": kb
+    })
+
+
+def _trigger_agency_audit_from_tg(chat_id, arg=""):
+    import agency_orchestrator
+    c_name = arg.strip() if arg.strip() else "B2B Клиент (Экспресс-Тест)"
+    res = agency_orchestrator.audit_b2b_client(c_name, "Коммерческий сектор / Услуги / Клиника")
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": f"✅ <b>ЭКСПРЕСС-АУДИТ ВЫПОЛНЕН АВТОНОМНО (JoinTECH Модель)!</b>\n\n{_esc_h(res['report_markdown'][:3500])}",
+        "parse_mode": "HTML",
+        "reply_markup": {"inline_keyboard": [[{"text": "⬅️ В меню Агентства", "callback_data": "cmd:agency"}]]}
+    })
+
+
+def _trigger_agency_sprint_from_tg(chat_id, arg=""):
+    import agency_orchestrator
+    topic = arg.strip() if arg.strip() else "B2B AI Автоматизация и рост продаж без раздувания штата"
+    res = agency_orchestrator.generate_content_sprint(topic)
+    preview = "\n\n".join([f"<b>{d['title']}</b>\n• Хук: <i>{_esc_h(d['hook'])}</i>\n• Промпт: <code>{_esc_h(d['video_prompt_veo_kling'][:120])}...</code>" for d in res["sprint_days"][:3]])
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": f"🎬 <b>ПАКЕТ КОНТЕНТ-ФЕРМЫ (7 ДНЕЙ) СФОРМИРОВАН!</b>\n\n{preview}\n\n<i>Полный пакет из 7 сценариев и промптов для Kling/Veo 3 сохранён в Офис.</i>",
+        "parse_mode": "HTML",
+        "reply_markup": {"inline_keyboard": [[{"text": "⬅️ В меню Агентства", "callback_data": "cmd:agency"}]]}
+    })
+
+
+def _execute_store_build_from_tg(chat_id, niche, from_user=None):
     import store_builder_engine
+    fu = from_user or {}
+    actor_name = fu.get("first_name") or fu.get("username") or "Vlaslav"
+    actor_uname = str(fu.get("username") or "").strip().lstrip("@")
+    actor_tg = f"@{actor_uname}" if actor_uname else "@unityspiritpartners"
     res = store_builder_engine.build_and_persist_store(
-        {"first_name": "Vlaslav", "email": "unityspiritteam@gmail.com", "phone": "@unityspiritpartners", "niche": niche, "language": "ru", "utm_source": "tg_hq_quick"},
+        {"first_name": actor_name, "email": f"{actor_uname or 'unityspiritteam'}@globalspirit.group", "phone": actor_tg, "niche": niche, "language": "ru", "utm_source": "tg_hq_quick"},
         sync_github=True,
         notify_telegram=False,
     )
@@ -2420,9 +4576,29 @@ def _trigger_seo_from_tg(chat_id, arg_text=""):
     def _worker():
         try:
             only_url = target_url if (target_url and len(clean.split()) <= 2) else ""
-            office_seo_worker.run_seo_cycle(trigger="telegram_cmd", force=True, notify=True, single_url=only_url)
+            res = office_seo_worker.run_seo_cycle(trigger="telegram_cmd", force=True, notify=is_owner_chat(chat_id), single_url=only_url)
+            if not is_owner_chat(chat_id):
+                loc_avg = (res or {}).get("local_avg_score", "?")
+                live_avg = (res or {}).get("live_avg_score", "?")
+                q_done = (res or {}).get("queued_completed", 0)
+                call_tg("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": (
+                        "✅ <b>CLAUDE SEO AUTOPILOT ЗАВЕРШИЛ ПРОВЕРКУ</b>\n\n"
+                        f"• <b>Локальный балл:</b> <b>{loc_avg}/100</b> | <b>Домены Live:</b> <b>{live_avg}/100</b>\n"
+                        f"• <b>Выполнено задач очереди:</b> <b>{q_done}</b>\n\n"
+                        f"{office_seo_worker.format_status_for_telegram()}"
+                    )[:3800],
+                    "parse_mode": "HTML",
+                    "reply_markup": {"inline_keyboard": [[{"text": "⬅️ Главное меню", "callback_data": "cmd:home"}]]},
+                })
         except Exception as _seo_err:
             log_throttled_err("Telegram SEO trigger", _seo_err)
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"⚠️ Ошибка SEO-цикла: <code>{_esc_h(str(_seo_err)[:220])}</code>",
+                "parse_mode": "HTML",
+            })
 
     threading.Thread(target=_worker, daemon=True).start()
 
@@ -2517,7 +4693,8 @@ def _trigger_article_from_tg(chat_id, arg_text=""):
         try:
             seo_eng_dir = os.path.join(os.path.dirname(BASE_DIR), "12 IT Продуктов (Короче Капитан)")
             if os.path.isdir(seo_eng_dir) and seo_eng_dir not in sys.path:
-                sys.path.insert(0, seo_eng_dir)
+                sys.path.append(seo_eng_dir)
+            bot_self_healer.ensure_canonical_sys_path()
             import seo_content_autopilot_engine as scae
             res = scae.run_autopilot_for_site(target_url)
             art = res.get("article_1") or {}
@@ -2548,6 +4725,135 @@ def _trigger_article_from_tg(chat_id, arg_text=""):
     threading.Thread(target=_worker, daemon=True).start()
 
 
+def _import_true1_studio_engine():
+    traffic_dir = os.path.join(os.path.dirname(BASE_DIR), "Traffic")
+    if os.path.isdir(traffic_dir) and traffic_dir not in sys.path:
+        sys.path.append(traffic_dir)
+    bot_self_healer.ensure_canonical_sys_path()
+    import gsg_true1_studio_engine  # type: ignore
+    return gsg_true1_studio_engine
+
+
+def _trigger_ad_sprint_from_tg(chat_id, arg_text=""):
+    import threading
+
+    clean = str(arg_text or "").strip()
+    if not clean:
+        call_tg("sendMessage", {
+            "chat_id": chat_id,
+            "text": (
+                "🎬 <b>GSG NEREO-SUPERIOR AD SPRINT FACTORY</b>\n\n"
+                "Отправьте ссылку или нишу, чтобы получить 3 сценария Reels/Shorts (вкл. Autopolis AI City), "
+                "промпты для Veo 3 / Kling / Seedance и 7-слайдную карусель:\n\n"
+                "• <code>/ad_sprint https://univerus.ai/</code>\n"
+                "• <code>/ad_sprint Детейлинг студия премиум-класса</code>\n"
+                "• <code>/nereo AI SaaS для застройщиков</code>"
+            ),
+            "parse_mode": "HTML",
+        })
+        return
+
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": f"🎬 <b>Собираю Ad Sprint Pack для</b> <code>{_esc_h(clean[:120])}</code>...\n<i>3 сценария + Veo 3 / Kling / Seedance + 7 слайдов...</i>",
+        "parse_mode": "HTML",
+    })
+
+    def _worker():
+        try:
+            eng = _import_true1_studio_engine()
+            res = eng.generate_ad_sprint_pack(clean)
+            scripts = res.get("scripts") or []
+            s1 = (scripts[0].get("hook_0_3s") or "") if len(scripts) > 0 else ""
+            s3 = (scripts[2].get("hook_0_3s") or "") if len(scripts) > 2 else ""
+            msg_out = (
+                f"✅ <b>AD SPRINT PACK ГОТОВ: {_esc_h(str(res.get('title') or clean))}</b>\n\n"
+                f"• <b>Движок:</b> <code>{_esc_h(str(res.get('engine_used') or ''))}</code>\n"
+                f"• <b>Сценарии (3):</b> UGC Hook / ROI Demo / Autopolis AI City\n"
+                f"• <b>Хук #1:</b> {_esc_h(s1[:140])}\n"
+                f"• <b>Хук #3 (Autopolis):</b> {_esc_h(s3[:140])}\n"
+                f"• <b>Видео-промпты:</b> Veo 3, Kling, Seedance (9:16)\n"
+                f"• <b>Карусель:</b> {len(res.get('carousel_slides') or [])} слайдов\n"
+                f"• <b>Файл:</b> <code>{_esc_h(str(res.get('html_path') or ''))}</code>"
+            )
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": msg_out,
+                "parse_mode": "HTML",
+                "reply_markup": {"inline_keyboard": [[{"text": "⬅️ Главное меню", "callback_data": "cmd:home"}]]},
+            })
+            html_p = res.get("html_path")
+            if html_p and os.path.isfile(html_p):
+                call_tg_send_document(chat_id, html_p, caption=f"🎬 Ad Sprint — {res.get('slug', 'gsg')}")
+        except Exception as _sp_err:
+            log_throttled_err("Telegram AdSprint trigger", _sp_err)
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"⚠️ Ошибка генерации Ad Sprint: <code>{_esc_h(str(_sp_err))[:240]}</code>",
+                "parse_mode": "HTML",
+            })
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def _trigger_studio_from_tg(chat_id, arg_text=""):
+    import threading
+
+    clean = str(arg_text or "").strip()
+    if not clean:
+        call_tg("sendMessage", {
+            "chat_id": chat_id,
+            "text": (
+                "🚀 <b>GSG AI STUDIO (UNIVERUS-SUPERIOR HUB)</b>\n\n"
+                "Единое окно к моделям (DeepSeek / Open-Weight / Gemini / Ollama) без VPN с трекингом лимитов:\n\n"
+                "• <code>/studio Составь оффер для клиники с чеком $1500</code>\n"
+                "• <code>/univerus Сделай расчёт запуска AI-сервиса</code>"
+            ),
+            "parse_mode": "HTML",
+        })
+        return
+
+    call_tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": f"🧠 <b>GSG AI Studio обрабатывает запрос...</b>\n<i>Маршрут: Open-Weight Hybrid → Gemini → Ollama</i>",
+        "parse_mode": "HTML",
+    })
+
+    def _worker():
+        try:
+            eng = _import_true1_studio_engine()
+            res = eng.run_studio_chat(
+                prompt=clean,
+                tier="vip",
+                model_pref="auto",
+                user_id=f"tg_{chat_id}",
+                prefer_open_weight=True,
+            )
+            if not res.get("ok"):
+                call_tg("sendMessage", {
+                    "chat_id": chat_id,
+                    "text": f"⚠️ Студия: <code>{_esc_h(str(res.get('error') or 'error'))}</code> (остаток токенов: {res.get('tokens_remaining', 0)})",
+                    "parse_mode": "HTML",
+                })
+                return
+            reply_body = str(res.get("reply") or "")[:3200]
+            msg_out = (
+                f"🚀 <b>GSG AI STUDIO</b> · <code>{_esc_h(str(res.get('engine_used') or ''))}</code>\n"
+                f"<i>Списано: {res.get('tokens_charged')} токен(а) · Остаток: {res.get('tokens_remaining')}</i>\n\n"
+                f"{_esc_h(reply_body)}"
+            )
+            call_tg("sendMessage", {"chat_id": chat_id, "text": msg_out, "parse_mode": "HTML"})
+        except Exception as _st_err:
+            log_throttled_err("Telegram Studio trigger", _st_err)
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"⚠️ Ошибка GSG AI Studio: <code>{_esc_h(str(_st_err))[:240]}</code>",
+                "parse_mode": "HTML",
+            })
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
 def handle_hq_text(msg):
     raw_text = (msg.get("text") or msg.get("caption") or "").strip()
     c_id = str(msg["chat"]["id"])
@@ -2561,39 +4867,56 @@ def handle_hq_text(msg):
 
     media_rel = ""
     media_desc = ""
-    if "photo" in msg or "document" in msg:
+    media_vision = ""
+    has_media = bool(msg.get("_album_messages")) or any(k in msg for k in ("photo", "document", "voice", "audio", "video_note", "video"))
+    is_voice_like = any(k in msg for k in ("voice", "audio", "video_note", "video"))
+    if has_media:
         target_proj = "Главный Штаб" if is_owner else "Входящие_Офис"
-        media_rel, media_desc = _handle_tg_media_message(
-            msg, TG_BOT_TOKEN, sender_username or "user", target_proj, bot_label="main_hq"
+        _m_pre = []
+        if not is_owner:
+            try:
+                _m_pre = find_users_by_tg_sender(fetch_registry(force=False), from_user, c_id) or []
+                if _m_pre:
+                    _assg_pre = [p for p in (_m_pre[0].get("assigned_projects") or []) if p != "*"]
+                    if _assg_pre:
+                        target_proj = _assg_pre[0]
+            except Exception:
+                _m_pre = []
+        media_actor = (
+            {"login": sender_username or "unityspiritpartners", "full_name": "Власлав (Главный Штаб)", "personal_bot": {"director_name": "Тим"}}
+            if is_owner
+            else (_m_pre[0] if _m_pre else None)
         )
-        if media_rel and not raw_text:
-            director_nlu_engine._persist_bot_work_to_local_and_crm(
-                _get_mesh_ctx(), None, target_proj,
-                f"Telegram вложение ({media_desc}) от @{sender_username or c_id}",
-                f"Файл сохранён в Офис: {media_rel}", urls=[],
-            )
-            call_tg("sendMessage", {
-                "chat_id": c_id,
-                "text": f"✅ <b>{media_desc} сохранено в Офис!</b>\n• Папка: <code>{_esc_h(target_proj)}</code>\n• Файл: <code>{_esc_h(media_rel)}</code>\n\nЕсли нужно разобрать содержимое как задачу — перешлите с текстовым комментарием.",
-                "parse_mode": "HTML",
-                "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(target_proj),
-            })
+        handled_media, raw_text = _process_incoming_media_and_route(
+            msg, TG_BOT_TOKEN, sender_username or "user", target_proj, "main_hq", c_id, raw_text, is_voice_like,
+            actor_user=media_actor, persist_crm=True,
+        )
+        if handled_media:
             return
 
-    text = f"{raw_text}\n\n[Вложение сохранено в Офис: {media_rel}]" if (media_rel and raw_text) else raw_text
+    text = raw_text
     if not text:
+        call_tg("sendMessage", {
+            "chat_id": c_id,
+            "text": "👑 <b>Директор на связи!</b> Напишите ваш вопрос текстом, пришлите ссылку, фото или голосовое сообщение.",
+            "parse_mode": "HTML",
+        })
         return
 
     # Allow /cancel to exit multi-step input
     if text == "/cancel":
         _chat_states.pop(c_id, None)
+        _chat_states.pop(str(c_id), None)
+        _pending_multiphoto_requests.pop(c_id, None)
+        _pending_multiphoto_requests.pop(str(c_id), None)
         call_tg("sendMessage", {"chat_id": c_id, "text": "❌ Операция отменена."})
         return
 
     # Check if waiting for interactive text input
-    state = _chat_states.get(c_id)
+    state = _chat_states.get(c_id) or _chat_states.get(str(c_id))
     if state and (time.time() - state.get("ts", 0) < 600) and not text.startswith("/"):
         _chat_states.pop(c_id, None)
+        _chat_states.pop(str(c_id), None)
         mode = state["mode"]
         target = state["login"]
         if mode == "set_pwd":
@@ -2601,6 +4924,33 @@ def handle_hq_text(msg):
             return
         elif mode == "ext_set_pwd":
             _process_bot_reset_command(c_id, from_user, target, text)
+            return
+        elif mode == "flow_photo_edit":
+            p_path = state.get("photo_path") or _last_user_photos.get(c_id) or _last_user_photos.get(str(c_id))
+            refs = state.get("reference_paths") or _last_photo_refs.get(c_id) or _last_photo_refs.get(str(c_id)) or []
+            t_proj = state.get("target_proj") or "Главный Штаб"
+            if p_path and os.path.exists(p_path):
+                _trigger_flow_photo_edit(c_id, p_path, text, bot_token=TG_BOT_TOKEN, reference_paths=refs, target_proj=t_proj)
+            else:
+                call_tg("sendMessage", {"chat_id": c_id, "text": "⚠️ Фото для редактирования не найдено. Отправьте новое фото!"})
+            return
+        elif mode == "flow_video_create":
+            v_photos = state.get("photo_paths") or [x["path"] for x in _get_recent_chat_photos(c_id, max_age_sec=900)[-4:]]
+            t_proj = state.get("target_proj") or "Главный Штаб"
+            _trigger_flow_video_create(c_id, text, bot_token=TG_BOT_TOKEN, photo_paths=v_photos, target_proj=t_proj)
+            return
+        elif mode == "doc_create":
+            fmt_d = state.get("fmt") or "pdf"
+            t_proj_d = state.get("target_proj") or _resolve_user_project_for_hq(c_id, from_user, is_owner)
+            _trigger_doc_create_from_tg(c_id, fmt_d, text, bot_token=TG_BOT_TOKEN, target_proj=t_proj_d)
+            return
+        elif mode == "syntex_prompt":
+            st_s = state.get("studio") or "chat"
+            mid_s = state.get("model_id") or ""
+            u_s = state.get("login") or (from_user.get("username") or c_id)
+            p_s = state.get("target_proj") or _resolve_user_project_for_hq(c_id, from_user, is_owner)
+            ph_s = state.get("photo_paths") or [x["path"] for x in _get_recent_chat_photos(c_id, max_age_sec=900)[-4:]]
+            _trigger_syntex_from_tg(c_id, st_s, text, model_id=mid_s, user_login=u_s, target_proj=p_s, photo_paths=ph_s)
             return
         elif mode == "set_bot_token" and is_owner:
             ok, b_uname = update_user_bot_control(target, "set_token", bot_token=text)
@@ -2650,15 +5000,164 @@ def handle_hq_text(msg):
         send_hq_home_menu(c_id, from_user=from_user)
     elif text.startswith("/botaccess"):
         if not is_owner:
-            call_tg("sendMessage", {"chat_id": c_id, "text": "⛔ Управление доступом в бот доступно только @unityspiritpartners."})
+            call_tg("sendMessage", {"chat_id": c_id, "text": "⛔ Управление доступом других людей в бот доступно только @unityspiritpartners."})
             return
         send_bot_access_menu(c_id)
     elif text.startswith("/passwords") or text.startswith("/users"):
         send_passwords_menu(c_id, from_user=from_user)
-    elif text.startswith("/antigravity") and is_owner:
+    elif text.startswith("/antigravity"):
         send_antigravity_status_menu(c_id)
-    elif text.startswith("/audit") and is_owner:
+    elif text.startswith("/audit"):
         send_saved_work_audit_menu(c_id)
+    elif text.startswith("/edit_photo") or text.startswith("/flow"):
+        arg_p = text.split(" ", 1)[1].strip() if " " in text else ""
+        p_path = _last_user_photos.get(c_id) or _last_user_photos.get(str(c_id))
+        refs = [r for r in (_last_photo_refs.get(c_id) or _last_photo_refs.get(str(c_id)) or []) if os.path.exists(r)]
+        recent_ph = _get_recent_chat_photos(c_id, max_age_sec=900)
+        if not refs and len(recent_ph) >= 2 and _prompt_references_multiple_photos(arg_p):
+            p_path = recent_ph[-2]["path"]
+            refs = [recent_ph[-1]["path"]]
+        if not p_path or not os.path.exists(p_path):
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": "📸 <b>Отправьте 1 фото (или 2 фото альбомом: Исходник + Референс)</b> вместе с подписью или отдельной командой <code>/flow ...</code>.",
+                "parse_mode": "HTML",
+            })
+            return
+        if not arg_p:
+            _chat_states[c_id] = {
+                "mode": "flow_photo_edit",
+                "login": from_user.get("username") or c_id,
+                "photo_path": p_path,
+                "reference_paths": refs,
+                "ts": time.time(),
+            }
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": "🎨 <b>Google Flow AI:</b> Напишите одним сообщением: что изменить, добавить или перенести с референса на фото?",
+                "parse_mode": "HTML",
+            })
+            return
+        _trigger_flow_photo_edit(c_id, p_path, arg_p, bot_token=TG_BOT_TOKEN, reference_paths=refs)
+        return
+    elif text.startswith("/video") or text.startswith("/veo") or text.startswith("/reels") or text.startswith("/clip"):
+        arg_v = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+        recent_vid_ph = [x["path"] for x in _get_recent_chat_photos(c_id, max_age_sec=900)[-4:]]
+        if not arg_v:
+            _chat_states[c_id] = {
+                "mode": "flow_video_create",
+                "login": from_user.get("username") or c_id,
+                "photo_paths": recent_vid_ph,
+                "ts": time.time(),
+            }
+            ph_hint = f"\n📸 Подхвачу ваши недавние фото (<b>{len(recent_vid_ph)} шт.</b>)." if recent_vid_ph else ""
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": (
+                    "🎬 <b>Google Flow / Office Video Studio:</b> Напишите одним сообщением или голосом: "
+                    "<b>о чём создать видео и что озвучить?</b>" + ph_hint
+                ),
+                "parse_mode": "HTML",
+            })
+            return
+        use_photos = None
+        low_v = arg_v.lower()
+        if recent_vid_ph and (
+            _prompt_references_multiple_photos(arg_v)
+            or any(k in low_v for k in ("фото", "сним", "кадр", "ожив", "анимир", "этих", "эти", "из него", "из них"))
+            or len(arg_v.split()) <= 4
+        ):
+            use_photos = recent_vid_ph
+        _trigger_flow_video_create(c_id, arg_v, bot_token=TG_BOT_TOKEN, photo_paths=use_photos)
+        return
+    elif text.startswith("/anthropic") or text.startswith("/tools") or text.startswith("/skills"):
+        send_anthropic_tools_menu(c_id)
+        return
+    elif text.startswith("/doc"):
+        parts_d = text.split(None, 2)
+        fmt_d = "pdf"
+        topic_d = ""
+        proj_d = _resolve_user_project_for_hq(c_id, from_user, is_owner)
+        if len(parts_d) >= 2:
+            cand_fmt = parts_d[1].strip().lower().lstrip(".")
+            if cand_fmt in ("pdf", "docx", "xlsx", "pptx"):
+                fmt_d = cand_fmt
+                topic_d = parts_d[2].strip() if len(parts_d) >= 3 else ""
+            else:
+                topic_d = text.split(None, 1)[1].strip()
+        if not topic_d:
+            _prompt_doc_create_mode(c_id, fmt=fmt_d, login=(from_user.get("username") or c_id))
+            if c_id in _chat_states:
+                _chat_states[c_id]["target_proj"] = proj_d
+            return
+        _trigger_doc_create_from_tg(c_id, fmt_d, topic_d, bot_token=TG_BOT_TOKEN, target_proj=proj_d)
+        return
+    elif text.startswith("/globalai") or text.startswith("/gai") or text.startswith("/syntex") or text.startswith("/syntx") or text.startswith("/models") or text.startswith("/sales") or text.startswith("/ref"):
+        u_sx = from_user.get("username") or c_id
+        proj_sx = _resolve_user_project_for_hq(c_id, from_user, is_owner)
+        if text.startswith("/sales") or text.startswith("/ref"):
+            call_tg("sendMessage", {
+                "chat_id": c_id,
+                "text": (
+                    "💰 <b>GLOBALAI STUDIO — РЕФЕРАЛКА И ПРОДАЖИ (RENDER 24/7)</b>\n\n"
+                    "• <b>Живое приложение GlobalAI:</b> https://globalai-studio.onrender.com\n"
+                    "• <b>Как работает Google Email + токены:</b> вход по Gmail + подключение личного ключа Google AI Studio (BYOK = 0 cr списание) + 2-сторонняя рефералка GlobalAI (<b>+150 cr</b> приглашённому при входе по <code>?ref=</code> и <b>+30 cr</b> + <b>15% доли</b> вам после 1-й генерации).\n"
+                    "• <b>Тарифы:</b> Free BYOK $0 · Starter $15 · Pro $39 · Agency $119."
+                ),
+                "parse_mode": "HTML",
+                "reply_markup": {"inline_keyboard": [[{"text": "🌐 Открыть GlobalAI Studio", "url": "https://globalai-studio.onrender.com"}], [{"text": "🎛️ Меню в боте", "callback_data": "cmd:globalai"}]]},
+            })
+            return
+        arg_sx = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+        if not arg_sx:
+            send_syntex_studio_menu(c_id, user_login=u_sx, target_proj=proj_sx)
+            return
+        recent_ph_sx = [x["path"] for x in _get_recent_chat_photos(c_id, max_age_sec=900)[-4:]]
+        _trigger_syntex_from_tg(c_id, "chat", arg_sx, user_login=u_sx, target_proj=proj_sx, photo_paths=recent_ph_sx)
+        return
+    elif text.startswith("/imagine") or text.startswith("/upscale"):
+        u_sx = from_user.get("username") or c_id
+        proj_sx = _resolve_user_project_for_hq(c_id, from_user, is_owner)
+        arg_img = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+        recent_ph_sx = [x["path"] for x in _get_recent_chat_photos(c_id, max_age_sec=1800)[-4:]]
+        is_up = text.startswith("/upscale")
+        if is_up and not recent_ph_sx:
+            _chat_states[c_id] = {"mode": "syntex_prompt", "studio": "images", "model_id": "upscale-4x-hd", "login": u_sx, "target_proj": proj_sx, "ts": time.time()}
+            call_tg("sendMessage", {"chat_id": c_id, "text": "✨ Пришлите фото в этот чат, затем введите <code>/upscale</code> — сделаю 4x HD апскейл!", "parse_mode": "HTML"})
+            return
+        if not arg_img and not is_up:
+            _chat_states[c_id] = {"mode": "syntex_prompt", "studio": "images", "model_id": "", "login": u_sx, "target_proj": proj_sx, "photo_paths": recent_ph_sx, "ts": time.time()}
+            call_tg("sendMessage", {"chat_id": c_id, "text": "🖼️ Напишите промпт для генерации изображения (можно добавить <code>9:16</code> или <code>16:9</code>).", "parse_mode": "HTML"})
+            return
+        _trigger_syntex_from_tg(
+            c_id,
+            "images",
+            arg_img or "4x HD Upscale",
+            model_id="upscale-4x-hd" if is_up else "",
+            user_login=u_sx,
+            target_proj=proj_sx,
+            photo_paths=[recent_ph_sx[-1]] if (is_up and recent_ph_sx) else recent_ph_sx,
+        )
+        return
+    elif text.startswith("/tts") or text.startswith("/voiceover"):
+        u_sx = from_user.get("username") or c_id
+        proj_sx = _resolve_user_project_for_hq(c_id, from_user, is_owner)
+        arg_tts = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+        if not arg_tts:
+            _chat_states[c_id] = {"mode": "syntex_prompt", "studio": "tts", "model_id": "gemini-tts-pro", "login": u_sx, "target_proj": proj_sx, "ts": time.time()}
+            call_tg("sendMessage", {"chat_id": c_id, "text": "🎙️ Напишите текст для студийной озвучки (Gemini TTS Pro):", "parse_mode": "HTML"})
+            return
+        _trigger_syntex_from_tg(c_id, "tts", arg_tts, model_id="gemini-tts-pro", user_login=u_sx, target_proj=proj_sx)
+        return
+    elif text.startswith("/music") or text.startswith("/suno"):
+        u_sx = from_user.get("username") or c_id
+        proj_sx = _resolve_user_project_for_hq(c_id, from_user, is_owner)
+        arg_mus = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else "cinematic warm ambient 92 bpm"
+        _trigger_syntex_from_tg(c_id, "music", arg_mus, model_id="syntex-music-suno", user_login=u_sx, target_proj=proj_sx)
+        return
+    elif text.startswith("/heal") or text.startswith("/selfheal") or text.startswith("/health"):
+        send_self_heal_status_menu(c_id)
+        return
     elif text.startswith("/hydrogen"):
         try:
             tel_raw, _ = fetch_json_from_github(GTP_REPO, GTP_TOKEN, "cloud_agents_telemetry.json", branch="data")
@@ -2683,11 +5182,27 @@ def handle_hq_text(msg):
     elif text.startswith("/store"):
         niche_arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
         if niche_arg:
-            _execute_store_build_from_tg(c_id, niche_arg)
+            _execute_store_build_from_tg(c_id, niche_arg, from_user=from_user)
         else:
             send_store_builder_menu(c_id)
     elif text.startswith("/revenue"):
         send_revenue_summary_menu(c_id)
+    elif text.startswith("/sync") or text.startswith("/folder") or text.startswith("/myoffice"):
+        _send_personal_sync_status_menu(c_id, from_user=from_user, send_md_doc=("md" in text.lower() or "файл" in text.lower()), sync_github=True)
+    elif text.startswith("/agency_audit"):
+        aud_arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+        _trigger_agency_audit_from_tg(c_id, aud_arg)
+    elif text.startswith("/agency_sprint"):
+        spr_arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+        _trigger_agency_sprint_from_tg(c_id, spr_arg)
+    elif text.startswith("/agency_status"):
+        send_agency_menu(c_id)
+    elif text.startswith("/agency"):
+        agency_arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+        if agency_arg:
+            _trigger_agency_audit_from_tg(c_id, agency_arg)
+        else:
+            send_agency_menu(c_id)
     elif text.startswith("/seo"):
         seo_arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
         _trigger_seo_from_tg(c_id, seo_arg)
@@ -2697,9 +5212,15 @@ def handle_hq_text(msg):
     elif text.startswith("/article") or text.startswith("/clodix"):
         art_arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
         _trigger_article_from_tg(c_id, art_arg)
+    elif text.startswith("/ad_sprint") or text.startswith("/nereo"):
+        sp_arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+        _trigger_ad_sprint_from_tg(c_id, sp_arg)
+    elif text.startswith("/studio") or text.startswith("/univerus"):
+        st_arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+        _trigger_studio_from_tg(c_id, st_arg)
     elif text.startswith("/bots"):
         if not is_owner:
-            call_tg("sendMessage", {"chat_id": c_id, "text": "⛔ Раздел управления ботами команды доступен только Главному Штабу. Для смены своего пароля нажмите /passwords."})
+            call_tg("sendMessage", {"chat_id": c_id, "text": "⛔ Раздел управления токенами чужих ботов доступен только Главному Штабу. Вся ваша работа идёт прямо здесь в @unitybusinessbot — нажмите /menu."})
             return
         send_bots_control_menu(c_id)
     elif text.startswith("/set_bot"):
@@ -2724,10 +5245,12 @@ def handle_hq_text(msg):
         )
         call_tg("sendMessage", {"chat_id": c_id, "text": msg_sb, "parse_mode": "HTML"})
     elif text.startswith("/logs"):
-        if not is_owner:
-            call_tg("sendMessage", {"chat_id": c_id, "text": "⛔ Журнал Директоров доступен только Главному Штабу. Для смены своего пароля нажмите /passwords."})
-            return
-        send_directors_log_menu(c_id)
+        if is_owner:
+            send_directors_log_menu(c_id, filter_login=None, is_owner_view=True)
+        else:
+            matched_l = find_users_by_tg_sender(fetch_registry(force=False), from_user, c_id)
+            lg_filter = (matched_l[0].get("login") if matched_l else from_user.get("username")) or str(c_id)
+            send_directors_log_menu(c_id, filter_login=lg_filter, is_owner_view=False)
     elif text.startswith("/approve"):
         if not is_owner:
             call_tg("sendMessage", {"chat_id": c_id, "text": "⛔ Команда /approve доступна только Главному Штабу."})
@@ -2755,6 +5278,60 @@ def handle_hq_text(msg):
         else:
             send_passwords_menu(c_id, from_user=from_user)
     else:
+        reg_cur = fetch_registry(force=False)
+        matched_main = [] if is_owner else find_users_by_tg_sender(reg_cur, from_user, c_id)
+        if not is_owner and not matched_main:
+            try:
+                acc_cur = fetch_bot_access_registry(force=False)
+                acc_entry = (acc_cur.get("approved") or {}).get(c_id) or {}
+                for cand_key in (acc_entry.get("login"), acc_entry.get("username")):
+                    if cand_key:
+                        found_u = find_user_in_registry(reg_cur, cand_key)
+                        if found_u and not is_protected_bot_pwd_account(found_u.get("login")):
+                            matched_main = [found_u]
+                            break
+            except Exception:
+                pass
+        if not is_owner and matched_main:
+            _auto_link_verified_bot_chat_id(matched_main[0], c_id)
+
+        u0 = (
+            matched_main[0]
+            if matched_main
+            else {
+                "login": sender_username or f"tg_{c_id}",
+                "full_name": from_user.get("first_name") or sender_username or f"User {c_id}",
+                "assigned_projects": [f"Личный Офис: @{sender_username or c_id}"],
+                "personal_bot": {"director_name": "Тим"},
+            }
+        )
+        assg = [p for p in (u0.get("assigned_projects") or []) if p != "*"]
+        def_proj = assg[0] if assg else f"Личный Офис: @{u0.get('login')}"
+        cur_proj = "Главный Штаб" if is_owner else def_proj
+
+        if not is_owner and "text" in msg:
+            _reg_for_mesh = reg_cur if "reg_cur" in locals() else fetch_registry(force=False)
+            if bot_mesh_hub.handle_personal_bot_mesh_interaction(_get_mesh_ctx(), {"message": msg}, u0, TG_BOT_TOKEN, "main_hq", _reg_for_mesh):
+                return
+
+        cred_res = _process_incoming_credentials_message(
+            c_id,
+            from_user,
+            text,
+            is_owner=is_owner,
+            matched_user=(matched_main[0] if matched_main else None),
+            bot_token=TG_BOT_TOKEN,
+        )
+        if cred_res:
+            if not cred_res.get("has_meaningful_rest"):
+                return
+            text = cred_res["scrubbed_text"] + "\n\n" + cred_res["system_summary"]
+        else:
+            text = _scrub_secrets(text)
+        if not has_media or is_voice_like:
+            handled_recent, text = _maybe_route_text_to_recent_photos(c_id, text, TG_BOT_TOKEN, cur_proj)
+            if handled_recent:
+                return
         if is_owner:
             actor_u = {"login": sender_username or "unityspiritpartners", "full_name": "Власлав (Главный Штаб)", "personal_bot": {"director_name": "Тим"}}
             director_nlu_engine.handle_director_text(
@@ -2769,25 +5346,17 @@ def handle_hq_text(msg):
                 reply_markup_fn=bot_mesh_hub.build_mesh_director_keyboard,
             )
         else:
-            reg = fetch_registry(force=False)
-            matched = find_users_by_tg_sender(reg, from_user, c_id)
-            if matched:
-                u0 = matched[0]
-                assg = [p for p in (u0.get("assigned_projects") or []) if p != "*"]
-                def_proj = assg[0] if assg else f"Личный Офис: @{u0.get('login')}"
-                director_nlu_engine.handle_director_text(
-                    _get_mesh_ctx(),
-                    u0,
-                    c_id,
-                    text,
-                    is_owner=False,
-                    default_project=def_proj,
-                    bot_token=TG_BOT_TOKEN,
-                    bot_label="main_hq",
-                    reply_markup_fn=bot_mesh_hub.build_mesh_director_keyboard,
-                )
-            else:
-                send_member_home_menu(c_id, from_user)
+            director_nlu_engine.handle_director_text(
+                _get_mesh_ctx(),
+                u0,
+                c_id,
+                text,
+                is_owner=False,
+                default_project=def_proj,
+                bot_token=TG_BOT_TOKEN,
+                bot_label="main_hq",
+                reply_markup_fn=bot_mesh_hub.build_mesh_director_keyboard,
+            )
 
 
 _INSTANCE_LOCK_HANDLE = None
@@ -2828,14 +5397,42 @@ def _acquire_single_instance_lock(port=None):
         return True
 
 
+_last_render_keepalive_ts = 0.0
+
+
+def _keepalive_external_webhooks_if_due():
+    """Keep external Render webhook & GlobalAI Studio services warm (prevent cold-boot drops)."""
+    global _last_render_keepalive_ts
+    now = time.time()
+    if (now - _last_render_keepalive_ts) < 540:
+        return
+    _last_render_keepalive_ts = now
+    def _ping():
+        for url in (
+            "https://alya-archetype-bot.onrender.com/health",
+            "https://globalai-studio.onrender.com/health",
+        ):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "GSG-KeepAlive/36.0"})
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    resp.read(128)
+            except Exception:
+                pass
+    threading.Thread(target=_ping, daemon=True).start()
+
+
 def run_loop(single_run=False, skip_startup_seo=False):
     if not single_run and not _acquire_single_instance_lock():
         print("Another tg_bot_poller.py instance is already active (port 47934 locked). Exiting cleanly.", flush=True)
         return
     try:
+        bot_self_healer.ensure_canonical_sys_path()
         sys1_dir = os.path.join(os.path.dirname(BASE_DIR), "System 1")
         if os.path.isdir(sys1_dir) and sys1_dir not in sys.path:
-            sys.path.insert(0, sys1_dir)
+            sys.path.append(sys1_dir)
+        boot_heal = bot_self_healer.run_full_self_heal_cycle(check_compile=False)
+        if boot_heal.get("runtime", {}).get("repairs"):
+            print(f"[SelfHeal-Boot] Repaired: {boot_heal['runtime']['repairs']}", flush=True)
         import office_money_engine
         if office_money_engine.start_background_money_server(18799):
             print("[MoneyEngine] Local Open V3 & Office HTTP API bound on http://127.0.0.1:18799", flush=True)
@@ -2859,11 +5456,46 @@ def run_loop(single_run=False, skip_startup_seo=False):
     offset = get_persisted_offset()
     print(f"Telegram Multi-Bot Poller Daemon v34.5 (Director NLU + Claude SEO + Antigravity 2.31 + Mesh) started (offset={offset})...", flush=True)
     touch_local_heartbeat_if_due(force=True)
+    bot_self_healer.write_loop_heartbeat(offset=offset, meta={"boot": True})
     last_periodic_seo_ts = time.time()
+    last_local_hb_ts = 0.0
+    last_self_heal_ts = time.time()
+    last_personal_sync_ts = 0.0
 
     while True:
         try:
             touch_local_heartbeat_if_due(force=False)
+            now_loop_ts = time.time()
+            if not single_run and (now_loop_ts - last_personal_sync_ts) >= 120:
+                last_personal_sync_ts = now_loop_ts
+                try:
+                    import personal_office_sync as _pos
+                    _pos.run_user_bidirectional_sync(
+                        "swat9248",
+                        full_name="@swat9248",
+                        ingest_local_dropins=True,
+                        sync_github_manifest=True,
+                        gh_repo=GTP_REPO,
+                        gh_token=GTP_TOKEN,
+                    )
+                except Exception as _ps_err:
+                    log_throttled_err("PersonalOfficeSync periodic", _ps_err)
+            if not single_run and (now_loop_ts - last_local_hb_ts) >= 15:
+                last_local_hb_ts = now_loop_ts
+                bot_self_healer.write_loop_heartbeat(offset=offset)
+                try:
+                    import office_money_engine as _ome
+                    _ome.start_background_money_server(18799)
+                except Exception:
+                    pass
+            if not single_run and (now_loop_ts - last_self_heal_ts) >= 180:
+                last_self_heal_ts = now_loop_ts
+                try:
+                    _sh_rep = bot_self_healer.run_full_self_heal_cycle(check_compile=False)
+                    if _sh_rep.get("runtime", {}).get("repairs") or _sh_rep.get("log_scan", {}).get("actions"):
+                        print(f"[SelfHeal-Auto] {_sh_rep['runtime'].get('repairs')} | {_sh_rep['log_scan'].get('actions')}", flush=True)
+                except Exception as _sh_err:
+                    log_throttled_err("SelfHeal periodic cycle", _sh_err)
             if not single_run and (time.time() - last_periodic_seo_ts) >= 21600:
                 last_periodic_seo_ts = time.time()
                 try:
@@ -2897,19 +5529,44 @@ def run_loop(single_run=False, skip_startup_seo=False):
                         threading.Thread(target=_daily_trends_job, daemon=True).start()
                 except Exception as _tr_chk_err:
                     log_throttled_err("Daily Trends check", _tr_chk_err)
+            if not single_run:
+                _keepalive_external_webhooks_if_due()
             updates = call_tg("getUpdates", {"offset": offset, "timeout": 4}, retries=1, bot_label="main_hq")
             if updates and updates.get("ok"):
-                for item in updates.get("result", []):
-                    # Process item BEFORE committing offset if possible, retry cleanly
-                    if "callback_query" in item:
-                        handle_hq_callback(item["callback_query"])
-                    elif "message" in item and any(k in item["message"] for k in ("text", "photo", "document")):
-                        handle_hq_text(item["message"])
+                grouped_hq, _polled_hq_off = _fetch_complete_media_batch(
+                    updates.get("result", []),
+                    offset,
+                    lambda off: call_tg("getUpdates", {"offset": off, "timeout": 1}, retries=1, bot_label="main_hq"),
+                    single_run=single_run,
+                )
+                for item in grouped_hq:
                     offset = max(offset, item["update_id"] + 1)
+                    try:
+                        if "callback_query" in item:
+                            handle_hq_callback(item["callback_query"])
+                        elif "message" in item and (
+                            item["message"].get("_album_messages")
+                            or any(k in item["message"] for k in ("text", "caption", "photo", "document", "voice", "audio", "video_note", "video", "sticker", "location", "contact"))
+                        ):
+                            handle_hq_text(item["message"])
+                    except Exception as _hq_err:
+                        log_throttled_err("HQ item handler", _hq_err)
+                        try:
+                            err_cid = (item.get("message") or {}).get("chat", {}).get("id")
+                            if err_cid:
+                                call_tg("sendMessage", {"chat_id": err_cid, "text": "⚠️ Временная ошибка обработки сообщения. Повторите запрос или нажмите /start."})
+                        except Exception:
+                            pass
                     save_persisted_offset(offset)
 
-            poll_personal_user_bots()
-            bot_mesh_hub.sync_outbox_and_cloud_reports(_get_mesh_ctx(), force=False)
+            try:
+                poll_personal_user_bots()
+            except Exception as _pu_err:
+                log_throttled_err("poll_personal_user_bots", _pu_err)
+            try:
+                bot_mesh_hub.sync_outbox_and_cloud_reports(_get_mesh_ctx(), force=False)
+            except Exception as _mh_err:
+                log_throttled_err("sync_outbox_and_cloud_reports", _mh_err)
         except Exception as e:
             log_throttled_err("Main daemon loop", e)
             time.sleep(2)
