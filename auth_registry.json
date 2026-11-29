@@ -1,6 +1,6 @@
 {
   "version": "25.5",
-  "updated_at": "2026-11-23T17:30:29.597Z",
+  "updated_at": "2026-11-29T10:28:53.890756Z",
   "users": [
     {
       "id": "owner-vlaslav",
@@ -349,6 +349,43 @@
         "auto_send_reports": true,
         "updated_at": "2026-11-23T21:41:07.671Z"
       }
+    },
+    {
+      "id": "USR-SWAT9248-01",
+      "login": "swat9248",
+      "email": "",
+      "full_name": "@swat9248 (Партнёр Офиса)",
+      "telegram": "@swat9248",
+      "role": "member",
+      "status": "approved",
+      "assigned_projects": [
+        "Личный Офис: @swat9248",
+        "*"
+      ],
+      "all_projects": true,
+      "has_full_access": true,
+      "gta_completed": true,
+      "gta_archetype": "🚀 Full-Access Партнёр & Стратег (@swat9248)",
+      "sync_folder": "Входящие_Офис\\Личный Офис @swat9248",
+      "created_at": "2026-11-29T10:28:53.890756Z",
+      "approved_at": "2026-11-29T10:28:53.890756Z",
+      "approved_by": "@unityspiritpartners",
+      "updated_at": "2026-11-29T10:28:53.890756Z",
+      "pending_reset": null,
+      "owner_action_stamp": "v35.1-swat9248-full-access",
+      "personal_bot": {
+        "director_name": "Тим",
+        "bot_token": "",
+        "bot_username": "@unitybusinessbot",
+        "chat_id": "",
+        "control_status": "active",
+        "auto_send_reports": true,
+        "sync_folder": "Входящие_Офис\\Личный Офис @swat9248",
+        "updated_at": "2026-11-29T10:28:53.890756Z"
+      },
+      "salt_hex": "2520e7f835fc96e416f8325a24a488fe",
+      "pbkdf2_hash": "eb9410ae72f251ccedd29cf037e8b070c4ae3b3d39e83dd49f267a5d80441368",
+      "iterations": 120000
     }
   ],
   "security_version": "33.0"
