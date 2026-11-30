@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796024759558",
+      "ts": "2026-11-30T07:45:59.558920+00:00",
+      "time_local": "00:45:59",
+      "user_login": "aliashirani",
+      "full_name": "Alberta Shirani",
+      "bot_username": "Личный бот",
+      "director_name": "Директор Альберты",
+      "action_type": "nlu_task_create",
+      "project": "Alberta",
+      "summary": "Исполнен запрос (#144): Пусть девушка с 1 фото будет полностью одета в одежду как на 2 фото и обувь, сумка и аксессуары точно как на 2 фото\n\n[Фото 1 сохранено: 01_Необработанное/media/tg_8390_photo.jpg]\n[",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1795973403015",
       "ts": "2026-11-29T17:30:03.015054+00:00",
       "time_local": "10:30:03",
@@ -1575,5 +1588,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-11-29T17:30:03.015054+00:00"
+  "updated_at": "2026-11-30T07:45:59.558920+00:00"
 }
