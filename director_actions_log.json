@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796139871018",
+      "ts": "2026-12-01T15:44:31.018341+00:00",
+      "time_local": "08:44:31",
+      "user_login": "unityspiritpartners",
+      "full_name": "Власлав (Главный Штаб)",
+      "bot_username": "Личный бот",
+      "director_name": "Тим",
+      "action_type": "nlu_follow_up_step",
+      "project": "Главный Штаб",
+      "summary": "Исполнен запрос (#146): Подключи это нам в на систему компьютера в антигравити — контекст: https://youtube.com/shorts/DXLX0v6-APo?is=lQcFxU-cMyV5cv5O (https://youtube.com/shorts/DXLX0v6-APo?is=lQcFxU-cMyV",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796139784991",
       "ts": "2026-12-01T15:43:04.991649+00:00",
       "time_local": "08:43:04",
@@ -1614,5 +1627,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-01T15:43:04.991649+00:00"
+  "updated_at": "2026-12-01T15:44:31.018341+00:00"
 }
