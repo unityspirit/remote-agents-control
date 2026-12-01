@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796145062015",
+      "ts": "2026-12-01T17:11:02.015904+00:00",
+      "time_local": "10:11:02",
+      "user_login": "unityspiritpartners",
+      "full_name": "Власлав (Главный Штаб)",
+      "bot_username": "Личный бот",
+      "director_name": "Тим",
+      "action_type": "media_saved",
+      "project": "Главный Штаб",
+      "summary": "Сохранено вложение @unityspiritpartners: 01_Необработанное\\media\\owner_pic.jpg",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796144402019",
       "ts": "2026-12-01T17:00:02.019419+00:00",
       "time_local": "10:00:02",
@@ -1679,5 +1692,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-01T17:00:02.019419+00:00"
+  "updated_at": "2026-12-01T17:11:02.015904+00:00"
 }
