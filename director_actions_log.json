@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796219795524",
+      "ts": "2026-12-02T13:56:35.524716+00:00",
+      "time_local": "06:56:35",
+      "user_login": "mshlomon",
+      "full_name": "@MShlomoN (BMWecker)",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Аршак",
+      "action_type": "next",
+      "project": "Татьяна tentorium.ru",
+      "summary": "Интерактив в боте (next)",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796219751409",
       "ts": "2026-12-02T13:55:51.403987+00:00",
       "time_local": "06:55:51",
@@ -1809,5 +1822,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-02T13:55:51.403987+00:00"
+  "updated_at": "2026-12-02T13:56:35.524716+00:00"
 }
