@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796237231732",
+      "ts": "2026-12-02T18:47:11.732637+00:00",
+      "time_local": "11:47:11",
+      "user_login": "unityspiritpartners",
+      "full_name": "Власлав (Главный Штаб)",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "nlu_notebooklm_research",
+      "project": "Главный Штаб",
+      "summary": "Исполнен запрос (#149): Изучи и применить эти знания нам в систему после изучения\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/share/_8Q0D16iF",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796230549431",
       "ts": "2026-12-02T16:55:49.431769+00:00",
       "time_local": "09:55:49",
@@ -1874,5 +1887,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-02T16:55:49.431769+00:00"
+  "updated_at": "2026-12-02T18:47:11.732637+00:00"
 }
