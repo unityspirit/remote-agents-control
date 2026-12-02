@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796238012018",
+      "ts": "2026-12-02T19:00:12.017640+00:00",
+      "time_local": "12:00:12",
+      "user_login": "unityspiritpartners",
+      "full_name": "Власлав (Главный Штаб)",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "media_saved",
+      "project": "Главный Штаб",
+      "summary": "Сохранено вложение @unityspiritpartners: 01_Необработанное/media/tg_8508_photo.jpg — ожидаю задачу от пользователя",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796237231732",
       "ts": "2026-12-02T18:47:11.732637+00:00",
       "time_local": "11:47:11",
@@ -1887,5 +1900,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-02T18:47:11.732637+00:00"
+  "updated_at": "2026-12-02T19:00:12.017640+00:00"
 }
