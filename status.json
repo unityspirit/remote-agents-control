@@ -1,5 +1,5 @@
 {
-  "last_seen": "2026-12-02T16:54:26.253661+00:00",
+  "last_seen": "2026-12-02T16:57:31.387124+00:00",
   "waiting_for_agent": 0,
   "worker_version": "20.5-pwa-vault-gta-telemetry30d",
   "platform": "win32",
@@ -14,14 +14,14 @@
     "frontier_model": "auto-frontier",
     "economy_model": "auto-economy",
     "metrics": {
-      "calls_total": 18,
+      "calls_total": 22,
       "calls_by_provider": {
-        "cloud_test_gateway": 18
+        "cloud_test_gateway": 22
       },
       "last_provider": "cloud_test_gateway",
       "last_model": "openai-gateway",
-      "last_call_at": "2026-12-02T16:53:55.507693+00:00",
-      "errors_count": 18
+      "last_call_at": "2026-12-02T16:56:45.839231+00:00",
+      "errors_count": 22
     }
   }
 }
