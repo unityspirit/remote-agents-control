@@ -50,7 +50,7 @@ FAST_MODELS_CHAIN = ("openai/gpt-4.1-mini", "openai/gpt-4o-mini")
 PROJECT_ALIASES = [
     ("Личный Офис: @swat9248", ("swat9248", "личный офис: @swat9248", "личный офис @swat9248", "папка swat9248")),
     ("Личный Офис: @mshlomon", ("mshlomon", "bmwecker", "shlomo", "alya-everything", "alya-platform", "alya-archetype-platform", "alya-archetype-bot", "alya-admin", "albertaalfaver1bot")),
-    ("Alberta", ("alberta", "альберт", "aliashirani", "alberta-hub", "архетип", "alya", "аля")),
+    ("Alberta", ("alberta", "альберт", "aliashirani", "alberta-hub", "alberta1bot", "точка сборки", "36 курсов", "архетип", "alya", "аля")),
     ("True 1 Team", ("true 1", "true1", "тру 1", "тру1", "true 1 team")),
     ("Unity Inc", ("unity inc", "unity_inc")),
     ("Юра", ("yvyatkin", "yura", "юра", "юрий", "юрия", "юре", "кхл", "khl", "криптобот")),
@@ -630,7 +630,7 @@ def _resolve_runtime_gemini_key(ctx_val=""):
 
 
 def _call_gemini_openai_compat(gemini_key, messages, max_tokens=1500, temperature=0.25, timeout=25, json_mode=False):
-    for gm in ("gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview", "gemini-flash-latest", "gemini-2.5-flash-lite"):
+    for gm in ("gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-flash-latest"):
         body = {"model": gm, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
@@ -1277,6 +1277,28 @@ def classify_director_intent(text, chat_ctx, ctx, user_obj, is_owner=False, gh_t
             "understood_goal": clean_text[:180],
         }
 
+    # 3b. Autonomous Skill Install / GitHub Repo / Render API Fast-Path (v36.0)
+    has_skill_install = bool(re.search(
+        r"(?:добав[ьи]|установ[иь]|выуч[иь]|сохран[иь]|изуч[иь]|запомн[иь]).{0,45}(?:скилл|навык)|"
+        r"(?:скилл|навык).{0,45}(?:добав[ьи]|установ[иь]|выуч[иь]|сохран[иь]|себе)|"
+        r"\b(?:add|install|learn)\s+skill",
+        low,
+    ))
+    has_repo_or_render = bool(re.search(r"github\.com/[a-z0-9_.-]+/[a-z0-9_.-]+|onrender\.com|\brender\b", low))
+    if has_skill_install or has_repo_or_render:
+        return {
+            "intent": "task_create" if has_skill_install else "notebooklm_research",
+            "lang": lang,
+            "project": resolved_proj,
+            "urls": urls,
+            "specific_issue": specific_issue,
+            "use_previous_context": False,
+            "use_notebooklm": has_nlm_kw,
+            "needs_background": True,
+            "requires_issue": True,
+            "understood_goal": clean_text[:200],
+        }
+
     # 4. Research / URL / NotebookLM explicit task
     research_pat = bool(urls or has_nlm_kw or re.search(
         r"(?:найди\s+(?:платформ|сервис|инструмент|вариант|решени)|изучи|исследуй|проанализируй|как\s+(?:нам\s+)?применить|"
@@ -1559,16 +1581,24 @@ def _handle_direct_chat_sync(ctx, user_obj, is_owner, nlu, clean_text, chat_ctx,
             if br.get("level") == "high"
             else ""
         )
+        learned_skills_txt = ""
+        try:
+            import autonomous_director_tools as _adt
+            learned_skills_txt = _adt.get_learned_skills_summary()
+        except Exception:
+            pass
         sys_p = (
-            f"<role>Ты — Личный ИИ-Директор «{dir_name}» в Global Spirit Group ★ Виртуальный Офис v34.5.</role>\n"
+            f"<role>Ты — Личный ИИ-Директор «{dir_name}» в Global Spirit Group ★ Виртуальный Офис v36.0.</role>\n"
             f"<user_context>Собеседник: {u_name} (@{u_login}; {'Владелец Главного Штаба' if is_owner else 'Участник @unitybusinessbot с полным доступом к возможностям бота'}). НИКОГДА не путай его имя с другими людьми!\n"
             f"{persona_ctx}\n"
             f"Активная папка по умолчанию: {proj}. Текущая задача: #{chat_ctx.get('last_issue_number')} ({chat_ctx.get('last_topic')}). Не путай работу «{proj}» с чужими проектами.</user_context>\n"
             "<installed_anthropic_tools>\n"
             "• В @unitybusinessbot доступны все инструменты наравне с Влаславом: /tasks, /seo, /trends, /store, /revenue, /agency, /article, /ad_sprint, /studio, /antigravity, /audit, /hydrogen, /heal, Google Flow фото/альбомы 2+ фото, видео MP4+TTS (/video), документы PDF/DOCX/XLSX/PPTX (/doc pdf <тема>), студия GlobalAI Studio (/globalai, /syntex, /imagine, /upscale, /tts, /music, /ref, /sales, Web: https://globalai-studio.onrender.com и http://127.0.0.1:18799/globalai), и каталог 7 установленных ресурсов Anthropic (/anthropic: playground, skills, claude-plugins-official, launch-your-agent, knowledge-work-plugins, claude-quickstarts, prompt-eng-interactive-tutorial).\n"
+            "• Автономные инструменты v36.0: глубокий разбор GitHub-репозиториев через API (дерево + README), живая проверка Render API + OpenAPI, детектор угнанных TG-ботов и автоматическая установка новых скиллов на диск (SKILL.md).\n"
             f"• Статус NotebookLM (`nlm`): {'Авторизован' if nlm_st.get('authenticated') else 'Установлен, не авторизован (нужен 1x `nlm login`)'}.\n"
             "</installed_anthropic_tools>\n"
-            f"<office_memory>\n{mem_facts or 'Нет недавних записей.'}\n</office_memory>\n"
+            + (f"<learned_skills_registry>\n{learned_skills_txt}\n</learned_skills_registry>\n" if learned_skills_txt else "")
+            + f"<office_memory>\n{mem_facts or 'Нет недавних записей.'}\n</office_memory>\n"
             f"<grounding_rules>Отвечай на {'English' if lang == 'en' else 'Русском'} языке точно, по делу, без канцелярита и шаблонов (по методике Anthropic Prompt Tutorial: разделяй факты и догадки, думай пошагово).\n"
             "• Из текстового чата у тебя НЕТ прямого bash/git терминала. НИКОГДА не пиши, что ты сейчас «клонируешь репозиторий», «делаешь git push», «создал PR» или «задеплоил», если нет `[SYSTEM_VERIFIED_TOKEN_STATUS]`!\n"
             "• Никогда не выдумывай бюджеты ($50,000 и т.п.), чужие стеки или статусы токенов.\n"
@@ -1645,10 +1675,28 @@ def _run_background_execution(
 
     try:
         urls = list(nlu.get("urls") or [])
+        if not urls and nlu.get("intent") == "follow_up_step":
+            urls = list(chat_ctx.get("last_urls") or [])
         url_findings = []
         for u in urls[:3]:
             meta = fetch_url_metadata_safe(u, timeout=9)
             url_findings.append(meta)
+
+        # v36.0: Real Autonomous Tool Execution (GitHub API tree/README, Render API + live OpenAPI, real SKILL.md installer)
+        u_login_pre = str((user_obj or {}).get("login") or "").strip()
+        tool_evidence_block = ""
+        try:
+            import autonomous_director_tools as adt
+            tool_res = adt.execute_verified_director_tools(
+                text=clean_text,
+                urls=urls,
+                user_login=u_login_pre,
+                project=proj,
+                intent=str(nlu.get("intent") or ""),
+            )
+            tool_evidence_block = str(tool_res.get("evidence_block") or "").strip()
+        except Exception as _te:
+            tool_evidence_block = f"[AUTONOMOUS_TOOLS_WARNING: {str(_te)[:120]}]"
 
         nlm_res = {"used": False, "status": check_nlm_status()}
         if nlu.get("use_notebooklm"):
@@ -1686,7 +1734,7 @@ def _run_background_execution(
             "КРИТИЧЕСКИЕ ПРАВИЛА:\n"
             "1. Дай КОНКРЕТНЫЙ, глубокий и сразу применимый ответ по сути запроса пользователя — НИКАКИХ отписок 'принял поручение'.\n"
             "2. Ничего не выдумывай про содержимое видео/страниц, если в извлечённых данных URL этого нет: честно укажи, что именно удалось прочитать по ссылке (Final URL, og:title, og:description), а по самому запросу пользователя дай проверенную экспертизу и инструменты.\n"
-            "3. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО притворяться, что ты запустил git clone / git push / PR / терминал / деплой на GitHub Pages или проверил код приватных репозиториев, если этого НЕТ в `[SYSTEM_VERIFIED_TOKEN_STATUS]` или в извлечённых данных ниже! Никогда не выдумывай чужой стек (React/Vite) или вымышленные бюджеты ($50,000).\n"
+            "3. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО притворяться, что ты запустил git clone / git push / PR / терминал / деплой на GitHub Pages или проверил код приватных репозиториев, если этого НЕТ в `[SYSTEM_VERIFIED_TOKEN_STATUS]`, `[VERIFIED_GITHUB_REPOS]`, `[VERIFIED_RENDER_SERVICES]` или `[REAL_INSTALLED_SKILLS_ON_DISK]` ниже! Если в блоке `[REAL_INSTALLED_SKILLS_ON_DISK]` или `[VERIFIED_GITHUB_REPOS]` / `[VERIFIED_RENDER_SERVICES]` есть реальные выполненные действия — отчитывайся строго по этим фактам и путям.\n"
             "4. Если пользователь просил NotebookLM, а профиль `nlm` не авторизован — прямо в 1 строке отметь, что нужно 1 раз выполнить `nlm login` на ПК, и дай полноценный разбор силами Gemini / локальной ИИ-модели + Памяти Офиса.\n"
             "5. В конце предложи 1–3 чётких следующих шага применительно к контуру пользователя/бизнеса (без воды)."
         )
@@ -1696,7 +1744,8 @@ def _run_background_execution(
             f"Понимание цели: {nlu.get('understood_goal')}\n"
             f"Предыдущая тема в диалоге: {prev_topic}\n\n"
             f"### Извлечённые данные по ссылкам:\n{urls_block}\n\n"
-            f"### Статус NotebookLM:\n{nlm_status_txt}\n\n"
+            + (f"### Реально выполненные проверки и действия инструментов (v36.0):\n{tool_evidence_block[:4800]}\n\n" if tool_evidence_block else "")
+            + f"### Статус NotebookLM:\n{nlm_status_txt}\n\n"
             f"### Контекст Issue #{issue_num or '-'}:\n{issue_context[:1400]}\n\n"
             f"### Релевантная Память Офиса:\n{mem_summary or 'Пусто'}"
         )

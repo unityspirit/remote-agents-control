@@ -331,8 +331,132 @@ _last_user_photos = {}          # chat_id -> abs_path
 _last_photo_refs = {}            # chat_id -> list[abs_path]
 _last_photo_prompts = {}         # chat_id -> last_edit_prompt
 _user_photo_history = {}         # chat_id -> list[{"path", "rel", "vision", "caption", "media_group_id", "ts", "paired"}]
+_user_doc_history = {}           # chat_id -> list[{"path", "rel", "name", "text", "ts"}]
 _pending_multiphoto_requests = {}  # chat_id -> {"source_path", "source_rel", "vision", "prompt", "media_group_id", "ts"}
 _PHOTO_EXTS = (".jpg", ".jpeg", ".png", ".webp")
+_PHOTO_HIST_PATH = os.path.join(BASE_DIR, ".tg_photo_history.json")
+_PHOTO_HIST_LOCK = threading.Lock()
+
+
+def _load_persisted_photo_history():
+    """Restore per-chat uploaded photo history across daemon restarts so follow-ups never lose 1..4 recent photos."""
+    global _user_photo_history
+    try:
+        if os.path.isfile(_PHOTO_HIST_PATH):
+            with open(_PHOTO_HIST_PATH, "r", encoding="utf-8") as fh:
+                raw = json.load(fh)
+            if isinstance(raw, dict):
+                now = time.time()
+                for ck, items in raw.items():
+                    if not isinstance(items, list):
+                        continue
+                    valid = [
+                        it for it in items[-6:]
+                        if isinstance(it, dict) and it.get("path") and os.path.exists(it.get("path") or "")
+                        and (now - float(it.get("ts") or 0)) <= 86400
+                    ]
+                    if valid:
+                        _user_photo_history[str(ck)] = valid
+                        _last_user_photos[str(ck)] = valid[-1]["path"]
+                        if len(valid) >= 2:
+                            _last_photo_refs[str(ck)] = [x["path"] for x in valid[-3:-1]]
+    except Exception:
+        pass
+
+
+def _save_persisted_photo_history():
+    try:
+        with _PHOTO_HIST_LOCK:
+            tmp = f"{_PHOTO_HIST_PATH}.tmp.{os.getpid()}"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(_user_photo_history, fh, ensure_ascii=False, indent=2)
+            os.replace(tmp, _PHOTO_HIST_PATH)
+    except Exception:
+        pass
+
+
+_load_persisted_photo_history()
+
+
+def _record_chat_doc(chat_id, abs_path, media_rel="", doc_name="", extracted_text=""):
+    if not chat_id or not abs_path:
+        return
+    c_key = str(chat_id)
+    hist = _user_doc_history.setdefault(c_key, [])
+    hist = [h for h in hist if h.get("path") != abs_path]
+    hist.append({
+        "path": abs_path,
+        "rel": media_rel,
+        "name": doc_name or os.path.basename(abs_path),
+        "text": str(extracted_text or "")[:14000],
+        "ts": time.time(),
+    })
+    _user_doc_history[c_key] = hist[-3:]
+
+
+def _get_recent_chat_doc(chat_id, max_age_sec=1800):
+    now = time.time()
+    hist = _user_doc_history.get(str(chat_id), [])
+    for item in reversed(hist):
+        if (now - float(item.get("ts") or 0)) <= max_age_sec and item.get("text"):
+            return item
+    return None
+
+
+def _extract_document_text_local(abs_path):
+    """Extract readable plain text from uploaded .docx / .txt / .md / .csv / .json / .pdf files."""
+    if not abs_path or not os.path.isfile(abs_path):
+        return ""
+    ext = os.path.splitext(abs_path)[1].lower()
+    try:
+        if ext == ".docx":
+            import zipfile
+            import xml.etree.ElementTree as ET
+            with zipfile.ZipFile(abs_path) as zf:
+                xml_bytes = zf.read("word/document.xml")
+            root = ET.fromstring(xml_bytes)
+            paras = []
+            for p in root.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p"):
+                t = "".join(el.text or "" for el in p.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t")).strip()
+                if t:
+                    paras.append(t)
+            return "\n".join(paras)[:16000]
+        if ext in (".txt", ".md", ".csv", ".json", ".py", ".html", ".xml"):
+            with open(abs_path, "r", encoding="utf-8", errors="ignore") as f:
+                return f.read(16000)
+        if ext == ".pdf":
+            try:
+                import pypdf
+                reader = pypdf.PdfReader(abs_path)
+                return "\n".join((pg.extract_text() or "") for pg in reader.pages[:12])[:16000]
+            except Exception:
+                return ""
+    except Exception:
+        return ""
+    return ""
+
+
+def _collect_recent_photo_batch(chat_id, max_age_sec=900):
+    """Return the active multi-photo batch (album sharing media_group_id or burst within 180s, up to 4 photos, oldest->newest)."""
+    recent = _get_recent_chat_photos(chat_id, max_age_sec=max_age_sec)
+    if not recent:
+        return []
+    newest = recent[-1]
+    mgid = str(newest.get("media_group_id") or "").strip()
+    if mgid:
+        same_album = [x for x in recent if str(x.get("media_group_id") or "").strip() == mgid]
+        if len(same_album) >= 2:
+            return same_album[-4:]
+    # Check sequential multi-photo burst (photos sent within 180s of each other)
+    burst = [newest]
+    for item in reversed(recent[:-1]):
+        if (float(burst[0].get("ts") or 0) - float(item.get("ts") or 0)) <= 180:
+            burst.insert(0, item)
+            if len(burst) >= 4:
+                break
+        else:
+            break
+    return burst
 
 
 def _record_chat_photo(chat_id, abs_path, media_rel="", vision="", caption="", media_group_id="", paired=False):
@@ -354,6 +478,7 @@ def _record_chat_photo(chat_id, abs_path, media_rel="", vision="", caption="", m
         "paired": bool(paired),
     })
     _user_photo_history[c_key] = hist[-6:]
+    _save_persisted_photo_history()
 
 
 def _get_recent_chat_photos(chat_id, max_age_sec=900, only_unpaired=False):
@@ -375,19 +500,25 @@ def _get_recent_chat_photos(chat_id, max_age_sec=900, only_unpaired=False):
 
 def _mark_chat_photos_paired(chat_id, paths):
     p_set = {os.path.abspath(p) for p in (paths or []) if p}
+    changed = False
     for item in _user_photo_history.get(str(chat_id), []):
         if os.path.abspath(item.get("path") or "") in p_set:
             item["paired"] = True
+            changed = True
+    if changed:
+        _save_persisted_photo_history()
 
 
 def _prompt_references_multiple_photos(raw_text):
-    """Detect whether the user prompt explicitly refers to two photos (source + reference)."""
+    """Detect whether the user prompt refers to 2+ photos (source + reference, album, example photos, combining photos)."""
     low = (raw_text or "").lower()
     markers = (
-        "фото 2", "фото2", "второе фото", "втором фото", "2 фото", "2-е фото",
-        "первом фото", "фото 1", "фото1", "1 фото", "1-е фото",
-        "исходник", "референс", "оба фото", "обоих фото",
-        "second photo", "photo 2", "photo 1", "reference photo",
+        "фото 2", "фото2", "второе фото", "втором фото", "2 фото", "2-е фото", "на 2 фото", "как на 2",
+        "первом фото", "фото 1", "фото1", "1 фото", "1-е фото", "с 1 фото", "на 1 фото",
+        "3 фото", "фото 3", "третье фото", "4 фото", "нескольких фото", "несколько фото",
+        "исходник", "референс", "оба фото", "обоих фото", "всех фото", "все фото", "этих фото", "этих снимк",
+        "по примеру", "как на примере", "по образцу", "объедини", "соедини", "совмести",
+        "second photo", "photo 2", "photo 1", "reference photo", "reference image", "these photos", "both photos", "multiple photos",
     )
     return any(m in low for m in markers)
 
@@ -405,6 +536,9 @@ def _looks_like_video_create_request(raw_text, has_photo_now=False):
         return True
     if any(bad in low for bad in ("youtube", "ютуб", "скачай", "поправь кнопку", "css", "html", "задачи по видео")):
         return False
+    # Never hijack explicit music / cover / poster / voiceover requests that merely mention "для Reels / для видео"
+    if re.search(r"(?:музык\w*|трек\w*|саундтрек\w*|обложк\w*|постер\w*|превью|баннер\w*|картинк\w*|озвуч\w*)\s+(?:для\s+)?(?:фона\s+)?(?:reels|рилс|shorts|видео|ролик|сторис)", low):
+        return False
     if re.search(
         r"\b(?:google\s+veo|veo\s*3(?:\.1)?|make\s+(?:\w+\s+){0,3}video|create\s+(?:\w+\s+){0,3}video|"
         r"generate\s+(?:\w+\s+){0,3}video|animate\s+(?:\w+\s+){0,2}photo|video\s+from\s+photo)\b",
@@ -413,14 +547,14 @@ def _looks_like_video_create_request(raw_text, has_photo_now=False):
         return True
     if re.search(
         r"(?:сдела\w*|созда\w*|сгенериру\w*|собер\w*|смонтиру\w*|хочу|нуж(?:ен|но|на))"
-        r"[а-яёa-z0-9\s,\-]{0,45}"
+        r"[а-яёa-z0-9\s,\-]{0,55}"
         r"(?:видео\w*|ролик\w*|рилс\w*|клип\w*|\breels\b|\bshorts\b)",
         low,
     ):
         return True
-    if re.search(r"(?:видео\w*|ролик\w*|рилс\w*|клип\w*)\s+(?:из|с|по)\s+(?:фото|сним|кадр|этих|них)", low):
+    if re.search(r"(?:видео\w*|ролик\w*|рилс\w*|клип\w*)\s+(?:из|с|по|на\s+основе)\s+(?:фото|сним|кадр|этих|них|пример|нескольк)", low):
         return True
-    if re.search(r"(?:оживи|оживить|анимиру\w*)\s*[а-яёa-z0-9\s,\-]{0,30}(?:фото|сним|кадр|картинк|портрет|это)", low):
+    if re.search(r"(?:оживи|оживить|анимиру\w*)\s*[а-яёa-z0-9\s,\-]{0,35}(?:фото|сним|кадр|картинк|портрет|это|эти|их)", low):
         return True
     if not has_photo_now:
         return False
@@ -431,17 +565,23 @@ def _looks_like_video_create_request(raw_text, has_photo_now=False):
 
 
 def _looks_like_photo_edit_request(raw_text, has_photo_now=False):
-    """Detect photo editing / virtual try-on / style transformation intents safely."""
+    """Detect photo editing / virtual try-on / multi-photo generation & style transformation intents safely (RU + EN)."""
     low = (raw_text or "").lower().strip()
     if not low:
         return False
     if low.startswith("/edit_photo") or low.startswith("/flow"):
         return True
     strong_photo_markers = (
-        "не меняя лиц", "одень", "переоден", "примерь", "наряд", "платье",
-        "исходник", "референс", "фото 1", "фото 2", "второе фото", "втором фото",
-        "первом фото", "на фото", "на этом фото", "на первом", "на втором",
+        "не меняя лиц", "не меняй лиц", "не меняй черт", "черты лица", "сохрани лицо", "лицо сохрани",
+        "одень", "одета", "одет", "переоден", "примерь", "наряд", "платье", "одежд",
+        "обувь", "сумк", "аксессуар",
+        "исходник", "референс", "фото 1", "фото 2", "1 фото", "2 фото", "3 фото", "как на 2", "как на 1",
+        "второе фото", "втором фото", "первом фото", "на фото", "на этом фото", "на первом", "на втором",
+        "по примеру", "как на примере", "по образцу", "объедини", "соедини", "совмести",
+        "сделай фото", "создай фото", "сгенерируй фото", "сделай картин", "сгенерируй картин", "новое фото",
         "гуглфло", "google flow",
+        "photorealistic", "reference image", "facial features", "keep face", "same face", "face swap",
+        "try on", "full-length portrait", "full length portrait", "wearing", "wears", "gown", "outfit",
     )
     if any(m in low for m in strong_photo_markers):
         return True
@@ -449,8 +589,11 @@ def _looks_like_photo_edit_request(raw_text, has_photo_now=False):
         return False
     context_edit_markers = (
         "измени", "добавь", "отредактируй", "замени", "фон", "стиль",
-        "flow", "edit", "неон", "подсветк", "сделай", "поменяй",
+        "flow", "edit", "неон", "подсветк", "сделай", "поменяй", "пусть",
         "перенеси", "образ", "дворц", "интерьер", "обработай", "улучши",
+        "пример", "образец", "сгенерируй", "создай", "картин", "фотосесси",
+        "portrait", "dress", "shoes", "handbag", "accessories", "transformed", "likeness", "preserving",
+        "lighting", "studio", "palace", "background", "fashion photography",
     )
     return any(m in low for m in context_edit_markers)
 
@@ -501,7 +644,7 @@ def _fetch_complete_media_batch(raw_items, cur_offset, fetch_fn, single_run=Fals
     has_mgid = any(isinstance(it.get("message"), dict) and it["message"].get("media_group_id") for it in items)
     if has_mgid and not single_run and fetch_fn is not None:
         try:
-            time.sleep(0.9)
+            time.sleep(1.5)
             extra = fetch_fn(new_off)
             if extra and extra.get("ok") and extra.get("result"):
                 items.extend(extra.get("result") or [])
@@ -550,8 +693,24 @@ def call_tg_send_photo(chat_id, file_path, caption="", reply_markup=None, bot_to
         return None
 
 
-def _trigger_flow_photo_edit(chat_id, photo_path, edit_prompt, bot_token=TG_BOT_TOKEN, reference_paths=None, target_proj="Главный Штаб"):
-    """Execute Google Flow photo edit (single or multi-photo source+reference) and deliver honest result to Telegram."""
+def _send_tg_chat_action(chat_id, action="typing", bot_token=TG_BOT_TOKEN):
+    """Show native Telegram typing/uploading indicator without sending noisy status messages to the user."""
+    try:
+        call_tg("sendChatAction", {"chat_id": chat_id, "action": action}, bot_token=bot_token)
+    except Exception:
+        pass
+
+
+def _trigger_flow_photo_edit(
+    chat_id,
+    photo_path,
+    edit_prompt,
+    bot_token=TG_BOT_TOKEN,
+    reference_paths=None,
+    target_proj="Главный Штаб",
+    precomputed_prompt=None,
+):
+    """Execute Google Flow photo edit silently via PromptMaster (no pre-flight spam messages) and deliver result directly."""
     refs = [p for p in (reference_paths or []) if p and os.path.exists(p)]
     _last_user_photos[chat_id] = photo_path
     _last_user_photos[str(chat_id)] = photo_path
@@ -565,14 +724,7 @@ def _trigger_flow_photo_edit(chat_id, photo_path, edit_prompt, bot_token=TG_BOT_
         try:
             n_photos = 1 + len(refs)
             status_word = f"{n_photos} фото (исходник + референс)" if refs else "фото"
-            call_tg("sendMessage", {
-                "chat_id": chat_id,
-                "text": (
-                    f"🎨 <b>Google Flow AI анализирует {status_word}...</b>\n"
-                    f"<i>Запрос: «{_esc_h(edit_prompt[:220])}»</i>"
-                ),
-                "parse_mode": "HTML",
-            }, bot_token=bot_token)
+            _send_tg_chat_action(chat_id, "upload_photo", bot_token=bot_token)
 
             bot_self_healer.verify_and_repair_runtime()
             try:
@@ -581,7 +733,23 @@ def _trigger_flow_photo_edit(chat_id, photo_path, edit_prompt, bot_token=TG_BOT_
                 sys.path.insert(0, BASE_DIR)
                 import google_flow_photo_editor as gfe
 
-            res = gfe.edit_photo_pipeline(photo_path, edit_prompt, reference_paths=refs)
+            crafted_prm = precomputed_prompt
+            if not crafted_prm:
+                try:
+                    import bot_promptmaster as bpm
+                    pm_plan = bpm.analyze_and_craft_plan(
+                        edit_prompt,
+                        photo_paths=[photo_path] + refs,
+                        has_photo_now=True,
+                        use_llm=True,
+                    )
+                    if pm_plan.get("promptmaster_refined") and pm_plan.get("master_prompt_en"):
+                        crafted_prm = pm_plan["master_prompt_en"]
+                except Exception:
+                    crafted_prm = None
+
+            _send_tg_chat_action(chat_id, "upload_photo", bot_token=bot_token)
+            res = gfe.edit_photo_pipeline(photo_path, edit_prompt, reference_paths=refs, precomputed_prompt=crafted_prm)
             if not res or not res.get("ok") or not res.get("edited_photo_path") or not os.path.exists(res.get("edited_photo_path")):
                 analysis = (res or {}).get("analysis") or ""
                 flow_prm = (res or {}).get("synthesized_prompt") or (res or {}).get("flow_prompt") or ""
@@ -594,7 +762,7 @@ def _trigger_flow_photo_edit(chat_id, photo_path, edit_prompt, bot_token=TG_BOT_
                     parts.append(f"🔍 <b>Что я вижу на фото:</b>\n{_esc_h(analysis[:950])}")
                 if flow_prm:
                     parts.append(
-                        f"📋 <b>Готовый multi-image промпт для Google Flow / Nano Banana:</b>\n"
+                        f"📋 <b>Готовый multi-image промпт (PromptMaster):</b>\n"
                         f"<code>{_esc_h(flow_prm[:750])}</code>"
                     )
                 call_tg("sendMessage", {
@@ -607,22 +775,15 @@ def _trigger_flow_photo_edit(chat_id, photo_path, edit_prompt, bot_token=TG_BOT_
 
             out_path = res["edited_photo_path"]
             fname = os.path.basename(out_path)
-            prompt_synth = res.get("synthesized_prompt") or res.get("flow_prompt") or edit_prompt
             caption = (
-                f"✨ <b>Google Flow AI Studio · Готово!</b>\n\n"
-                f"• <b>Запрос:</b> <i>«{_esc_h(edit_prompt[:150])}»</i>\n"
-                f"• <b>Движок:</b> {_esc_h(str(res.get('engine_used') or 'Google Flow')[:80])}\n"
-                f"• <b>Промпт:</b> <code>{_esc_h(prompt_synth[:220])}</code>\n"
-                f"• <b>Файл в Офисе:</b> <code>{_esc_h(fname)}</code>"
+                f"✨ <b>Готово!</b> ({_esc_h(str(res.get('engine_used') or 'GlobalAI Studio')[:70])})\n"
+                f"<i>{_esc_h(edit_prompt[:180])}</i>"
             )
             kb = {
                 "inline_keyboard": [
                     [
                         {"text": "🔄 Ещё вариант", "callback_data": f"flow_edit_retry:{chat_id}"},
-                        {"text": "✏️ Новый промпт", "callback_data": "flow_edit_start"},
-                    ],
-                    [
-                        {"text": "📊 Сводка Офиса", "callback_data": f"pdir:status:{target_proj}"},
+                        {"text": "✏️ Уточнить", "callback_data": "flow_edit_start"},
                     ],
                 ]
             }
@@ -860,16 +1021,7 @@ def _trigger_flow_video_create(chat_id, video_prompt, bot_token=TG_BOT_TOKEN, ph
 
     def _worker():
         try:
-            mode_lbl = f"из {len(valid_photos)} фото" if valid_photos else "по вашему описанию"
-            call_tg("sendMessage", {
-                "chat_id": chat_id,
-                "text": (
-                    f"🎬 <b>Google Flow / Office Video AI создаёт видео ({mode_lbl})...</b>\n"
-                    f"<i>Запрос: «{_esc_h(video_prompt[:220])}»\n"
-                    f"Подбираю сценарий, озвучку Gemini TTS и рендерю MP4 (10–25 сек)...</i>"
-                ),
-                "parse_mode": "HTML",
-            }, bot_token=bot_token)
+            _send_tg_chat_action(chat_id, "upload_video", bot_token=bot_token)
 
             bot_self_healer.ensure_canonical_sys_path()
             try:
@@ -883,52 +1035,28 @@ def _trigger_flow_video_create(chat_id, video_prompt, bot_token=TG_BOT_TOKEN, ph
             if not res or not res.get("ok") or not out_mp4 or not os.path.exists(out_mp4):
                 call_tg("sendMessage", {
                     "chat_id": chat_id,
-                    "text": (
-                        f"⚠️ <b>Не удалось отрендерить видео:</b> {_esc_h(str((res or {}).get('engine_used') or 'неизвестная ошибка')[:260])}\n\n"
-                        + (f"📋 <b>Готовый Veo 3.1 промпт:</b>\n<code>{_esc_h(str((res or {}).get('veo_prompt') or '')[:600])}</code>" if (res or {}).get("veo_prompt") else "")
-                    ),
+                    "text": f"⚠️ Не удалось отрендерить видео: {_esc_h(str((res or {}).get('engine_used') or 'ошибка')[:260])}",
                     "parse_mode": "HTML",
-                    "reply_markup": bot_mesh_hub.build_mesh_director_keyboard(target_proj),
                 }, bot_token=bot_token)
                 return
 
-            fname = os.path.basename(out_mp4)
             eng = str(res.get("engine_used") or "Office Video Studio")
-            veo_prm = str(res.get("veo_prompt") or "")
             vo_txt = str(res.get("voiceover") or "")
-            warn_txt = str(res.get("warning") or "")
             caption = (
-                f"🎬 <b>Видео готово · {_esc_h(eng[:60])}</b> ({_esc_h(res.get('aspect_ratio') or '9:16')})\n\n"
-                f"• <b>Запрос:</b> <i>«{_esc_h(video_prompt[:140])}»</i>\n"
-                + (f"• <b>Озвучка:</b> <i>«{_esc_h(vo_txt[:180])}»</i>\n" if vo_txt else "")
-                + f"• <b>Файл в Офисе:</b> <code>{_esc_h(fname)}</code>"
+                f"🎬 <b>Видео готово</b> ({_esc_h(res.get('aspect_ratio') or '9:16')} · {_esc_h(eng[:50])})\n"
+                + (f"🎙️ <i>{_esc_h(vo_txt[:220])}</i>" if vo_txt else f"<i>{_esc_h(video_prompt[:180])}</i>")
             )
             kb = {
                 "inline_keyboard": [
                     [
                         {"text": "🔄 Ещё вариант видео", "callback_data": f"video_create_retry:{chat_id}"},
-                        {"text": "✏️ Новый видео-промпт", "callback_data": "video_create_start"},
-                    ],
-                    [
-                        {"text": "📊 Сводка Офиса", "callback_data": f"pdir:status:{target_proj[:24]}"},
+                        {"text": "✏️ Новый ролик", "callback_data": "video_create_start"},
                     ],
                 ]
             }
             resp = call_tg_send_video(chat_id, out_mp4, caption=caption, reply_markup=kb, bot_token=bot_token)
             if not resp or not resp.get("ok"):
                 call_tg_send_document(chat_id, out_mp4, caption=caption, bot_token=bot_token)
-
-            extra_notes = []
-            if warn_txt:
-                extra_notes.append(f"ℹ️ <b>Примечание:</b> {_esc_h(warn_txt)}")
-            if veo_prm:
-                extra_notes.append(f"🎞️ <b>Готовый промпт для Google Flow / Veo 3.1 / Kling:</b>\n<code>{_esc_h(veo_prm[:800])}</code>")
-            if extra_notes:
-                call_tg("sendMessage", {
-                    "chat_id": chat_id,
-                    "text": "\n\n".join(extra_notes),
-                    "parse_mode": "HTML",
-                }, bot_token=bot_token)
         except Exception as vex:
             print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] _trigger_flow_video_create exception: {vex}", flush=True)
             call_tg("sendMessage", {
@@ -962,16 +1090,12 @@ def _looks_like_doc_create_request(raw_text):
 
 
 def _trigger_doc_create_from_tg(chat_id, fmt, topic, bot_token=TG_BOT_TOKEN, target_proj="Главный Штаб"):
-    """Generate a live PDF/DOCX/XLSX/PPTX via anthropic_office_docs_studio and deliver it to Telegram."""
+    """Generate a live PDF/DOCX/XLSX/PPTX silently via anthropic_office_docs_studio and deliver it directly."""
     fmt_c = (fmt or "pdf").lower()
 
     def _worker():
         try:
-            call_tg("sendMessage", {
-                "chat_id": chat_id,
-                "text": f"📄 <b>Anthropic Skills Studio собирает {fmt_c.upper()}...</b>\n<i>Тема: «{_esc_h(str(topic)[:200])}»</i>",
-                "parse_mode": "HTML",
-            }, bot_token=bot_token)
+            _send_tg_chat_action(chat_id, "upload_document", bot_token=bot_token)
             try:
                 import anthropic_office_docs_studio as aods
             except ImportError:
@@ -990,7 +1114,7 @@ def _trigger_doc_create_from_tg(chat_id, fmt, topic, bot_token=TG_BOT_TOKEN, tar
             call_tg_send_document(
                 chat_id,
                 fp,
-                caption=f"📄 {res.get('title', topic)[:140]} ({fmt_c.upper()}, Anthropic Skills Studio)",
+                caption=f"📄 {res.get('title', topic)[:140]} ({fmt_c.upper()})",
                 bot_token=bot_token,
             )
             try:
@@ -1009,6 +1133,112 @@ def _trigger_doc_create_from_tg(chat_id, fmt, topic, bot_token=TG_BOT_TOKEN, tar
             call_tg("sendMessage", {
                 "chat_id": chat_id,
                 "text": f"❌ Ошибка генерации {fmt_c.upper()}: {_esc_h(str(dex)[:260])}",
+                "parse_mode": "HTML",
+            }, bot_token=bot_token)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def _trigger_promptmaster_studio(chat_id, plan, raw_user_text, bot_token=TG_BOT_TOKEN, target_proj="Главный Штаб"):
+    """
+    Zero-touch PromptMaster autonomous executor:
+    Silently refines the master prompt (if not yet refined), calls the target GlobalAI Studio engine
+    (image_generate / photo_upscale / audio_tts / audio_music), and delivers ONLY the finished result!
+    """
+    def _worker():
+        try:
+            action = str((plan or {}).get("action") or "")
+            chat_act = "upload_photo" if action in ("image_generate", "photo_upscale") else "upload_voice"
+            _send_tg_chat_action(chat_id, chat_act, bot_token=bot_token)
+
+            eff_plan = dict(plan or {})
+            if not eff_plan.get("promptmaster_refined") and action in ("image_generate", "audio_tts", "audio_music"):
+                try:
+                    import bot_promptmaster as bpm
+                    refined = bpm.analyze_and_craft_plan(
+                        raw_user_text,
+                        photo_paths=eff_plan.get("photo_paths") or [],
+                        use_llm=True,
+                    )
+                    if refined and refined.get("action") == action:
+                        eff_plan.update({k: v for k, v in refined.items() if v})
+                except Exception:
+                    pass
+
+            try:
+                import syntex_ai_studio as sas
+            except ImportError:
+                sys.path.insert(0, BASE_DIR)
+                import syntex_ai_studio as sas
+
+            if action == "image_generate":
+                _send_tg_chat_action(chat_id, "upload_photo", bot_token=bot_token)
+                en_prm = eff_plan.get("master_prompt_en") or raw_user_text
+                aspect = eff_plan.get("aspect") or "1:1"
+                res = sas.generate_syntex_image(en_prm, model_id="nano-banana-pro", aspect=aspect)
+                fp = (res or {}).get("file_path") or ""
+                if res and res.get("ok") and fp and os.path.isfile(fp):
+                    cap = f"🎨 <b>Готово!</b> ({_esc_h(str(res.get('engine_used') or 'GlobalAI FLUX')[:65])})\n<i>{_esc_h(raw_user_text[:180])}</i>"
+                    resp = call_tg_send_photo(chat_id, fp, caption=cap, bot_token=bot_token)
+                    if not resp or not resp.get("ok"):
+                        call_tg_send_document(chat_id, fp, caption=cap, bot_token=bot_token)
+                else:
+                    call_tg("sendMessage", {
+                        "chat_id": chat_id,
+                        "text": f"⚠️ Не удалось сгенерировать изображение: {_esc_h(str((res or {}).get('error') or 'ошибка'))}",
+                        "parse_mode": "HTML",
+                    }, bot_token=bot_token)
+                return
+
+            if action == "photo_upscale":
+                photos = [p for p in (eff_plan.get("photo_paths") or []) if p and os.path.isfile(p)]
+                if not photos:
+                    return
+                scale = int(eff_plan.get("upscale_factor") or 4)
+                res = sas.upscale_image_hd(photos[0], scale=scale)
+                fp = (res or {}).get("file_path") or ""
+                if res and res.get("ok") and fp and os.path.isfile(fp):
+                    cap = f"✨ <b>{scale}x HD готово!</b> ({_esc_h(str(res.get('engine_used') or 'Clarity HD')[:70])})"
+                    resp = call_tg_send_photo(chat_id, fp, caption=cap, bot_token=bot_token)
+                    if not resp or not resp.get("ok"):
+                        call_tg_send_document(chat_id, fp, caption=cap, bot_token=bot_token)
+                return
+
+            if action == "audio_tts":
+                _send_tg_chat_action(chat_id, "record_voice", bot_token=bot_token)
+                speech_txt = eff_plan.get("master_prompt_ru") or raw_user_text
+                voice = eff_plan.get("voice_name") or "Kore"
+                res = sas.synthesize_speech_tts(speech_txt, voice_name=voice)
+                fp = (res or {}).get("file_path") or ""
+                if res and res.get("ok") and fp and os.path.isfile(fp):
+                    cap = f"🎙️ <b>Озвучка готова</b> ({_esc_h(voice)})\n<i>{_esc_h(speech_txt[:180])}</i>"
+                    resp = call_tg_send_audio(chat_id, fp, title="GlobalAI Voiceover", performer=f"GlobalAI TTS ({voice})", caption=cap, bot_token=bot_token)
+                    if not resp or not resp.get("ok"):
+                        call_tg_send_document(chat_id, fp, caption=cap, bot_token=bot_token)
+                else:
+                    call_tg("sendMessage", {
+                        "chat_id": chat_id,
+                        "text": f"⚠️ Не удалось создать озвучку: {_esc_h(str((res or {}).get('error') or 'ошибка'))}",
+                        "parse_mode": "HTML",
+                    }, bot_token=bot_token)
+                return
+
+            if action == "audio_music":
+                _send_tg_chat_action(chat_id, "upload_voice", bot_token=bot_token)
+                mood = eff_plan.get("master_prompt_en") or raw_user_text
+                res = sas.synthesize_music_track_wav(mood, duration_sec=12)
+                fp = (res or {}).get("file_path") or ""
+                if res and res.get("ok") and fp and os.path.isfile(fp):
+                    cap = f"🎵 <b>Трек готов!</b> ({_esc_h(str(res.get('engine_used') or 'GlobalAI Music')[:70])})"
+                    resp = call_tg_send_audio(chat_id, fp, title=raw_user_text[:60] or "GlobalAI Track", performer="GlobalAI Music Studio", caption=cap, bot_token=bot_token)
+                    if not resp or not resp.get("ok"):
+                        call_tg_send_document(chat_id, fp, caption=cap, bot_token=bot_token)
+                return
+        except Exception as pmx:
+            print(f"[{datetime.datetime.now().strftime('%H:%M:%S')}] _trigger_promptmaster_studio err: {pmx}", flush=True)
+            call_tg("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"❌ Ошибка автогенерации: {_esc_h(str(pmx)[:240])}",
                 "parse_mode": "HTML",
             }, bot_token=bot_token)
 
@@ -1078,7 +1308,7 @@ def _call_gemini_multimodal(parts, temperature=0.1, max_tokens=500, timeout=22):
         "contents": [{"parts": parts}],
         "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
     }).encode("utf-8")
-    for model_name in ("gemini-flash-lite-latest", "gemini-3.1-flash-lite-preview", "gemini-3-flash-preview"):
+    for model_name in ("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.8-flash"):
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
             req = urllib.request.Request(
@@ -1210,15 +1440,15 @@ def _process_incoming_media_and_route(
     img_items = [d for d in downloaded if d["is_image"] and os.path.exists(d["abs"])]
     for d in img_items:
         _record_chat_photo(c_id, d["abs"], d["rel"], d["vision"], d["caption"] or raw_text, mgid)
+    for d in downloaded:
+        if not d["is_image"] and not is_voice_like and d.get("vision") and os.path.exists(d["abs"]):
+            _record_chat_doc(c_id, d["abs"], d["rel"], d["desc"], d["vision"])
 
     # Case A: Album or multiple photos received in the same update batch
     if len(img_items) >= 2:
         _pending_multiphoto_requests.pop(str(c_id), None)
         _pending_multiphoto_requests.pop(c_id, None)
         photo_paths = [d["abs"] for d in img_items]
-        multi_vis = _analyze_tg_images_with_vision(photo_paths, caption=raw_text) or "\n".join(
-            f"Фото {idx}: {d['vision']}" for idx, d in enumerate(img_items, 1) if d.get("vision")
-        )
         if raw_text and _looks_like_video_create_request(raw_text, has_photo_now=True):
             _trigger_flow_video_create(
                 c_id, raw_text, bot_token=bot_token, photo_paths=photo_paths, target_proj=target_proj
@@ -1229,6 +1459,29 @@ def _process_incoming_media_and_route(
                 c_id, photo_paths[0], raw_text, bot_token=bot_token, reference_paths=photo_paths[1:], target_proj=target_proj
             )
             return True, ""
+        if raw_text:
+            try:
+                import bot_promptmaster as bpm
+                pm_fast = bpm._fast_route_heuristics(raw_text, has_photo_now=True, has_recent_photos=True)
+                pm_plan = bpm.analyze_and_craft_plan(raw_text, photo_paths=photo_paths, has_photo_now=True, use_llm=(pm_fast is None))
+                act = pm_plan.get("action")
+                if act == "video_create":
+                    _trigger_flow_video_create(c_id, pm_plan.get("master_prompt_ru") or raw_text, bot_token=bot_token, photo_paths=photo_paths, target_proj=target_proj)
+                    return True, ""
+                if act == "photo_edit":
+                    _trigger_flow_photo_edit(
+                        c_id, photo_paths[0], raw_text, bot_token=bot_token, reference_paths=photo_paths[1:], target_proj=target_proj,
+                        precomputed_prompt=pm_plan.get("master_prompt_en") if pm_plan.get("promptmaster_refined") else None,
+                    )
+                    return True, ""
+                if act == "photo_upscale":
+                    _trigger_promptmaster_studio(c_id, pm_plan, raw_text, bot_token=bot_token, target_proj=target_proj)
+                    return True, ""
+            except Exception as _pma:
+                print(f"[PromptMaster album warn] {_pma}", flush=True)
+        multi_vis = _analyze_tg_images_with_vision(photo_paths, caption=raw_text) or "\n".join(
+            f"Фото {idx}: {d['vision']}" for idx, d in enumerate(img_items, 1) if d.get("vision")
+        )
         if not raw_text:
             if persist_crm:
                 director_nlu_engine._persist_bot_work_to_local_and_crm(
@@ -1379,6 +1632,32 @@ def _process_incoming_media_and_route(
         _trigger_flow_photo_edit(c_id, m0["abs"], raw_text, bot_token=bot_token, target_proj=target_proj)
         return True, ""
 
+    # Built-in PromptMaster auto-router for uploaded photo + any natural caption (e.g., 4x upscale, creative poster, etc.)
+    if m0["is_image"] and raw_text:
+        try:
+            import bot_promptmaster as bpm
+            pm_fast = bpm._fast_route_heuristics(raw_text, has_photo_now=True, has_recent_photos=True)
+            pm_plan = (
+                bpm.analyze_and_craft_plan(raw_text, photo_paths=[m0["abs"]], has_photo_now=True, use_llm=False)
+                if pm_fast is not None
+                else bpm.analyze_and_craft_plan(raw_text, photo_paths=[m0["abs"]], has_photo_now=True, use_llm=True)
+            )
+            act = pm_plan.get("action")
+            if act == "photo_upscale":
+                _trigger_promptmaster_studio(c_id, pm_plan, raw_text, bot_token=bot_token, target_proj=target_proj)
+                return True, ""
+            if act == "video_create":
+                _trigger_flow_video_create(c_id, pm_plan.get("master_prompt_ru") or raw_text, bot_token=bot_token, photo_paths=[m0["abs"]], target_proj=target_proj)
+                return True, ""
+            if act == "photo_edit":
+                _trigger_flow_photo_edit(
+                    c_id, m0["abs"], raw_text, bot_token=bot_token, target_proj=target_proj,
+                    precomputed_prompt=pm_plan.get("master_prompt_en") if pm_plan.get("promptmaster_refined") else None,
+                )
+                return True, ""
+        except Exception as _pme:
+            print(f"[PromptMaster media warn] {_pme}", flush=True)
+
     final_parts = [raw_text, f"[Вложение сохранено в Офис: {m0['rel']}]"]
     if m0["vision"]:
         final_parts.append(f"[Распознано с изображения: {m0['vision'][:1100]}]")
@@ -1389,25 +1668,28 @@ def _process_incoming_media_and_route(
 
 def _maybe_route_text_to_recent_photos(c_id, text, bot_token, target_proj):
     """
-    Shared helper for follow-up text/voice messages requesting AI video creation or referencing recently uploaded photo(s).
+    Unified PromptMaster + Media Router for ALL text/voice messages across @unitybusinessbot and personal bots.
+    Understands creative generation requests (image/photo-edit/4x-upscale/video/TTS/music/docs) automatically,
+    crafts studio-grade prompts internally, and executes silently without extra steps or messages to the user.
     Returns (handled: bool, enriched_text: str).
     """
     clean_prm = (text or "").strip()
     if clean_prm.startswith("[Голосовое/аудио сообщение — расшифровка]:"):
         clean_prm = clean_prm.split("\n", 1)[-1].strip()
-    recent = _get_recent_chat_photos(c_id, max_age_sec=900)
+    recent = _get_recent_chat_photos(c_id, max_age_sec=7200)
     recent_5m = _get_recent_chat_photos(c_id, max_age_sec=300)
+    batch = _collect_recent_photo_batch(c_id, max_age_sec=7200)
 
     if _looks_like_video_create_request(clean_prm, has_photo_now=False):
         low_prm = clean_prm.lower()
         refers_photos = _prompt_references_multiple_photos(clean_prm) or any(
-            k in low_prm for k in ("фото", "сним", "кадр", "ожив", "анимир", "этих", "эти", "из него", "из них", "слайд")
+            k in low_prm for k in ("фото", "сним", "кадр", "ожив", "анимир", "этих", "эти", "из него", "из них", "слайд", "пример")
         )
         vid_photos = None
-        if recent_5m and refers_photos:
-            vid_photos = [x["path"] for x in recent_5m[-4:]]
+        if batch and refers_photos:
+            vid_photos = [x["path"] for x in (batch if len(batch) >= 2 else recent[-4:])]
         elif recent_5m and len(clean_prm.split()) <= 4:
-            vid_photos = [x["path"] for x in recent_5m[-4:]]
+            vid_photos = [x["path"] for x in (batch if len(batch) >= 2 else recent_5m[-4:])]
         _trigger_flow_video_create(
             c_id, clean_prm, bot_token=bot_token, photo_paths=vid_photos, target_proj=target_proj,
         )
@@ -1418,9 +1700,33 @@ def _maybe_route_text_to_recent_photos(c_id, text, bot_token, target_proj):
         _trigger_doc_create_from_tg(c_id, doc_fmt, clean_prm, bot_token=bot_token, target_proj=target_proj)
         return True, ""
 
-    if not recent:
-        return False, text
-    if _looks_like_photo_edit_request(clean_prm, has_photo_now=False):
+    # Attach recently uploaded document (.docx/.txt/.pdf) if user asks to analyze their file / business plan
+    rec_doc = _get_recent_chat_doc(c_id, max_age_sec=1800)
+    if rec_doc and any(k in clean_prm.lower() for k in ("файл", "документ", "бизнес", "план", "изучи", "прочитай", "разбери", "отчет", "отчёт", "pdf", "docx", "стратег", "проект")):
+        enriched_doc = (
+            f"{text}\n\n[Недавно загруженный файл пользователя: {rec_doc['name']} ({rec_doc['rel']})]\n"
+            f"[Извлечённый текст документа]:\n{rec_doc['text'][:6500]}"
+        )
+        return False, enriched_doc
+
+    if recent and _looks_like_photo_edit_request(clean_prm, has_photo_now=False):
+        # Check if user specifically asked for 2x/4x HD upscale rather than creative restyle
+        if re.search(r"(?:\bupscale\b|апскейл|увелич\w*\s+(?:качество|разрешени)|повыс\w*\s+(?:качество|разрешени)|улучш\w*\s+качество|сделай\s+ч[её]тче|\b4x\b|\b4k\s*hd\b)", clean_prm.lower()):
+            scale_f = 2 if re.search(r"\b2x\b|в\s*2\s*раза", clean_prm.lower()) else 4
+            _trigger_promptmaster_studio(
+                c_id,
+                {"action": "photo_upscale", "upscale_factor": scale_f, "photo_paths": [recent[-1]["path"]]},
+                clean_prm,
+                bot_token=bot_token,
+                target_proj=target_proj,
+            )
+            return True, ""
+        if len(batch) >= 2:
+            _trigger_flow_photo_edit(
+                c_id, batch[0]["path"], clean_prm,
+                bot_token=bot_token, reference_paths=[x["path"] for x in batch[1:4]], target_proj=target_proj,
+            )
+            return True, ""
         if len(recent) >= 2 and _prompt_references_multiple_photos(clean_prm):
             _trigger_flow_photo_edit(
                 c_id, recent[-2]["path"], clean_prm,
@@ -1432,8 +1738,54 @@ def _maybe_route_text_to_recent_photos(c_id, text, bot_token, target_proj):
             bot_token=bot_token, target_proj=target_proj,
         )
         return True, ""
-    if _prompt_references_multiple_photos(clean_prm):
-        sel = recent[-2:] if len(recent) >= 2 else recent[-1:]
+
+    # Built-in Autonomous PromptMaster: catches text-to-image, 4x upscale, TTS voiceover, music WAV, and natural creative phrasing!
+    try:
+        import bot_promptmaster as bpm
+        rec_paths = [x["path"] for x in (batch if len(batch) >= 2 else recent[-4:])]
+        pm_fast = bpm._fast_route_heuristics(
+            clean_prm,
+            has_photo_now=False,
+            has_recent_photos=bool(rec_paths),
+            has_recent_doc=bool(rec_doc),
+        )
+        if pm_fast is None or pm_fast.get("action") != "director_chat":
+            pm_plan = bpm.analyze_and_craft_plan(
+                clean_prm,
+                recent_photos=rec_paths,
+                has_recent_doc=bool(rec_doc),
+                has_photo_now=False,
+                use_llm=(pm_fast is None),
+            )
+            act = pm_plan.get("action")
+            if act in ("image_generate", "photo_upscale", "audio_tts", "audio_music"):
+                _trigger_promptmaster_studio(c_id, pm_plan, clean_prm, bot_token=bot_token, target_proj=target_proj)
+                return True, ""
+            if act == "photo_edit" and pm_plan.get("photo_paths"):
+                pps = pm_plan["photo_paths"]
+                _trigger_flow_photo_edit(
+                    c_id, pps[0], clean_prm,
+                    bot_token=bot_token, reference_paths=pps[1:4], target_proj=target_proj,
+                    precomputed_prompt=pm_plan.get("master_prompt_en") if pm_plan.get("promptmaster_refined") else None,
+                )
+                return True, ""
+            if act == "video_create":
+                _trigger_flow_video_create(
+                    c_id, pm_plan.get("master_prompt_ru") or clean_prm,
+                    bot_token=bot_token, photo_paths=pm_plan.get("photo_paths") or None, target_proj=target_proj,
+                )
+                return True, ""
+            if act == "doc_create":
+                _trigger_doc_create_from_tg(
+                    c_id, pm_plan.get("doc_fmt") or "pdf", pm_plan.get("master_prompt_ru") or clean_prm,
+                    bot_token=bot_token, target_proj=target_proj,
+                )
+                return True, ""
+    except Exception as _pme2:
+        print(f"[PromptMaster text warn] {_pme2}", flush=True)
+
+    if recent and _prompt_references_multiple_photos(clean_prm):
+        sel = batch if len(batch) >= 2 else (recent[-2:] if len(recent) >= 2 else recent[-1:])
         vis = _analyze_tg_images_with_vision([x["path"] for x in sel], caption=clean_prm)
         if vis:
             att = "\n".join(f"[Фото {i}: {x.get('rel') or x['path']}]" for i, x in enumerate(sel, 1))
@@ -1543,6 +1895,25 @@ def _handle_shared_director_callback(actor_u, c_id, cq, data, cq_id, def_proj, i
 
     if not (data.startswith("dact:") or data.startswith("pdir:")):
         return False
+
+    if data.startswith("pdir:exec"):
+        # If the user tapped "Шаг #1" on a photo/video topic and has persisted recent photo(s), run the real visual studio instead of text LLM!
+        try:
+            bot_key_cb = f"pbot_{u_login}" if bot_token else "main_hq"
+            c_ctx_cb = director_nlu_engine.get_chat_context(bot_key_cb, c_id, def_proj)
+            lt_cb = str(c_ctx_cb.get("last_topic") or "").strip()
+            rec_cb = _get_recent_chat_photos(c_id, max_age_sec=7200)
+            bat_cb = _collect_recent_photo_batch(c_id, max_age_sec=7200)
+            if lt_cb and rec_cb and _looks_like_photo_edit_request(lt_cb, has_photo_now=False):
+                call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "🎨 Запускаю обработку фото..."}, bot_token=bot_token)
+                sel_cb = bat_cb if len(bat_cb) >= 2 else (rec_cb[-2:] if len(rec_cb) >= 2 and _prompt_references_multiple_photos(lt_cb) else rec_cb[-1:])
+                _trigger_flow_photo_edit(
+                    c_id, sel_cb[0]["path"], lt_cb,
+                    bot_token=bot_token, reference_paths=[x["path"] for x in sel_cb[1:4]], target_proj=def_proj,
+                )
+                return True
+        except Exception:
+            pass
 
     if data == "pdir:rename":
         call_tg("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Выберите имя Директора"}, bot_token=bot_token)
@@ -1771,6 +2142,8 @@ def _handle_tg_media_message(msg, bot_token, sender_login, proj, bot_label="main
             vision_text = _analyze_tg_image_with_vision(data_bytes, mime_type=mime_type, caption=caption)
         elif media_mode == "audio":
             vision_text = _transcribe_tg_audio_with_gemini(data_bytes, mime_type=mime_type, caption=caption, kind_ru=kind_ru)
+        elif media_mode == "doc":
+            vision_text = _extract_document_text_local(dest_path)
         else:
             vision_text = ""
 
@@ -2420,10 +2793,21 @@ def _process_incoming_credentials_message(c_id, from_user, raw_text, is_owner=Fa
         try:
             res = call_tg("getMe", {}, bot_token=btok)
             if isinstance(res, dict) and res.get("ok"):
-                uname = str((res.get("result") or {}).get("username") or "bot")
-                verified_to_save["telegram"].append({"username": uname, "token": btok, "submitted_by": u_login, "verified_at": now_iso})
-                lines.append(f"• ✅ <b>Telegram Bot (<code>{_esc_h(_mask_secret(btok))}</code>):</b> активен (<code>@{_esc_h(uname)}</code>). Сохранён локально.")
-                sys_parts.append(f"Telegram bot {_mask_secret(btok)} -> OK (@{uname})")
+                bot_info = res.get("result") or {}
+                uname = str(bot_info.get("username") or "bot")
+                hijacked, hijack_warn = False, ""
+                try:
+                    import autonomous_director_tools as adt
+                    hijacked, hijack_warn = adt.detect_hijacked_tg_bot(bot_info)
+                except Exception:
+                    pass
+                if hijacked:
+                    lines.append(f"• 🚨 <b>Telegram Bot (<code>@{_esc_h(uname)}</code>):</b> {_esc_h(hijack_warn)} Токен НЕ сохранён.")
+                    sys_parts.append(f"Telegram bot @{uname} -> COMPROMISED/HIJACKED ({bot_info.get('first_name','')[:50]}), NOT saved")
+                else:
+                    verified_to_save["telegram"].append({"username": uname, "token": btok, "submitted_by": u_login, "verified_at": now_iso})
+                    lines.append(f"• ✅ <b>Telegram Bot (<code>{_esc_h(_mask_secret(btok))}</code>):</b> активен (<code>@{_esc_h(uname)}</code>). Сохранён локально.")
+                    sys_parts.append(f"Telegram bot {_mask_secret(btok)} -> OK (@{uname})")
             else:
                 lines.append(f"• 🔴 <b>Telegram Bot (<code>{_esc_h(_mask_secret(btok))}</code>):</b> невалиден.")
                 sys_parts.append(f"Telegram bot {_mask_secret(btok)} -> INVALID")
@@ -2480,7 +2864,7 @@ def record_director_action_and_mirror(user_obj, action_type, project_name, summa
     full_name = user_obj.get("full_name") or login
     pb = user_obj.get("personal_bot") or {}
     dir_name = pb.get("director_name") or "Тим"
-    bot_uname = pb.get("bot_username") or "Личный бот"
+    bot_uname = pb.get("bot_username") or "@unitybusinessbot"
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
     now_local = datetime.datetime.now().strftime("%H:%M:%S")
 
