@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796220410941",
+      "ts": "2026-12-02T14:06:50.941944+00:00",
+      "time_local": "07:06:50",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "nlu_follow_up_step",
+      "project": "Traffic",
+      "summary": "Исполнен запрос (#147): А что если установить харнесс на ПК и собрать для него же локальный прокси для отправки запросов и получения ответов на веб версию дипсик? — контекст: DeepSeek Harness: установка н",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796219795524",
       "ts": "2026-12-02T13:56:35.524716+00:00",
       "time_local": "06:56:35",
@@ -1822,5 +1835,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-02T13:56:35.524716+00:00"
+  "updated_at": "2026-12-02T14:06:50.941944+00:00"
 }
