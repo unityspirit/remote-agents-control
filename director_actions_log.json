@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796228022580",
+      "ts": "2026-12-02T16:13:42.580217+00:00",
+      "time_local": "09:13:42",
+      "user_login": "aliashirani",
+      "full_name": "Alberta Shirani",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Директор Альберты",
+      "action_type": "media_saved",
+      "project": "Alberta",
+      "summary": "Сохранено вложение @aliashirani: 01_Необработанное/media/tg_8483_photo.jpg",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796220410941",
       "ts": "2026-12-02T14:06:50.941944+00:00",
       "time_local": "07:06:50",
@@ -1835,5 +1848,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-02T14:06:50.941944+00:00"
+  "updated_at": "2026-12-02T16:13:42.580217+00:00"
 }
