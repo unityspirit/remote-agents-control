@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02 09:36:39",
+  "updated": "2026-12-02 09:37:45",
   "system_agents": {
     "tim": {
       "name": "Директор Тим",
@@ -9,10 +9,10 @@
       "gives": "исполнительный отчёт + распределённые ТЗ отделам",
       "next": "strategist / marketer / developer / sales_closer / creative_producer / vibe_coder / researcher",
       "state": "online",
-      "tasks_completed": 131,
+      "tasks_completed": 132,
       "last_task": "[Директор Альберты] Сделай так, чтобы весь текст был виден",
       "last_project": "Alberta",
-      "updated_at": "2026-12-02 09:36:24"
+      "updated_at": "2026-12-02 09:37:30"
     },
     "strategist": {
       "name": "Стратег",
@@ -22,10 +22,10 @@
       "gives": "модель монетизации и финансовые метрики",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 111,
+      "tasks_completed": 112,
       "last_task": "[Директор Альберты] Сделай так, чтобы весь текст был виден",
       "last_project": "Alberta",
-      "updated_at": "2026-12-02 09:36:24"
+      "updated_at": "2026-12-02 09:37:30"
     },
     "marketer": {
       "name": "Маркетолог & Трафик",
@@ -35,10 +35,10 @@
       "gives": "воронка и каналы привлечения клиентов",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 105,
+      "tasks_completed": 106,
       "last_task": "[Директор Альберты] Сделай так, чтобы весь текст был виден",
       "last_project": "Alberta",
-      "updated_at": "2026-12-02 09:36:25"
+      "updated_at": "2026-12-02 09:37:30"
     },
     "developer": {
       "name": "Главный Разработчик",
@@ -48,10 +48,10 @@
       "gives": "готовый код, интерактивные веб-модули и боты",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 113,
+      "tasks_completed": 114,
       "last_task": "[Директор Альберты] Сделай так, чтобы весь текст был виден",
       "last_project": "Alberta",
-      "updated_at": "2026-12-02 09:36:25"
+      "updated_at": "2026-12-02 09:37:30"
     },
     "sales_closer": {
       "name": "B2B Продажи & Офферы",
@@ -61,10 +61,10 @@
       "gives": "готовые КП и скрипты закрытия сделок",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 18,
+      "tasks_completed": 19,
       "last_task": "[Директор Альберты] Сделай так, чтобы весь текст был виден",
       "last_project": "Alberta",
-      "updated_at": "2026-12-02 09:36:24"
+      "updated_at": "2026-12-02 09:37:30"
     },
     "creative_producer": {
       "name": "Креативный Продюсер",
@@ -103,7 +103,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 09:36:39"
+      "updated_at": "2026-12-02 09:37:45"
     },
     "researcher": {
       "name": "Разведчик",
@@ -129,7 +129,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 09:36:39"
+      "updated_at": "2026-12-02 09:37:45"
     },
     "analyst": {
       "name": "Аналитик",
@@ -142,7 +142,7 @@
       "tasks_completed": 105,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 09:36:39"
+      "updated_at": "2026-12-02 09:37:45"
     },
     "gatekeeper": {
       "name": "Контролёр",
@@ -155,7 +155,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 09:36:39"
+      "updated_at": "2026-12-02 09:37:45"
     },
     "scribe": {
       "name": "Архивариус",
@@ -168,7 +168,7 @@
       "tasks_completed": 204,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 09:36:39"
+      "updated_at": "2026-12-02 09:37:45"
     },
     "project_lead": {
       "name": "Ведущий агент проекта",
@@ -181,7 +181,7 @@
       "tasks_completed": 204,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 09:36:39"
+      "updated_at": "2026-12-02 09:37:45"
     },
     "human": {
       "name": "Власлав",
@@ -194,7 +194,7 @@
       "tasks_completed": 0,
       "last_task": "Готов к поручениям",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 09:36:39"
+      "updated_at": "2026-12-02 09:37:45"
     }
   },
   "daemons": {
@@ -238,14 +238,14 @@
     "frontier_model": "auto-frontier",
     "economy_model": "auto-economy",
     "metrics": {
-      "calls_total": 8,
+      "calls_total": 9,
       "calls_by_provider": {
-        "cloud_test_gateway": 8
+        "cloud_test_gateway": 9
       },
       "last_provider": "cloud_test_gateway",
       "last_model": "openai-gateway",
-      "last_call_at": "2026-12-02T16:36:24.959172+00:00",
-      "errors_count": 8
+      "last_call_at": "2026-12-02T16:37:30.237316+00:00",
+      "errors_count": 9
     }
   },
   "statuses": {
