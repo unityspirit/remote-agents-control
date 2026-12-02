@@ -1477,7 +1477,7 @@ def _get_user_director_persona(login, project_name=""):
             "Ключевые проекты и живые ссылки (HTTP 200):\n"
             "- Хаб & Бренд-бук Kinfolk (`https://unityspirit.github.io/alberta-hub/`), Международный штаб 5-в-1 + Лендинг + Mini App (`https://unityspirit.github.io/alberta-hub/international/miniapp.html`), админка 36 курсов Вариант А (`https://unityspirit.github.io/alberta-hub/admin/`, вход по паролю или GitHub PAT).\n"
             "- Продуктовая лестница: лид-магнит «Архитектура Внутренней Опоры за 72 часа» -> трипваер 490 ₽ -> Закрытый клуб 30–50 «Трансформация» ($50 / 4 900 ₽) -> VIP $2,500 / 99k–150k ₽. Открытый блокер #9005: ключи ЮKassa / Prodamus + PDF лид-магнит.\n"
-            "- Единый рабочий бот для всей команды: @unitybusinessbot (полный доступ ко всем инструментам Офиса без ограничений). Бот @lermontovplusbot удалён — никогда не упоминай его и не перенаправляй туда. Дополнительный внешний квиз-бот на Render: @AlbertaAlfaVer1Bot. Установлены B2B-скиллы `prospect-research-kp` и `maps-lead-scrapers`."
+            "- Единый рабочий бот для всей команды: @unitybusinessbot (полный доступ ко всем инструментам Офиса без ограничений). Бот @Alberta1bot удалён — никогда не упоминай его и не перенаправляй туда. Дополнительный внешний квиз-бот на Render: @AlbertaAlfaVer1Bot. Установлены B2B-скиллы `prospect-research-kp` и `maps-lead-scrapers`."
         )
     if lg in ("yvyatkin", "jv", "yura") or proj_low == "юра":
         return (
@@ -1978,6 +1978,17 @@ def handle_director_text(
 
     # Follow-up OR Research OR Task Execution -> create issue if needed, ack immediately, execute in background!
     issue_num = nlu.get("specific_issue") or (chat_ctx.get("last_issue_number") if intent == "follow_up_step" else None)
+    # Never re-attach a closed historical issue number (e.g. #144) unless user explicitly referenced it by number
+    if issue_num and not re.search(rf"(?:#|№|задач\w*\s+){int(issue_num)}\b", clean_text, re.I):
+        try:
+            _open_fn = ctx.get("fetch_open_issues_fn")
+            if callable(_open_fn):
+                _open_ids = {int(x.get("number") or 0) for x in (_open_fn() or []) if isinstance(x, dict)}
+                if _open_ids and int(issue_num) not in _open_ids:
+                    issue_num = None
+                    update_chat_context(bot_key, chat_id, last_issue_number=None)
+        except Exception:
+            pass
     eff_text = clean_text
     if intent == "follow_up_step":
         prev_t = chat_ctx.get("last_topic") or ""
@@ -2116,7 +2127,20 @@ def handle_director_callback(
         parts = data.split(":", 2)
         proj = parts[2] if len(parts) > 2 else (chat_ctx.get("active_project") or default_project)
         last_iss = chat_ctx.get("last_issue_number")
-        last_topic = chat_ctx.get("last_topic") or ""
+        # Never re-run or re-report a closed GitHub issue when user taps Шаг #1
+        if last_iss:
+            try:
+                _open_check = ctx.get("fetch_open_issues_fn")
+                if callable(_open_check):
+                    _open_nums = {int(x.get("number") or 0) for x in (_open_check() or []) if isinstance(x, dict)}
+                    if _open_nums and int(last_iss) not in _open_nums:
+                        last_iss = None
+                        update_chat_context(bot_key, chat_id, last_issue_number=None)
+            except Exception:
+                pass
+        raw_last_topic = str(chat_ctx.get("last_topic") or "").strip()
+        # Strip any recursive "Выполни конкретный Шаг #1..." prefix so context never snowballs
+        last_topic = re.sub(r"^(?:Выполни конкретный Шаг #1 и дай готовый результат по запросу:\s*)+", "", raw_last_topic).strip()
         last_urls = list(chat_ctx.get("last_urls") or [])
         has_prev = bool(last_iss or last_topic or last_urls)
         goal_hint = last_topic[:100] if has_prev else f"Приоритетный шаг #1 по папке «{proj}» на основе актуальной Памяти Офиса и открытых задач"
