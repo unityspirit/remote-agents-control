@@ -6,9 +6,9 @@
       "action": "Использовать 3-шаговую воронку Андрея Беловолова (JoinTECH): Бесплатный 40-мин разбор -> Платный Инженерный Аудит 6 узлов -> Внедрение пакетов (Сайты на чистом коде от 50к, CRM от 150к, Mini Apps от 50к, ИИ-агенты от 200к)",
       "confidence": 0.99,
       "domain": "business-model",
-      "evidence_count": 269,
+      "evidence_count": 270,
       "scope": "global",
-      "last_updated": "2026-12-02T09:46:50.884601"
+      "last_updated": "2026-12-02T09:47:54.681862"
     },
     {
       "id": "telegram-miniapp-over-labyrinths",
@@ -16,9 +16,9 @@
       "action": "Отказываться от 10-шаговых кнопочных ботов (теряющих 15-20% конверсии на каждом шаге) в пользу Telegram Mini Apps (Web UI в 2 клика) и единого Навигатора по каналу",
       "confidence": 0.99,
       "domain": "ux-conversion",
-      "evidence_count": 351,
+      "evidence_count": 352,
       "scope": "global",
-      "last_updated": "2026-12-02T09:46:50.885722"
+      "last_updated": "2026-12-02T09:47:54.683610"
     },
     {
       "id": "dan-martell-ai-leverage-matrix",
@@ -26,9 +26,9 @@
       "action": "Уровень $35K: авто-конспект всех ссылок в Базу Знаний; Уровень $100K: авто-квалификация лидов за 30 сек и контент по SOP; Уровень $1M+: развитие собственной мобильной CRM и автономного роя агентов",
       "confidence": 0.99,
       "domain": "ai-strategy",
-      "evidence_count": 186,
+      "evidence_count": 187,
       "scope": "global",
-      "last_updated": "2026-12-02T09:46:50.886814"
+      "last_updated": "2026-12-02T09:47:54.684710"
     },
     {
       "id": "ltv-qr-retention-without-discounts",
@@ -46,9 +46,9 @@
       "action": "Снимать Referrals (реферальные каталоги/рейтинги) и топ-ключи конкурентов через Similarweb, создавать быстрые отраслевые SEO-страницы на чистом коде (<1 сек на смартфонах)",
       "confidence": 0.99,
       "domain": "traffic-seo",
-      "evidence_count": 253,
+      "evidence_count": 254,
       "scope": "global",
-      "last_updated": "2026-12-02T09:46:50.896672"
+      "last_updated": "2026-12-02T09:47:54.694443"
     },
     {
       "id": "zero-cost-unlimited-content-factory",
@@ -56,9 +56,9 @@
       "action": "Запускать локальный конвейер 0 ₽/мес: Agent Reach + Jina Reader + yt-dlp -> сценарий без воды -> озвучка edge-tts -> субтитры faster-whisper -> рендер 9:16 через FFmpeg",
       "confidence": 0.99,
       "domain": "content-pipeline",
-      "evidence_count": 259,
+      "evidence_count": 260,
       "scope": "global",
-      "last_updated": "2026-12-02T09:46:50.896672"
+      "last_updated": "2026-12-02T09:47:54.705944"
     },
     {
       "id": "gartner-2026-intelligent-crm",
@@ -86,9 +86,9 @@
       "action": "Выдерживать эстетику Kinfolk, спокойный экспертный тон, 60 FPS WebP видео-скролл и выдачу PDF лид-магнита через Telegram Mini App",
       "confidence": 0.99,
       "domain": "marketing",
-      "evidence_count": 83,
+      "evidence_count": 84,
       "scope": "project:Alberta",
-      "last_updated": "2026-12-02T09:46:50.911325"
+      "last_updated": "2026-12-02T09:47:54.716783"
     },
     {
       "id": "autonomous-task-resolution",
@@ -96,9 +96,9 @@
       "action": "Автономно выполнять, глубоко понимать контекст и выдавать конкретные интерактивные шаги",
       "confidence": 0.99,
       "domain": "agent-behavior",
-      "evidence_count": 380,
+      "evidence_count": 381,
       "scope": "global",
-      "last_updated": "2026-12-02T09:46:50.916093"
+      "last_updated": "2026-12-02T09:47:54.718447"
     },
     {
       "id": "task-custom-request",
@@ -171,7 +171,7 @@
       "last_updated": "2026-11-08T23:40:44.499129"
     }
   ],
-  "updated_at": "2026-12-02T16:47:12.666917+00:00",
+  "updated_at": "2026-12-02T16:47:55.891992+00:00",
   "knowledge_base": [
     {
       "id": "kb-bot-114",
