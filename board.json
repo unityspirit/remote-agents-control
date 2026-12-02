@@ -3365,12 +3365,23 @@
           "from": "tg_director",
           "to": "gatekeeper",
           "note": "Ответ сохранён в 04_База_Знаний_Синтез и crm_data"
+        },
+        {
+          "t": "2026-12-02 05:23:21",
+          "from": "gatekeeper",
+          "to": "gatekeeper",
+          "note": "Ответ проверен"
+        },
+        {
+          "t": "2026-12-02 07:06:27",
+          "from": "tg_director",
+          "to": "gatekeeper",
+          "note": "Ответ сохранён в 04_База_Знаний_Синтез и crm_data"
         }
       ],
       "evidence": {
         "level": "studied",
-        "verified_at": "2026-11-26 09:04:17",
-        "deliverable": "C:\\Users\\Vlaslav\\Downloads\\Входящие_Офис\\03_Утверждено_и_Распределено\\Утверждено_147_OpenV3_AI_Store_Builder.md"
+        "reason": ""
       },
       "title": "TIM: [Тим] DeepSeek Harness: установка на Windows, macOS и Linux, подключение моделей и расход токенов / Хабр https://habr.com",
       "urls": [
@@ -3382,7 +3393,7 @@
       "refers_to": null,
       "owner": "gatekeeper",
       "status": "done",
-      "updated": "2026-12-02 05:22:38",
+      "updated": "2026-12-02 07:06:27",
       "suggested_project": null,
       "route": {
         "confidence": "none",
