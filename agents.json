@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02 12:08:48",
+  "updated": "2026-12-02 12:09:37",
   "system_agents": {
     "tim": {
       "name": "Директор Тим",
@@ -9,10 +9,10 @@
       "gives": "исполнительный отчёт + распределённые ТЗ отделам",
       "next": "strategist / marketer / developer / sales_closer / creative_producer / vibe_coder / researcher",
       "state": "online",
-      "tasks_completed": 168,
+      "tasks_completed": 169,
       "last_task": "[Тим] Изучи и применить эти знания нам в систему после изучения\n\n[Привязанная ссылка для выполнения]: https://www.threads",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-02 12:08:39"
+      "updated_at": "2026-12-02 12:09:24"
     },
     "strategist": {
       "name": "Стратег",
@@ -22,10 +22,10 @@
       "gives": "модель монетизации и финансовые метрики",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 148,
+      "tasks_completed": 149,
       "last_task": "[Тим] Изучи и применить эти знания нам в систему после изучения\n\n[Привязанная ссылка для выполнения]: https://www.threads",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-02 12:08:39"
+      "updated_at": "2026-12-02 12:09:24"
     },
     "marketer": {
       "name": "Маркетолог & Трафик",
@@ -35,10 +35,10 @@
       "gives": "воронка и каналы привлечения клиентов",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 142,
+      "tasks_completed": 143,
       "last_task": "[Тим] Изучи и применить эти знания нам в систему после изучения\n\n[Привязанная ссылка для выполнения]: https://www.threads",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-02 12:08:39"
+      "updated_at": "2026-12-02 12:09:24"
     },
     "developer": {
       "name": "Главный Разработчик",
@@ -48,10 +48,10 @@
       "gives": "готовый код, интерактивные веб-модули и боты",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 150,
+      "tasks_completed": 151,
       "last_task": "[Тим] Изучи и применить эти знания нам в систему после изучения\n\n[Привязанная ссылка для выполнения]: https://www.threads",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-02 12:08:39"
+      "updated_at": "2026-12-02 12:09:24"
     },
     "sales_closer": {
       "name": "B2B Продажи & Офферы",
@@ -100,10 +100,10 @@
       "gives": "карточка со статусом new",
       "next": "researcher",
       "state": "online",
-      "tasks_completed": 211,
+      "tasks_completed": 212,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 12:08:48"
+      "updated_at": "2026-12-02 12:09:37"
     },
     "researcher": {
       "name": "Разведчик",
@@ -116,7 +116,7 @@
       "tasks_completed": 106,
       "last_task": "[Тим] Изучи и применить эти знания нам в систему после изучения\n\n[Привязанная ссылка для выполнения]: https://www.threads",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-02 12:08:39"
+      "updated_at": "2026-12-02 12:09:24"
     },
     "router": {
       "name": "Маршрутизатор",
@@ -126,10 +126,10 @@
       "gives": "проект + уверенность + альтернативы",
       "next": "analyst",
       "state": "online",
-      "tasks_completed": 211,
+      "tasks_completed": 212,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 12:08:48"
+      "updated_at": "2026-12-02 12:09:37"
     },
     "analyst": {
       "name": "Аналитик",
@@ -142,7 +142,7 @@
       "tasks_completed": 106,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 12:08:48"
+      "updated_at": "2026-12-02 12:09:37"
     },
     "gatekeeper": {
       "name": "Контролёр",
@@ -152,10 +152,10 @@
       "gives": "финальный статус карточки",
       "next": "scribe",
       "state": "online",
-      "tasks_completed": 211,
+      "tasks_completed": 212,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 12:08:48"
+      "updated_at": "2026-12-02 12:09:37"
     },
     "scribe": {
       "name": "Архивариус",
@@ -165,10 +165,10 @@
       "gives": "файлы в проекте + обновлённая ДОСКА.md",
       "next": "project_lead",
       "state": "online",
-      "tasks_completed": 206,
+      "tasks_completed": 207,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 12:08:48"
+      "updated_at": "2026-12-02 12:09:37"
     },
     "project_lead": {
       "name": "Ведущий агент проекта",
@@ -178,10 +178,10 @@
       "gives": "выполненные шаги проекта",
       "next": "human",
       "state": "online",
-      "tasks_completed": 206,
+      "tasks_completed": 207,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 12:08:48"
+      "updated_at": "2026-12-02 12:09:37"
     },
     "human": {
       "name": "Власлав",
@@ -194,7 +194,7 @@
       "tasks_completed": 0,
       "last_task": "Готов к поручениям",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-02 12:08:48"
+      "updated_at": "2026-12-02 12:09:37"
     }
   },
   "daemons": {
@@ -238,14 +238,14 @@
     "frontier_model": "auto-frontier",
     "economy_model": "auto-economy",
     "metrics": {
-      "calls_total": 34,
+      "calls_total": 35,
       "calls_by_provider": {
-        "cloud_test_gateway": 34
+        "cloud_test_gateway": 35
       },
       "last_provider": "cloud_test_gateway",
       "last_model": "openai-gateway",
-      "last_call_at": "2026-12-02T19:08:39.212219+00:00",
-      "errors_count": 34
+      "last_call_at": "2026-12-02T19:09:24.565763+00:00",
+      "errors_count": 35
     }
   },
   "statuses": {
