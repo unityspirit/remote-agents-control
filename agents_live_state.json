@@ -1,20 +1,20 @@
 {
   "schema_version": "34.7",
-  "generated_at": "2026-12-01T13:28:40Z",
+  "generated_at": "2026-12-02T12:20:45Z",
   "repos": {
     "primary": "GlobalTeamPartners/remote-agents-control",
     "mirror": "unityspirit/remote-agents-control"
   },
   "user_counts": {
-    "vlaslav": 174,
-    "alberta": 34,
+    "vlaslav": 175,
+    "alberta": 35,
     "yura": 2,
     "true1team": 9,
     "tatiana": 7,
     "dominicana": 5,
     "dima": 3,
     "svetlana": 2,
-    "mshlomon": 7,
+    "mshlomon": 6,
     "swat9248": 6
   },
   "anthropic_7_resources_installed": 7,
@@ -218,28 +218,28 @@
       "claude-quickstarts",
       "prompt-eng-interactive-tutorial"
     ],
-    "total_installed_skills_count": 722
+    "total_installed_skills_count": 723
   },
   "kpis": {
     "agents_online": 7,
     "seo_skills_installed": 35,
-    "total_skills_installed": 722,
+    "total_skills_installed": 723,
     "anthropic_repos_installed": 7,
     "seo_agents_installed": 21,
     "local_seo_score": 98.0,
     "live_seo_score": 83.4,
-    "cloud_cycle": 192,
-    "open_issues": 8,
-    "closed_issues": 22,
-    "board_total_cards": 207,
-    "tasks_in_progress": 8,
+    "cloud_cycle": 201,
+    "open_issues": 0,
+    "closed_issues": 30,
+    "board_total_cards": 208,
+    "tasks_in_progress": 0,
     "tasks_queued": 1,
     "tasks_attention": 6,
-    "tasks_done": 234
+    "tasks_done": 243
   },
   "seo_health": {
-    "last_run_iso": "2026-12-01T13:28:33Z",
-    "trigger": "windows_startup",
+    "last_run_iso": "2026-12-02T12:20:39Z",
+    "trigger": "periodic_6h",
     "domains": [
       {
         "name": "Virtual Office HQ (Primary RU)",
@@ -285,65 +285,6 @@
       }
     ],
     "drift_runs": [
-      {
-        "ts": "2026-11-30T04:43:14Z",
-        "local_avg": 98.0,
-        "live_avg": 83.4,
-        "local_scores": {
-          "index.html": 100,
-          "index_en.html": 99,
-          "ai_store_builder/index.html": 99,
-          "Traffic/index.html": 99,
-          "12_IT_Products/index.html": 98,
-          "AI_Skills_And_Macro_Stabilization/index.html": 94,
-          "globalfilms/index.html": 96,
-          "agents_live/index.html": 99,
-          "Unity_Office_App_Installer.html": 98
-        },
-        "live_scores": {
-          "https://globalteampartners.github.io/remote-agents-control/": 100,
-          "https://globalteampartners.github.io/remote-agents-control/index_en.html": 99,
-          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/": 99,
-          "https://unityspirit.github.io/remote-agents-control/": 86,
-          "https://unityspirit.github.io/alberta-hub/": 100,
-          "https://globalplus.tech/": 0,
-          "https://unityspiritpartners.com/": 100
-        },
-        "drifts": []
-      },
-      {
-        "ts": "2026-11-30T12:27:30Z",
-        "local_avg": 0.0,
-        "live_avg": 0.0,
-        "local_scores": {
-          "index.html": 0,
-          "index_en.html": 0,
-          "ai_store_builder/index.html": 0,
-          "Traffic/index.html": 0,
-          "12_IT_Products/index.html": 0,
-          "AI_Skills_And_Macro_Stabilization/index.html": 0,
-          "globalfilms/index.html": 0,
-          "agents_live/index.html": 0,
-          "Unity_Office_App_Installer.html": 0
-        },
-        "live_scores": {
-          "https://globalteampartners.github.io/remote-agents-control/": 0,
-          "https://globalteampartners.github.io/remote-agents-control/index_en.html": 0,
-          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/": 0,
-          "https://unityspirit.github.io/remote-agents-control/": 0,
-          "https://unityspirit.github.io/alberta-hub/": 0,
-          "https://globalplus.tech/": 0,
-          "https://unityspiritpartners.com/": 0
-        },
-        "drifts": [
-          "https://globalteampartners.github.io/remote-agents-control/: 100 -> 0",
-          "https://globalteampartners.github.io/remote-agents-control/index_en.html: 99 -> 0",
-          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/: 99 -> 0",
-          "https://unityspirit.github.io/remote-agents-control/: 86 -> 0",
-          "https://unityspirit.github.io/alberta-hub/: 100 -> 0",
-          "https://unityspiritpartners.com/: 100 -> 0"
-        ]
-      },
       {
         "ts": "2026-11-30T18:21:02Z",
         "local_avg": 98.0,
@@ -506,6 +447,65 @@
           "https://unityspiritpartners.com/": 100
         },
         "drifts": []
+      },
+      {
+        "ts": "2026-12-02T06:20:13Z",
+        "local_avg": 98.0,
+        "live_avg": 0.0,
+        "local_scores": {
+          "index.html": 100,
+          "index_en.html": 99,
+          "ai_store_builder/index.html": 99,
+          "Traffic/index.html": 99,
+          "12_IT_Products/index.html": 98,
+          "AI_Skills_And_Macro_Stabilization/index.html": 94,
+          "globalfilms/index.html": 96,
+          "agents_live/index.html": 99,
+          "Unity_Office_App_Installer.html": 98
+        },
+        "live_scores": {
+          "https://globalteampartners.github.io/remote-agents-control/": 0,
+          "https://globalteampartners.github.io/remote-agents-control/index_en.html": 0,
+          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/": 0,
+          "https://unityspirit.github.io/remote-agents-control/": 0,
+          "https://unityspirit.github.io/alberta-hub/": 0,
+          "https://globalplus.tech/": 0,
+          "https://unityspiritpartners.com/": 0
+        },
+        "drifts": [
+          "https://globalteampartners.github.io/remote-agents-control/: 100 -> 0",
+          "https://globalteampartners.github.io/remote-agents-control/index_en.html: 99 -> 0",
+          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/: 99 -> 0",
+          "https://unityspirit.github.io/remote-agents-control/: 86 -> 0",
+          "https://unityspirit.github.io/alberta-hub/: 100 -> 0",
+          "https://unityspiritpartners.com/: 100 -> 0"
+        ]
+      },
+      {
+        "ts": "2026-12-02T12:19:34Z",
+        "local_avg": 98.0,
+        "live_avg": 83.4,
+        "local_scores": {
+          "index.html": 100,
+          "index_en.html": 99,
+          "ai_store_builder/index.html": 99,
+          "Traffic/index.html": 99,
+          "12_IT_Products/index.html": 98,
+          "AI_Skills_And_Macro_Stabilization/index.html": 94,
+          "globalfilms/index.html": 96,
+          "agents_live/index.html": 99,
+          "Unity_Office_App_Installer.html": 98
+        },
+        "live_scores": {
+          "https://globalteampartners.github.io/remote-agents-control/": 100,
+          "https://globalteampartners.github.io/remote-agents-control/index_en.html": 99,
+          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/": 99,
+          "https://unityspirit.github.io/remote-agents-control/": 86,
+          "https://unityspirit.github.io/alberta-hub/": 100,
+          "https://globalplus.tech/": 0,
+          "https://unityspiritpartners.com/": 100
+        },
+        "drifts": []
       }
     ],
     "skills": [
@@ -614,21 +614,21 @@
       "attention": 1
     },
     "agent_traffic": {
-      "total": 35,
-      "active": 5,
-      "done": 29,
+      "total": 36,
+      "active": 0,
+      "done": 35,
       "attention": 1
     },
     "agent_research": {
-      "total": 168,
-      "active": 3,
-      "done": 163,
+      "total": 169,
+      "active": 0,
+      "done": 167,
       "attention": 2
     },
     "agent_store": {
-      "total": 16,
+      "total": 15,
       "active": 0,
-      "done": 15,
+      "done": 14,
       "attention": 1
     },
     "agent_apps": {
@@ -737,16 +737,16 @@
           "seo-dataforseo",
           "seo-drift"
         ],
-        "details": "Запускается ПЕРВЫМ при старте Windows и каждые 6ч. Последний цикл: 2026-12-01T13:28:33Z. Выполняет 47 on-page проверок, GEO/llms.txt, Schema, Sitemap и Drift."
+        "details": "Запускается ПЕРВЫМ при старте Windows и каждые 6ч. Последний цикл: 2026-12-02T12:20:39Z. Выполняет 47 on-page проверок, GEO/llms.txt, Schema, Sitemap и Drift."
       },
       {
         "id": "agent_cloud",
         "label": "Cloud Agents 24/7",
-        "sub": "Цикл #192 · Hydrogen/Argon",
+        "sub": "Цикл #201 · Hydrogen/Argon",
         "tier": 3,
         "kind": "agent",
         "status": "active",
-        "metric": "Цикл #192",
+        "metric": "Цикл #201",
         "skills": [
           "cloud_agent_worker",
           "GitHub Actions",
@@ -777,8 +777,8 @@
         "sub": "Глубокий разбор ссылок + #79",
         "tier": 3,
         "kind": "agent",
-        "status": "working",
-        "metric": "Issues: 8 откр.",
+        "status": "active",
+        "metric": "Issues: 0 откр.",
         "skills": [
           "director_nlu_engine",
           "NotebookLM CLI",
@@ -839,146 +839,6 @@
       },
       {
         "id": "task_node_0",
-        "label": "GH-145",
-        "sub": "TIM: [Тим] https://youtube.com/shorts/CBQsuB",
-        "tier": 4,
-        "kind": "task",
-        "status": "in_progress",
-        "metric": "P1",
-        "skills": [
-          "seo-audit",
-          "seo-technical",
-          "cro",
-          "copywriting",
-          "seo-content"
-        ],
-        "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/145",
-        "details": "TIM: [Тим] https://youtube.com/shorts/CBQsuB4m06c?si=-42SsriC0kfP6wMZ | PROJ: Traffic\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-content\nРезультат: GitHub Issue #145 · Открыта — в обработке агентов"
-      },
-      {
-        "id": "task_node_1",
-        "label": "GH-144",
-        "sub": "TIM: [Директор Альберты] Пусть девушка с 1 ф",
-        "tier": 4,
-        "kind": "task",
-        "status": "in_progress",
-        "metric": "P1",
-        "skills": [
-          "seo-audit",
-          "seo-technical",
-          "cro",
-          "copywriting",
-          "seo-local"
-        ],
-        "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/144",
-        "details": "TIM: [Директор Альберты] Пусть девушка с 1 фото будет полностью одета в одежду как на 2 фото и обувь, сумка и аксессуары точно как\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-local\nРезультат: GitHub Issue #144 · Открыта — в обработке агентов"
-      },
-      {
-        "id": "task_node_2",
-        "label": "GH-143",
-        "sub": "TIM: [Тим] Изучи мой бизнес план, все плюсы ",
-        "tier": 4,
-        "kind": "task",
-        "status": "in_progress",
-        "metric": "P1",
-        "skills": [
-          "semrush-competitor-gap",
-          "semrush-serp-analysis",
-          "deep-research",
-          "pricing"
-        ],
-        "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/143",
-        "details": "TIM: [Тим] Изучи мой бизнес план, все плюсы и минусы и дай развернутый ответ по поводу моего проекта, какая вероятность на усп | P\n\nНавыки: semrush-competitor-gap, semrush-serp-analysis, deep-research, pricing\nРезультат: GitHub Issue #143 · Открыта — в обработке агентов"
-      },
-      {
-        "id": "task_node_3",
-        "label": "GH-142",
-        "sub": "TIM: [Тим] Так я тебе сейчас скину бизнес-пл",
-        "tier": 4,
-        "kind": "task",
-        "status": "in_progress",
-        "metric": "P1",
-        "skills": [
-          "semrush-competitor-gap",
-          "semrush-serp-analysis",
-          "deep-research",
-          "pricing"
-        ],
-        "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/142",
-        "details": "TIM: [Тим] Так я тебе сейчас скину бизнес-план по моему проекту , изучи его, изучи нишу и внеси корректировки | PROJ: Личный Офис:\n\nНавыки: semrush-competitor-gap, semrush-serp-analysis, deep-research, pricing\nРезультат: GitHub Issue #142 · Открыта — в обработке агентов"
-      },
-      {
-        "id": "task_node_4",
-        "label": "GH-141",
-        "sub": "TIM: [Тим] Так я тебе сейчас скину бизнес-пл",
-        "tier": 4,
-        "kind": "task",
-        "status": "in_progress",
-        "metric": "P1",
-        "skills": [
-          "semrush-competitor-gap",
-          "semrush-serp-analysis",
-          "deep-research",
-          "pricing"
-        ],
-        "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/141",
-        "details": "TIM: [Тим] Так я тебе сейчас скину бизнес-план по моему проекту , изучи его, изучи нишу и внеси корректировки | PROJ: Личный Офис:\n\nНавыки: semrush-competitor-gap, semrush-serp-analysis, deep-research, pricing\nРезультат: GitHub Issue #141 · Открыта — в обработке агентов"
-      },
-      {
-        "id": "task_node_5",
-        "label": "GH-140",
-        "sub": "TIM: [Тим] изучи этот файл детально и скажи ",
-        "tier": 4,
-        "kind": "task",
-        "status": "in_progress",
-        "metric": "P1",
-        "skills": [
-          "seo-plan",
-          "cro",
-          "deep-research",
-          "semrush-keyword-research"
-        ],
-        "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/140",
-        "details": "TIM: [Тим] изучи этот файл детально и скажи как мы можем привлеч инвистиции на этот проект для его реализации | PROJ: Главный Штаб\n\nНавыки: seo-plan, cro, deep-research, semrush-keyword-research\nРезультат: GitHub Issue #140 · Открыта — в обработке агентов"
-      },
-      {
-        "id": "task_node_6",
-        "label": "GH-139",
-        "sub": "TIM: [Тим] http://FTD.team\nИзучи и создай пл",
-        "tier": 4,
-        "kind": "task",
-        "status": "in_progress",
-        "metric": "P1",
-        "skills": [
-          "seo-audit",
-          "seo-technical",
-          "cro",
-          "copywriting",
-          "seo-content"
-        ],
-        "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/139",
-        "details": "TIM: [Тим] http://FTD.team\nИзучи и создай план для нас как мы можем делать тоже самое | PROJ: Traffic\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-content\nРезультат: GitHub Issue #139 · Открыта — в обработке агентов"
-      },
-      {
-        "id": "task_node_7",
-        "label": "GH-138",
-        "sub": "TIM: [Тим] Практикум для селлеров в Москве\nh",
-        "tier": 4,
-        "kind": "task",
-        "status": "in_progress",
-        "metric": "P1",
-        "skills": [
-          "seo-audit",
-          "seo-technical",
-          "cro",
-          "copywriting",
-          "seo-content"
-        ],
-        "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/138",
-        "details": "TIM: [Тим] Практикум для селлеров в Москве\nhttps://dmitri-kovpak.online/?tgclid=ozlH9VHANg5E7Fg_OAtX-4jrZTr7uEOA-045Ey2hQGk | PROJ\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-content\nРезультат: GitHub Issue #138 · Открыта — в обработке агентов"
-      },
-      {
-        "id": "task_node_8",
         "label": "Global Plus Tech: SEO ",
         "sub": "Global Plus Tech: SEO 0/100 (HTTP ERR)",
         "tier": 4,
@@ -995,7 +855,7 @@
         "details": "Global Plus Tech: SEO 0/100 (HTTP ERR)\n\nНавыки: seo-audit, seo-technical, cro, copywriting\nРезультат: SSL/HTTPS ошибка — требуется обновление сертификата"
       },
       {
-        "id": "task_node_9",
+        "id": "task_node_1",
         "label": "CARD-9002",
         "sub": "🤖 Создать бота в @BotFather для Mini App #1",
         "tier": 4,
@@ -1010,6 +870,146 @@
         ],
         "url": "",
         "details": "🤖 Создать бота в @BotFather для Mini App #1\n\nНавыки: launch, cro, onboarding, seo-ecommerce\nРезультат: Статус на доске: blocked_human (owner=human)"
+      },
+      {
+        "id": "task_node_2",
+        "label": "CARD-9003",
+        "sub": "✉️ Отправить 10 КП директорам (Урал)",
+        "tier": 4,
+        "kind": "task",
+        "status": "attention",
+        "metric": "P1",
+        "skills": [
+          "cold-email",
+          "copywriting",
+          "lead-intelligence",
+          "sales-enablement"
+        ],
+        "url": "",
+        "details": "✉️ Отправить 10 КП директорам (Урал)\n\nНавыки: cold-email, copywriting, lead-intelligence, sales-enablement\nРезультат: Статус на доске: blocked_human (owner=human)"
+      },
+      {
+        "id": "task_node_3",
+        "label": "CARD-9004",
+        "sub": "💬 WhatsApp 5 контактам в Лас-Терренас",
+        "tier": 4,
+        "kind": "task",
+        "status": "attention",
+        "metric": "P1",
+        "skills": [
+          "offers",
+          "copywriting",
+          "messages-ops",
+          "cro"
+        ],
+        "url": "",
+        "details": "💬 WhatsApp 5 контактам в Лас-Терренас\n\nНавыки: offers, copywriting, messages-ops, cro\nРезультат: Статус на доске: blocked_human (owner=human)"
+      },
+      {
+        "id": "task_node_4",
+        "label": "CARD-9005",
+        "sub": "💳 Ключи ЮKassa/Prodamus для трипваера 490 ₽",
+        "tier": 4,
+        "kind": "task",
+        "status": "attention",
+        "metric": "P1",
+        "skills": [
+          "pricing",
+          "paywalls",
+          "cro",
+          "marketing-psychology"
+        ],
+        "url": "",
+        "details": "💳 Ключи ЮKassa/Prodamus для трипваера 490 ₽\n\nНавыки: pricing, paywalls, cro, marketing-psychology\nРезультат: Статус на доске: blocked_human (owner=human)"
+      },
+      {
+        "id": "task_node_5",
+        "label": "CARD-9006",
+        "sub": "🎬 Проверить Filmtools со смартфона (с Светла",
+        "tier": 4,
+        "kind": "task",
+        "status": "attention",
+        "metric": "P1",
+        "skills": [
+          "cro",
+          "page-cro",
+          "seo-technical",
+          "analytics"
+        ],
+        "url": "https://unityspirit.github.io/remote-agents-control/globalfilms/index.html",
+        "details": "🎬 Проверить Filmtools со смартфона (с Светланой)\n\nНавыки: cro, page-cro, seo-technical, analytics\nРезультат: Статус на доске: blocked_human (owner=human)"
+      },
+      {
+        "id": "task_node_6",
+        "label": "Scheduled startup SEO ",
+        "sub": "Scheduled startup SEO + GEO drift audit acro",
+        "tier": 4,
+        "kind": "task",
+        "status": "queued",
+        "metric": "normal",
+        "skills": [
+          "seo-audit",
+          "seo-technical",
+          "cro",
+          "copywriting",
+          "seo-sitemap"
+        ],
+        "url": "",
+        "details": "Scheduled startup SEO + GEO drift audit across Office & Brand domains\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-sitemap\nРезультат: В очереди на исполнение"
+      },
+      {
+        "id": "task_node_7",
+        "label": "Scheduled startup SEO ",
+        "sub": "Scheduled startup SEO + GEO drift audit acro",
+        "tier": 4,
+        "kind": "task",
+        "status": "done",
+        "metric": "normal",
+        "skills": [
+          "seo-audit",
+          "seo-technical",
+          "cro",
+          "copywriting",
+          "seo-sitemap"
+        ],
+        "url": "",
+        "details": "Scheduled startup SEO + GEO drift audit across Office & Brand domains\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-sitemap\nРезультат: Local Office SEO maintenance completed (0 updates)"
+      },
+      {
+        "id": "task_node_8",
+        "label": "Scheduled startup SEO ",
+        "sub": "Scheduled startup SEO + GEO drift audit acro",
+        "tier": 4,
+        "kind": "task",
+        "status": "done",
+        "metric": "normal",
+        "skills": [
+          "seo-audit",
+          "seo-technical",
+          "cro",
+          "copywriting",
+          "seo-sitemap"
+        ],
+        "url": "",
+        "details": "Scheduled startup SEO + GEO drift audit across Office & Brand domains\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-sitemap\nРезультат: Local Office SEO maintenance completed (0 updates)"
+      },
+      {
+        "id": "task_node_9",
+        "label": "Scheduled startup SEO ",
+        "sub": "Scheduled startup SEO + GEO drift audit acro",
+        "tier": 4,
+        "kind": "task",
+        "status": "done",
+        "metric": "normal",
+        "skills": [
+          "seo-audit",
+          "seo-technical",
+          "cro",
+          "copywriting",
+          "seo-sitemap"
+        ],
+        "url": "",
+        "details": "Scheduled startup SEO + GEO drift audit across Office & Brand domains\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-sitemap\nРезультат: Local Office SEO maintenance completed (0 updates)"
       }
     ],
     "edges": [
@@ -1074,70 +1074,70 @@
         "active": true
       },
       {
-        "from": "agent_traffic",
+        "from": "agent_seo",
         "to": "task_node_0",
         "label": "seo-audit",
         "active": true
       },
       {
-        "from": "agent_traffic",
+        "from": "agent_store",
         "to": "task_node_1",
-        "label": "seo-audit",
+        "label": "launch",
         "active": true
       },
       {
-        "from": "agent_research",
+        "from": "agent_traffic",
         "to": "task_node_2",
-        "label": "semrush-competitor-gap",
+        "label": "cold-email",
         "active": true
       },
       {
         "from": "agent_research",
         "to": "task_node_3",
-        "label": "semrush-competitor-gap",
+        "label": "offers",
         "active": true
       },
       {
         "from": "agent_research",
         "to": "task_node_4",
-        "label": "semrush-competitor-gap",
+        "label": "pricing",
         "active": true
       },
       {
-        "from": "agent_traffic",
+        "from": "agent_apps",
         "to": "task_node_5",
-        "label": "seo-plan",
+        "label": "cro",
         "active": true
       },
       {
-        "from": "agent_traffic",
+        "from": "agent_seo",
         "to": "task_node_6",
         "label": "seo-audit",
         "active": true
       },
       {
-        "from": "agent_traffic",
+        "from": "agent_seo",
         "to": "task_node_7",
         "label": "seo-audit",
-        "active": true
+        "active": false
       },
       {
         "from": "agent_seo",
         "to": "task_node_8",
         "label": "seo-audit",
-        "active": true
+        "active": false
       },
       {
-        "from": "agent_store",
+        "from": "agent_seo",
         "to": "task_node_9",
-        "label": "launch",
-        "active": true
+        "label": "seo-audit",
+        "active": false
       }
     ]
   },
   "tasks": [
     {
-      "id": "seo-auto-1796131520",
+      "id": "seo-auto-1796213912",
       "source": "seo_autopilot",
       "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
       "url": "",
@@ -1153,10 +1153,54 @@
         "seo-sitemap"
       ],
       "result": "",
-      "updated_at": "2026-12-01T13:25:20Z",
+      "updated_at": "2026-12-02T12:18:32Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Автопилот SEO применяет [seo-audit, seo-technical, cro] для роста индексации и органического трафика без бюджета на рекламу."
+    },
+    {
+      "id": "seo-auto-1796192308",
+      "source": "seo_autopilot",
+      "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
+      "url": "",
+      "project": "SEO-Автопилот (35 скиллов)",
+      "status": "done",
+      "priority": "normal",
+      "agent_id": "agent_seo",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-sitemap"
+      ],
+      "result": "Local Office SEO maintenance completed (0 updates)",
+      "updated_at": "2026-12-02T12:18:32Z",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
+    },
+    {
+      "id": "seo-auto-1796131520",
+      "source": "seo_autopilot",
+      "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
+      "url": "",
+      "project": "SEO-Автопилот (35 скиллов)",
+      "status": "done",
+      "priority": "normal",
+      "agent_id": "agent_seo",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-sitemap"
+      ],
+      "result": "Local Office SEO maintenance completed (0 updates)",
+      "updated_at": "2026-12-02T06:18:28Z",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
       "id": "seo-auto-1796131233",
@@ -1423,50 +1467,6 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
-      "id": "seo-auto-1795863564",
-      "source": "seo_autopilot",
-      "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
-      "url": "",
-      "project": "SEO-Автопилот (35 скиллов)",
-      "status": "done",
-      "priority": "normal",
-      "agent_id": "agent_seo",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "cro",
-        "copywriting",
-        "seo-sitemap"
-      ],
-      "result": "Local Office SEO maintenance completed (0 updates)",
-      "updated_at": "2026-11-28T16:59:25Z",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)",
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
-    },
-    {
-      "id": "seo-auto-1795833396",
-      "source": "seo_autopilot",
-      "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
-      "url": "",
-      "project": "SEO-Автопилот (35 скиллов)",
-      "status": "done",
-      "priority": "normal",
-      "agent_id": "agent_seo",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "cro",
-        "copywriting",
-        "seo-sitemap"
-      ],
-      "result": "Local Office SEO maintenance completed (0 updates)",
-      "updated_at": "2026-11-28T10:59:24Z",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)",
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
-    },
-    {
       "id": "domain:Virtual Office HQ (Primary RU)",
       "source": "seo_domain_health",
       "title": "Virtual Office HQ (Primary RU): SEO 100/100 (HTTP 200)",
@@ -1483,7 +1483,7 @@
         "continuous-agent-loop"
       ],
       "result": "Оценка 100/100 · HTTP 200",
-      "updated_at": "2026-12-01T13:28:33Z",
+      "updated_at": "2026-12-02T12:20:39Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1505,7 +1505,7 @@
         "continuous-agent-loop"
       ],
       "result": "Оценка 99/100 · HTTP 200",
-      "updated_at": "2026-12-01T13:28:33Z",
+      "updated_at": "2026-12-02T12:20:39Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1527,7 +1527,7 @@
         "seo-ecommerce"
       ],
       "result": "Оценка 99/100 · HTTP 200",
-      "updated_at": "2026-12-01T13:28:33Z",
+      "updated_at": "2026-12-02T12:20:39Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1549,7 +1549,7 @@
         "continuous-agent-loop"
       ],
       "result": "Оценка 86/100 · HTTP 200",
-      "updated_at": "2026-12-01T13:28:33Z",
+      "updated_at": "2026-12-02T12:20:39Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1571,7 +1571,7 @@
         "seo-local"
       ],
       "result": "Оценка 100/100 · HTTP 200",
-      "updated_at": "2026-12-01T13:28:33Z",
+      "updated_at": "2026-12-02T12:20:39Z",
       "user_key": "alberta",
       "user_label": "💎 Альберта",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1592,7 +1592,7 @@
         "copywriting"
       ],
       "result": "SSL/HTTPS ошибка — требуется обновление сертификата",
-      "updated_at": "2026-12-01T13:28:33Z",
+      "updated_at": "2026-12-02T12:20:39Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Автопилот SEO применяет [seo-audit, seo-technical, cro] для роста индексации и органического трафика без бюджета на рекламу."
@@ -1613,7 +1613,30 @@
         "copywriting"
       ],
       "result": "Оценка 100/100 · HTTP 200",
-      "updated_at": "2026-12-01T13:28:33Z",
+      "updated_at": "2026-12-02T12:20:39Z",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
+    },
+    {
+      "id": "GH-146",
+      "source": "telegram_director_issue",
+      "title": "TIM: [Тим] https://youtube.com/shorts/DXLX0v6-APo?is=lQcFxU-cMyV5cv5O | PROJ: Главный Штаб",
+      "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/146",
+      "target_url": "https://youtube.com/shorts/DXLX0v6-APo?is=lQcFxU-cMyV5cv5O",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "normal",
+      "agent_id": "agent_traffic",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-content"
+      ],
+      "result": "GitHub Issue #146 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-01T16:43:55Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1625,8 +1648,8 @@
       "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/145",
       "target_url": "https://youtube.com/shorts/CBQsuB4m06c?si=-42SsriC0kfP6wMZ",
       "project": "Traffic",
-      "status": "in_progress",
-      "priority": "P1",
+      "status": "done",
+      "priority": "normal",
       "agent_id": "agent_traffic",
       "skills": [
         "seo-audit",
@@ -1635,11 +1658,11 @@
         "copywriting",
         "seo-content"
       ],
-      "result": "GitHub Issue #145 · Открыта — в обработке агентов",
-      "updated_at": "2026-11-30T17:14:42Z",
+      "result": "GitHub Issue #145 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-01T16:44:06Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
-      "action_plan_ru": "Агенты применяют [seo-audit, seo-technical, cro] для монетизации, оптимизации воронки и сокращения ручной рутины."
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
       "id": "GH-144",
@@ -1648,21 +1671,21 @@
       "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/144",
       "target_url": "",
       "project": "Alberta",
-      "status": "in_progress",
-      "priority": "P1",
+      "status": "done",
+      "priority": "normal",
       "agent_id": "agent_traffic",
       "skills": [
         "seo-audit",
         "seo-technical",
         "cro",
         "copywriting",
-        "seo-local"
+        "seo-ecommerce"
       ],
-      "result": "GitHub Issue #144 · Открыта — в обработке агентов",
-      "updated_at": "2026-11-30T07:45:44Z",
+      "result": "GitHub Issue #144 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-01T17:30:04Z",
       "user_key": "alberta",
       "user_label": "💎 Альберта",
-      "action_plan_ru": "Трипваер 490 ₽ -> клуб 1M ₽: применить CRO/Copywriting/SEO-Local, подключить ЮKassa/Prodamus и вести работу в едином боте @unitybusinessbot."
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
       "id": "GH-143",
@@ -1671,8 +1694,8 @@
       "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/143",
       "target_url": "",
       "project": "Личный Офис: @swat9248",
-      "status": "in_progress",
-      "priority": "P1",
+      "status": "done",
+      "priority": "normal",
       "agent_id": "agent_research",
       "skills": [
         "semrush-competitor-gap",
@@ -1680,11 +1703,11 @@
         "deep-research",
         "pricing"
       ],
-      "result": "GitHub Issue #143 · Открыта — в обработке агентов",
-      "updated_at": "2026-11-29T17:29:47Z",
+      "result": "GitHub Issue #143 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-02T06:39:00Z",
       "user_key": "swat9248",
       "user_label": "🛡️ @swat9248 (Full-Access & Sync)",
-      "action_plan_ru": "Агенты применяют [semrush-competitor-gap, semrush-serp-analysis, deep-research] для монетизации, оптимизации воронки и сокращения ручной рутины."
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: semrush-competitor-gap, semrush-serp-analysis, deep-research)."
     },
     {
       "id": "GH-142",
@@ -1693,8 +1716,8 @@
       "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/142",
       "target_url": "",
       "project": "Личный Офис: @swat9248",
-      "status": "in_progress",
-      "priority": "P1",
+      "status": "done",
+      "priority": "normal",
       "agent_id": "agent_research",
       "skills": [
         "semrush-competitor-gap",
@@ -1702,11 +1725,11 @@
         "deep-research",
         "pricing"
       ],
-      "result": "GitHub Issue #142 · Открыта — в обработке агентов",
-      "updated_at": "2026-11-29T17:27:35Z",
+      "result": "GitHub Issue #142 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-01T16:43:48Z",
       "user_key": "swat9248",
       "user_label": "🛡️ @swat9248 (Full-Access & Sync)",
-      "action_plan_ru": "Агенты применяют [semrush-competitor-gap, semrush-serp-analysis, deep-research] для монетизации, оптимизации воронки и сокращения ручной рутины."
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: semrush-competitor-gap, semrush-serp-analysis, deep-research)."
     },
     {
       "id": "GH-141",
@@ -1715,8 +1738,8 @@
       "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/141",
       "target_url": "",
       "project": "Личный Офис: @swat9248",
-      "status": "in_progress",
-      "priority": "P1",
+      "status": "done",
+      "priority": "normal",
       "agent_id": "agent_research",
       "skills": [
         "semrush-competitor-gap",
@@ -1724,11 +1747,11 @@
         "deep-research",
         "pricing"
       ],
-      "result": "GitHub Issue #141 · Открыта — в обработке агентов",
-      "updated_at": "2026-11-29T17:27:01Z",
+      "result": "GitHub Issue #141 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-01T16:43:43Z",
       "user_key": "swat9248",
       "user_label": "🛡️ @swat9248 (Full-Access & Sync)",
-      "action_plan_ru": "Агенты применяют [semrush-competitor-gap, semrush-serp-analysis, deep-research] для монетизации, оптимизации воронки и сокращения ручной рутины."
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: semrush-competitor-gap, semrush-serp-analysis, deep-research)."
     },
     {
       "id": "GH-140",
@@ -1737,8 +1760,8 @@
       "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/140",
       "target_url": "",
       "project": "Главный Штаб",
-      "status": "in_progress",
-      "priority": "P1",
+      "status": "done",
+      "priority": "normal",
       "agent_id": "agent_traffic",
       "skills": [
         "seo-plan",
@@ -1746,11 +1769,11 @@
         "deep-research",
         "semrush-keyword-research"
       ],
-      "result": "GitHub Issue #140 · Открыта — в обработке агентов",
-      "updated_at": "2026-11-29T17:17:37Z",
+      "result": "GitHub Issue #140 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-01T16:43:36Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
-      "action_plan_ru": "Агенты применяют [seo-plan, cro, deep-research] для монетизации, оптимизации воронки и сокращения ручной рутины."
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research)."
     },
     {
       "id": "GH-139",
@@ -1759,8 +1782,8 @@
       "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/139",
       "target_url": "http://FTD.team",
       "project": "Traffic",
-      "status": "in_progress",
-      "priority": "P1",
+      "status": "done",
+      "priority": "normal",
       "agent_id": "agent_traffic",
       "skills": [
         "seo-audit",
@@ -1769,11 +1792,11 @@
         "copywriting",
         "seo-content"
       ],
-      "result": "GitHub Issue #139 · Открыта — в обработке агентов",
-      "updated_at": "2026-11-30T01:03:37Z",
+      "result": "GitHub Issue #139 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-01T16:44:03Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
-      "action_plan_ru": "Агенты применяют [seo-audit, seo-technical, cro] для монетизации, оптимизации воронки и сокращения ручной рутины."
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
       "id": "GH-138",
@@ -1782,8 +1805,8 @@
       "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/138",
       "target_url": "https://dmitri-kovpak.online/?tgclid=ozlH9VHANg5E7Fg_OAtX-4jrZTr7uEOA-045Ey2hQGk",
       "project": "Traffic",
-      "status": "in_progress",
-      "priority": "P1",
+      "status": "done",
+      "priority": "normal",
       "agent_id": "agent_traffic",
       "skills": [
         "seo-audit",
@@ -1792,11 +1815,11 @@
         "copywriting",
         "seo-content"
       ],
-      "result": "GitHub Issue #138 · Открыта — в обработке агентов",
-      "updated_at": "2026-11-30T01:03:36Z",
+      "result": "GitHub Issue #138 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-01T16:44:00Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
-      "action_plan_ru": "Агенты применяют [seo-audit, seo-technical, cro] для монетизации, оптимизации воронки и сокращения ручной рутины."
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
       "id": "GH-137",
@@ -2049,29 +2072,6 @@
       "updated_at": "2026-11-26T14:13:37Z",
       "user_key": "alberta",
       "user_label": "💎 Альберта",
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-ecommerce, seo-schema, pricing)."
-    },
-    {
-      "id": "GH-126",
-      "source": "telegram_director_issue",
-      "title": "TIM: [Аршак] Хватит мозги мне ебать! изучи репы, которые я тебе сказал | PROJ: Личный Офис: @mshlomon",
-      "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/126",
-      "target_url": "",
-      "project": "Личный Офис: @mshlomon",
-      "status": "done",
-      "priority": "normal",
-      "agent_id": "agent_store",
-      "skills": [
-        "seo-ecommerce",
-        "seo-schema",
-        "pricing",
-        "launch",
-        "seo-content"
-      ],
-      "result": "GitHub Issue #126 · Выполнено Советом ИИ",
-      "updated_at": "2026-11-26T19:07:55Z",
-      "user_key": "mshlomon",
-      "user_label": "🧪 @MShlomoN (Full-Access QA)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-ecommerce, seo-schema, pricing)."
     },
     {
@@ -2873,9 +2873,9 @@
     {
       "id": "CARD-144",
       "source": "office_board",
-      "title": "https://onapsis.com/sap-cybersecurity/?utm_source=google&utm_medium=cpc&utm_campaign=Demand_Gen_Retargeting&utm_content=7931743762",
-      "url": "https://onapsis.com/sap-cybersecurity/?utm_source=google&utm_medium=cpc&utm_campaign=Demand_Gen_Retargeting&utm_content=793174376294&utm_term=&gad_source=2&gad_campaignid=23468575625",
-      "project": "Главный Штаб",
+      "title": "TIM: [Директор Альберты] Пусть девушка с 1 фото будет полностью одета в одежду как на 2 фото и обувь, сумка и аксессуары точно как",
+      "url": "",
+      "project": "Alberta",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -2888,9 +2888,9 @@
       ],
       "action_plan_ru": "Onapsis SAP Cybersecurity — бенчмарк B2B security-офферов и lead-magnets для крупных корпораций.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-17 21:12:23",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
+      "updated_at": "2026-12-01 09:45:26",
+      "user_key": "alberta",
+      "user_label": "💎 Альберта"
     },
     {
       "id": "CARD-145",
@@ -6463,7 +6463,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: semrush-competitor-gap, semrush-serp-analysis, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-29 10:29:47",
+      "updated_at": "2026-12-01 23:38:58",
       "user_key": "swat9248",
       "user_label": "🛡️ @swat9248 (Full-Access & Sync)"
     },
@@ -6484,7 +6484,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-30 00:45:44",
+      "updated_at": "2026-12-01 10:30:04",
       "user_key": "alberta",
       "user_label": "💎 Альберта"
     },
@@ -6509,14 +6509,36 @@
       "updated_at": "2026-11-30 10:14:42",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-gh-146",
+      "source": "office_board",
+      "title": "https://youtube.com/shorts/DXLX0v6-APo?is=lQcFxU-cMyV5cv5O",
+      "url": "https://youtube.com/shorts/DXLX0v6-APo?is=lQcFxU-cMyV5cv5O",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-content"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-12-01 08:43:56",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
     }
   ],
   "live_feed": [
     {
-      "ts": "2026-12-01T13:28:33Z",
+      "ts": "2026-12-02T12:20:39Z",
       "actor": "Claude SEO-Автопилот",
       "kind": "seo",
-      "text": "Выполнен цикл (windows_startup): локал 98.0/100, домены 83.4/100, задач: 1"
+      "text": "Выполнен цикл (periodic_6h): локал 98.0/100, домены 83.4/100, задач: 1"
     },
     {
       "ts": "2026-11-14T23:32:44.925245+00:00",
