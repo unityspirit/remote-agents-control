@@ -1,6 +1,6 @@
 {
   "version": "34.1",
-  "updated_at": "2026-12-02T19:07:51.190689Z",
+  "updated_at": "2026-12-02T19:09:16.616669Z",
   "cycle_count": 20,
   "processed_triggers": [
     "issue:47:auto:6823241610",
@@ -655,6 +655,13 @@
       "project": "Главный Штаб",
       "issue": 150,
       "summary": "Примени нам в систему после изучения\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/share/_8Q0D16iF: Власлав, Тим на связи. Главный Штаб, Задача #150.\n\nПо ссылке `https://www.threads.com/share/_8Q0D16iF` сервер Threads возвращает технический JSON-ответ с JavaScript-бандлами (`ScheduledServerJS`, `RunWWW`), поскольку страница защищена авторизацией Meta/Threads и не отдаёт открыты"
+    },
+    {
+      "id": "fact-dir-v343-iss151",
+      "ts": "2026-12-02T19:09:12.038774Z",
+      "project": "Главный Штаб",
+      "issue": 151,
+      "summary": "Изучить и применить\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/share/BAag3ctXZl: Власлав, Тим на связи. Главный Штаб, Задача #151.\n\n### 1. Анализ ссылки и ограничения доступа\nПо ссылке `https://www.threads.com/share/BAag3ctXZl` сервер Threads возвращает технический JSON-ответ со служебными скриптами платформы (`ScheduledServerJS`, `RunWWW` и др.), скрывающий "
     }
   ],
   "projects": {
