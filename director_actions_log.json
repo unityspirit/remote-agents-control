@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796238922140",
+      "ts": "2026-12-02T19:15:22.140521+00:00",
+      "time_local": "12:15:22",
+      "user_login": "unityspiritpartners",
+      "full_name": "Власлав (Главный Штаб)",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "nlu_notebooklm_research",
+      "project": "Главный Штаб",
+      "summary": "Исполнен запрос (#152): Что мне стоит изучить вместе с тобой их этой информации обучения\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/share/BAayhFVCDp",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796238906426",
       "ts": "2026-12-02T19:15:06.426385+00:00",
       "time_local": "12:15:06",
@@ -1939,5 +1952,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-02T19:15:06.426385+00:00"
+  "updated_at": "2026-12-02T19:15:22.140521+00:00"
 }
