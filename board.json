@@ -3353,23 +3353,36 @@
           "from": "router",
           "to": "human",
           "note": "Уверенность маршрутизации низкая — нужен выбор проекта"
+        },
+        {
+          "t": "2026-11-26 09:04:17",
+          "from": "antigravity_audit_engine",
+          "to": "done",
+          "note": "Open V3 AI Store Builder развернут (99/100 SEO) и зафиксирован в Утверждено_147_OpenV3_AI_Store_Builder.md."
+        },
+        {
+          "t": "2026-12-02 05:22:38",
+          "from": "tg_director",
+          "to": "gatekeeper",
+          "note": "Ответ сохранён в 04_База_Знаний_Синтез и crm_data"
         }
       ],
       "evidence": {
         "level": "studied",
-        "reason": "",
-        "chars": 2298
+        "verified_at": "2026-11-26 09:04:17",
+        "deliverable": "C:\\Users\\Vlaslav\\Downloads\\Входящие_Офис\\03_Утверждено_и_Распределено\\Утверждено_147_OpenV3_AI_Store_Builder.md"
       },
-      "title": "https://www.customaistore.com/launch?v=803&gc_id=24312469597&h_ad_id=826526575099&utm_source=YouTube&utm_medium=paid&utm_term=TM&utm_campaignid=24312469597&utm_adsetid=200338473563&utm_adid=8265265750",
+      "title": "TIM: [Тим] DeepSeek Harness: установка на Windows, macOS и Linux, подключение моделей и расход токенов / Хабр https://habr.com",
       "urls": [
-        "https://www.customaistore.com/launch?v=803&gc_id=24312469597&h_ad_id=826526575099&utm_source=YouTube&utm_medium=paid&utm_term=TM&utm_campaignid=24312469597&utm_adsetid=200338473563&utm_adid=826526575099&utm_placement=youtube.com&gad_source=2&gad_campaignid=24312469597"
+        "https://habr.com",
+        "https://habr.com/ru/articles/1114310/"
       ],
-      "project": "12 IT Продуктов (Короче Капитан)",
+      "project": "Traffic",
       "kind": "link",
       "refers_to": null,
-      "owner": "human",
-      "status": "distributed",
-      "updated": "2026-11-17 21:12:23",
+      "owner": "gatekeeper",
+      "status": "done",
+      "updated": "2026-12-02 05:22:38",
       "suggested_project": null,
       "route": {
         "confidence": "none",
@@ -3378,8 +3391,8 @@
       "pending_file": "Карточка_147_https___www_customaistore_co.md",
       "raw_file": "raw_147_20261026_111048_https___www_customaistore_co.md",
       "next": {
-        "who": "human",
-        "what": "Готово в ai_store_builder/ (99/100 SEO). Ждёт токен @BotFather (#9002)"
+        "who": "done",
+        "what": "Ответ сохранён в 04_База_Знаний_Синтез и crm_data.json"
       },
       "skills_applied": [
         "seo-audit",
@@ -3388,7 +3401,9 @@
         "cro",
         "ads"
       ],
-      "ai_solution": "Open V3 AI Store & TMA Builder (customaistore.com) — запущено: CPA $150 + SaaS $29/мес + DFY $750."
+      "ai_solution": "Open V3 AI Store Builder развернут (99/100 SEO) и зафиксирован в Утверждено_147_OpenV3_AI_Store_Builder.md.",
+      "deliverable_file": "C:\\Users\\Vlaslav\\Downloads\\Входящие_Офис\\03_Утверждено_и_Распределено\\Утверждено_147_OpenV3_AI_Store_Builder.md",
+      "gh_issue": 147
     },
     "155": {
       "id": 155,
