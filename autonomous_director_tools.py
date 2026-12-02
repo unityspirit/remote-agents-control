@@ -127,8 +127,9 @@ def extract_github_repos(text: str) -> List[Tuple[str, str]]:
             seen.add(key)
             found.append((owner, repo))
 
-    # 2. Explicit skill-style `owner/repo` tokens (only when preceded by whitespace/bullet/number)
-    for m in re.finditer(r"(?:^|[\s\-\*\d\.])([A-Za-z0-9][A-Za-z0-9_-]{1,38})/([A-Za-z0-9_.-]{2,60})(?=[\s,;:\)\.]|$)", s):
+    # 2. Explicit skill-style `owner/repo` tokens (only after removing full URLs to avoid partial URL matches)
+    s_no_urls = re.sub(r"https?://\S+", " ", s)
+    for m in re.finditer(r"(?:^|[\s\-\*])([A-Za-z0-9][A-Za-z0-9_-]{1,38})/([A-Za-z0-9_.-]{2,60})(?=[\s,;:\)\.]|$)", s_no_urls):
         owner, repo = m.group(1), re.sub(r"\.git$", "", m.group(2))
         if owner.lower() in ("http", "https", "api", "v1", "v2", "ru", "en", "tg", "bot", "ai", "ui", "ux", "csv", "json", "pdf"):
             continue
