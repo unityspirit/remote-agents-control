@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796228078810",
+      "ts": "2026-12-02T16:14:38.810807+00:00",
+      "time_local": "09:14:38",
+      "user_login": "aliashirani",
+      "full_name": "Alberta Shirani",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Директор Альберты",
+      "action_type": "nlu_follow_up_step",
+      "project": "Alberta",
+      "summary": "Исполнен запрос (#148): Сделай так, чтобы весь текст был виден — контекст: ",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796228022580",
       "ts": "2026-12-02T16:13:42.580217+00:00",
       "time_local": "09:13:42",
@@ -1848,5 +1861,5 @@
       "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-02T16:13:42.580217+00:00"
+  "updated_at": "2026-12-02T16:14:38.810807+00:00"
 }
