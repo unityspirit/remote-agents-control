@@ -171,7 +171,7 @@
       "last_updated": "2026-11-08T23:40:44.499129"
     }
   ],
-  "updated_at": "2026-12-03T15:34:37.930867+00:00",
+  "updated_at": "2026-12-03T15:34:42.331206Z",
   "knowledge_base": [
     {
       "id": "kb-bot-114",
@@ -640,6 +640,15 @@
       "source_url": "https://www.snowflake.com/en/lp/building-startup-ai-age/?utm_source=facebook&utm_medium=paidsocial&utm_campaign=na-ca-en-look-appscollab-rsprl90d&utm_content=fb-image-evg-eb-building-startup-ai-age-2026&utm_term=Facebook_Stories-6933703398303&fbclid=IwdGRzaAV-aotleHRuA2FlbQEwAHBkb2YFYWRpZAAAL8RiAkPjc3J0YwZhcHBfaWQMMzUwNjg1NTMxNzI4AAEfQ4cKmJ-lBKutzi3FUfJT0Luzw1gQUMfvO00Bb5JXQXDcWIAyFa3oFltnC_4_aem_A-1BqsQI93gHOd08AbLu7Q&utm_id=6535726073303",
       "summary": "Власлав, Тим на связи. Разбираю задачу #157 (Главный Штаб).\n\n### 1. Анализ ссылки и ограничения доступа\nПопытка запросить целевую страницу Snowflake (`https://www.snowflake.com/en/lp/building-startup-ai-age/...`) завершилась ошибкой **HTTP Error 403: Forbidden**. Крупные корпоративные платформы вроде Snowflake защищают свои посадочные страницы (Landing Pages) от прямых автоматических парсеров с помощью WAF (Web Application Firewall, например Cloudflare или Akamai), блокируя запросы без валидных браузерных заголовков или сгенерированных рекламных UTM-меток.\n\nОднако из самой структуры URL и конт",
       "updated_at": "2026-12-03T15:32:17.949317Z"
+    },
+    {
+      "id": "kb-bot-158",
+      "issue": 158,
+      "category": "Проект: Главный Штаб",
+      "title": "Как нам на это заработать создавая собственную систему нарнесс\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/share/_qg50FM07",
+      "source_url": "https://www.threads.com/share/_qg50FM07",
+      "summary": "Власлав, Тим на связи. Разбираю задачу #158 (Главный Штаб).\n\nПо привязанной ссылке (`https://www.threads.com/share/_qg50FM07`) сервер Threads отдаёт технический JSON-обёртку без возможности вычитать текст поста напрямую из-за ограничений платформы. Однако сам термин **«система нарнесс»** (вероятно, опечатка или транслитерация от английского **Narness** / *Neural Harness* — нейронная обвязка, шлейка / оркестрация агентов) в связке с нашими мощностями (`globalai-studio`, `spirit-automation-vault`, инфраструктурой на Render) открывает мощную модель монетизации.\n\nНиже — стратегический разбор: **ка",
+      "updated_at": "2026-12-03T15:34:32.356121Z"
     }
   ]
 }
