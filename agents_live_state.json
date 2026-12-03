@@ -1,6 +1,6 @@
 {
   "schema_version": "34.7",
-  "generated_at": "2026-12-03T12:21:43Z",
+  "generated_at": "2026-12-03T15:27:10Z",
   "repos": {
     "primary": "GlobalTeamPartners/remote-agents-control",
     "mirror": "unityspirit/remote-agents-control"
@@ -231,7 +231,7 @@
     "seo_agents_installed": 24,
     "local_seo_score": 98.0,
     "live_seo_score": 81.6,
-    "cloud_cycle": 210,
+    "cloud_cycle": 212,
     "open_issues": 0,
     "closed_issues": 30,
     "board_total_cards": 214,
@@ -626,16 +626,16 @@
       "done": 23,
       "attention": 2
     },
-    "agent_traffic": {
-      "total": 41,
-      "active": 0,
-      "done": 40,
-      "attention": 1
-    },
     "agent_store": {
       "total": 9,
       "active": 0,
       "done": 8,
+      "attention": 1
+    },
+    "agent_traffic": {
+      "total": 41,
+      "active": 0,
+      "done": 40,
       "attention": 1
     },
     "agent_research": {
@@ -755,11 +755,11 @@
       {
         "id": "agent_cloud",
         "label": "Cloud Agents 24/7",
-        "sub": "Цикл #210 · Hydrogen/Argon",
+        "sub": "Цикл #212 · Hydrogen/Argon",
         "tier": 3,
         "kind": "agent",
         "status": "active",
-        "metric": "Цикл #210",
+        "metric": "Цикл #212",
         "skills": [
           "cloud_agent_worker",
           "GitHub Actions",
@@ -896,6 +896,23 @@
           "seo-programmatic"
         ],
         "details": "Автоматически формирует llms.txt, JSON-LD Schema и SEO-пакеты доработок для страниц и доменов с оценкой ниже 95/100."
+      },
+      {
+        "id": "agent_innovation",
+        "label": "Head of Innovation · БЗ",
+        "sub": "Rundown · Neuron · Futurepedia · PH",
+        "tier": 3,
+        "kind": "agent",
+        "status": "active",
+        "metric": "Ежедневная БЗ 24/7",
+        "skills": [
+          "office_innovation_engine",
+          "therundown.ai",
+          "theneurondaily",
+          "futurepedia.io",
+          "producthunt"
+        ],
+        "details": "Ежедневный самообучаемый Head of Innovation: собирает свежие AI-новости, инструменты и кейсы монетизации, обновляет базу знаний Офиса и готовит посты для канала."
       },
       {
         "id": "task_node_0",
@@ -1113,6 +1130,12 @@
         "from": "agent_seo",
         "to": "agent_seo_content",
         "label": "Auto-Fix & llms.txt",
+        "active": true
+      },
+      {
+        "from": "dir_tim",
+        "to": "agent_innovation",
+        "label": "/innovation · Ежедневная БЗ",
         "active": true
       },
       {
@@ -1719,6 +1742,29 @@
       "action_plan_ru": "Автопилот SEO применяет [seo-audit, seo-technical, cro] для роста индексации и органического трафика без бюджета на рекламу."
     },
     {
+      "id": "GH-155",
+      "source": "telegram_director_issue",
+      "title": "TIM: [Тим] Создать собственный канал с новостями из этого канала и других каналов про новости в ИИ и их применение анализ ново | P",
+      "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/155",
+      "target_url": "https://t.me/yaroslavsazhnev",
+      "project": "Traffic",
+      "status": "done",
+      "priority": "normal",
+      "agent_id": "agent_store",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-ecommerce"
+      ],
+      "result": "GitHub Issue #155 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-03T15:08:23Z",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
+    },
+    {
       "id": "GH-154",
       "source": "telegram_director_issue",
       "title": "TIM: [Тим] Изучи и сделай это для нас.\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/zBjv4LE_XwI?si=PWyTQcN | P",
@@ -1736,7 +1782,7 @@
         "seo-content"
       ],
       "result": "GitHub Issue #154 · Выполнено Советом ИИ",
-      "updated_at": "2026-12-03T08:45:51Z",
+      "updated_at": "2026-12-03T15:03:37Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -2150,29 +2196,6 @@
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
-    },
-    {
-      "id": "GH-135",
-      "source": "telegram_director_issue",
-      "title": "TIM: [Тим] Установи 7 free github repos for us | PROJ: Главный Штаб",
-      "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/135",
-      "target_url": "",
-      "project": "Главный Штаб",
-      "status": "done",
-      "priority": "normal",
-      "agent_id": "agent_store",
-      "skills": [
-        "seo-ecommerce",
-        "seo-schema",
-        "pricing",
-        "launch",
-        "seo-content"
-      ],
-      "result": "GitHub Issue #135 · Выполнено Советом ИИ",
-      "updated_at": "2026-11-27T19:22:31Z",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)",
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-ecommerce, seo-schema, pricing)."
     },
     {
       "id": "CARD-9002",
@@ -3104,9 +3127,9 @@
     {
       "id": "CARD-155",
       "source": "office_board",
-      "title": "https://www.instagram.com/p/DewzZZsiYfW/?img_index=4&xtok=MW5naXlpZ2Q3eDg2NA== learn and tell me whats they MVP for they project",
-      "url": "https://www.instagram.com/p/DewzZZsiYfW/?img_index=4&xtok=MW5naXlpZ2Q3eDg2NA==",
-      "project": "12 IT Продуктов (Короче Капитан)",
+      "title": "TIM: [Тим] Создать собственный канал с новостями из этого канала и других каналов про новости в ИИ и их применение анализ ново",
+      "url": "https://t.me/yaroslavsazhnev",
+      "project": "Traffic",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -3118,8 +3141,8 @@
         "pricing"
       ],
       "action_plan_ru": "Механика syntaix.ai (1-prompt builder + Comment-to-DM AGENT) оформлена в HOPE_SYNTAX_MOBILE_APP_BUILDER_SPEC_157_155.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-12-03 08:08:06",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -3140,7 +3163,7 @@
       ],
       "action_plan_ru": "Генеалогический ИИ-пайплайн для релокации/корней включен в PERSONAL_MOBILITY_HIVE_ANTHROPIC_GENEALOGY_PACK_2026.md.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-03 01:45:34",
+      "updated_at": "2026-12-03 08:03:34",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -6772,30 +6795,6 @@
       "text": "Выполнен цикл (manual): локал 98.0/100, домены 81.6/100, задач: 1"
     },
     {
-      "ts": "2026-11-15T22:54:20.948984+00:00",
-      "actor": "Директор (Главный Штаб)",
-      "kind": "director",
-      "text": "Исполнен запрос (#68): Новая задача как использовать и подключить space bunny model to our system?"
-    },
-    {
-      "ts": "2026-11-15T23:21:08.488931+00:00",
-      "actor": "Директор (Главный Штаб)",
-      "kind": "director",
-      "text": "Исполнен запрос (#69): https://www.instagram.com/reel/DfrnIQ2Ot3O/?srtk=MWxrY21zbnRubGVrdg=="
-    },
-    {
-      "ts": "2026-11-16T22:13:20.565719+00:00",
-      "actor": "Директор (Главный Штаб)",
-      "kind": "director",
-      "text": "Исполнен запрос (#77): https://www.instagram.com/reel/DfQWuxWTUul/?mdxt=eW13cG53YnZmMjN5"
-    },
-    {
-      "ts": "2026-11-16T22:35:27.959058+00:00",
-      "actor": "Директор (Главный Штаб)",
-      "kind": "director",
-      "text": "Исполнен запрос (#77): CMD: TIM: [Тим] https://www.instagram.com/reel/DfQWuxWTUul/?mdxt=eW13cG53YnZmMjN5 | PROJ: Главный Штаб\n\nОтправлено @unityspiritpartners через бота (Директор: Тим):\n\nhttps://www.ins"
-    },
-    {
       "ts": "2026-11-17T22:40:18.552703+00:00",
       "actor": "Директор (Главный Штаб)",
       "kind": "director",
@@ -6830,6 +6829,30 @@
       "actor": "Директор (Главный Штаб)",
       "kind": "director",
       "text": "Исполнен запрос (#82): Детально посмотри что делает этот сайт и что сделанно, какие разработки использует и в чём преимущества"
+    },
+    {
+      "ts": "2026-11-18T11:09:27.166725+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#83): https://quasarlab.dev/"
+    },
+    {
+      "ts": "2026-11-18T15:51:28.401863+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#84): Как нам применить дипсик для нашей системы подключить харнес найди что ты до этого изучал по дипсику когда я ставил задачи"
+    },
+    {
+      "ts": "2026-11-18T16:17:10.920489+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#85): https://youtu.be/I-lJCF2HPSA?is=78ZDOQJpolH1nkL9"
+    },
+    {
+      "ts": "2026-11-19T22:50:07.978274+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#87): https://youtube.com/shorts/PXpujJZ_MWA?is=1S1py850MRT8Dlrm"
     }
   ],
   "fetch_errors": []
