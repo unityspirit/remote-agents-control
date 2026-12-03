@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03 08:26:38",
+  "updated": "2026-12-03 08:29:15",
   "system_agents": {
     "tim": {
       "name": "Директор Тим",
@@ -9,10 +9,10 @@
       "gives": "исполнительный отчёт + распределённые ТЗ отделам",
       "next": "strategist / marketer / developer / sales_closer / creative_producer / vibe_coder / researcher",
       "state": "online",
-      "tasks_completed": 180,
-      "last_task": "[Тим] Создать собственный канал с новостями из этого канала и других каналов про новости в ИИ и их применение анализ ново",
-      "last_project": "Traffic",
-      "updated_at": "2026-12-03 08:08:04"
+      "tasks_completed": 181,
+      "last_task": "[Тим] Изучи что это ?\n\n[Привязанная ссылка для выполнения]: https://macos-beta.telegram.org/dictator/#fast",
+      "last_project": "Главный Штаб",
+      "updated_at": "2026-12-03 08:29:05"
     },
     "strategist": {
       "name": "Стратег",
@@ -22,10 +22,10 @@
       "gives": "модель монетизации и финансовые метрики",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 159,
-      "last_task": "[Тим] Создать собственный канал с новостями из этого канала и других каналов про новости в ИИ и их применение анализ ново",
-      "last_project": "Traffic",
-      "updated_at": "2026-12-03 08:08:04"
+      "tasks_completed": 160,
+      "last_task": "[Тим] Изучи что это ?\n\n[Привязанная ссылка для выполнения]: https://macos-beta.telegram.org/dictator/#fast",
+      "last_project": "Главный Штаб",
+      "updated_at": "2026-12-03 08:29:05"
     },
     "marketer": {
       "name": "Маркетолог & Трафик",
@@ -35,10 +35,10 @@
       "gives": "воронка и каналы привлечения клиентов",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 153,
-      "last_task": "[Тим] Создать собственный канал с новостями из этого канала и других каналов про новости в ИИ и их применение анализ ново",
-      "last_project": "Traffic",
-      "updated_at": "2026-12-03 08:08:04"
+      "tasks_completed": 154,
+      "last_task": "[Тим] Изучи что это ?\n\n[Привязанная ссылка для выполнения]: https://macos-beta.telegram.org/dictator/#fast",
+      "last_project": "Главный Штаб",
+      "updated_at": "2026-12-03 08:29:05"
     },
     "developer": {
       "name": "Главный Разработчик",
@@ -48,10 +48,10 @@
       "gives": "готовый код, интерактивные веб-модули и боты",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 161,
-      "last_task": "[Тим] Создать собственный канал с новостями из этого канала и других каналов про новости в ИИ и их применение анализ ново",
-      "last_project": "Traffic",
-      "updated_at": "2026-12-03 08:08:04"
+      "tasks_completed": 162,
+      "last_task": "[Тим] Изучи что это ?\n\n[Привязанная ссылка для выполнения]: https://macos-beta.telegram.org/dictator/#fast",
+      "last_project": "Главный Штаб",
+      "updated_at": "2026-12-03 08:29:05"
     },
     "sales_closer": {
       "name": "B2B Продажи & Офферы",
@@ -103,7 +103,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:26:38"
+      "updated_at": "2026-12-03 08:29:15"
     },
     "researcher": {
       "name": "Разведчик",
@@ -113,10 +113,10 @@
       "gives": "уровень доказательств: studied / partial / title_only / not_studied",
       "next": "router",
       "state": "online",
-      "tasks_completed": 107,
-      "last_task": "Фоновый обход TG-каналов (@vibecodings, @sysadminfuture, @ghostghettochild, @belovolov_andrey)",
-      "last_project": "Автономная_База_Знаний_Каналов",
-      "updated_at": "2026-12-03 07:45:19"
+      "tasks_completed": 108,
+      "last_task": "[Тим] Изучи что это ?\n\n[Привязанная ссылка для выполнения]: https://macos-beta.telegram.org/dictator/#fast",
+      "last_project": "Главный Штаб",
+      "updated_at": "2026-12-03 08:29:05"
     },
     "router": {
       "name": "Маршрутизатор",
@@ -129,7 +129,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:26:38"
+      "updated_at": "2026-12-03 08:29:15"
     },
     "analyst": {
       "name": "Аналитик",
@@ -139,10 +139,10 @@
       "gives": "файл в 02_На_Подтверждении",
       "next": "human",
       "state": "online",
-      "tasks_completed": 107,
+      "tasks_completed": 108,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:26:38"
+      "updated_at": "2026-12-03 08:29:15"
     },
     "gatekeeper": {
       "name": "Контролёр",
@@ -155,7 +155,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:26:38"
+      "updated_at": "2026-12-03 08:29:15"
     },
     "scribe": {
       "name": "Архивариус",
@@ -168,7 +168,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:26:38"
+      "updated_at": "2026-12-03 08:29:15"
     },
     "project_lead": {
       "name": "Ведущий агент проекта",
@@ -181,7 +181,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:26:38"
+      "updated_at": "2026-12-03 08:29:15"
     },
     "human": {
       "name": "Власлав",
@@ -194,7 +194,7 @@
       "tasks_completed": 0,
       "last_task": "Готов к поручениям",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:26:38"
+      "updated_at": "2026-12-03 08:29:15"
     }
   },
   "daemons": {
@@ -238,14 +238,14 @@
     "frontier_model": "auto-frontier",
     "economy_model": "auto-economy",
     "metrics": {
-      "calls_total": 46,
+      "calls_total": 47,
       "calls_by_provider": {
-        "cloud_test_gateway": 46
+        "cloud_test_gateway": 47
       },
       "last_provider": "cloud_test_gateway",
       "last_model": "openai-gateway",
-      "last_call_at": "2026-12-03T15:08:04.001075+00:00",
-      "errors_count": 46
+      "last_call_at": "2026-12-03T15:29:05.213656+00:00",
+      "errors_count": 47
     }
   },
   "statuses": {
