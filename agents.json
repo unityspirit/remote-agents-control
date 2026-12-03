@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03 08:31:38",
+  "updated": "2026-12-03 08:32:30",
   "system_agents": {
     "tim": {
       "name": "Директор Тим",
@@ -9,10 +9,10 @@
       "gives": "исполнительный отчёт + распределённые ТЗ отделам",
       "next": "strategist / marketer / developer / sales_closer / creative_producer / vibe_coder / researcher",
       "state": "online",
-      "tasks_completed": 181,
-      "last_task": "[Тим] Изучи что это ?\n\n[Привязанная ссылка для выполнения]: https://macos-beta.telegram.org/dictator/#fast",
+      "tasks_completed": 182,
+      "last_task": "[Тим] Сделай изучение с сео и пойми как они работают\n\n[Привязанная ссылка для выполнения]: https://www.snowflake.com/en/l",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-03 08:29:05"
+      "updated_at": "2026-12-03 08:32:21"
     },
     "strategist": {
       "name": "Стратег",
@@ -48,10 +48,10 @@
       "gives": "готовый код, интерактивные веб-модули и боты",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 162,
-      "last_task": "[Тим] Изучи что это ?\n\n[Привязанная ссылка для выполнения]: https://macos-beta.telegram.org/dictator/#fast",
+      "tasks_completed": 163,
+      "last_task": "[Тим] Сделай изучение с сео и пойми как они работают\n\n[Привязанная ссылка для выполнения]: https://www.snowflake.com/en/l",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-03 08:29:05"
+      "updated_at": "2026-12-03 08:32:21"
     },
     "sales_closer": {
       "name": "B2B Продажи & Офферы",
@@ -103,7 +103,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:31:38"
+      "updated_at": "2026-12-03 08:32:30"
     },
     "researcher": {
       "name": "Разведчик",
@@ -114,9 +114,9 @@
       "next": "router",
       "state": "online",
       "tasks_completed": 108,
-      "last_task": "Фоновый обход TG-каналов (@vibecodings, @sysadminfuture, @ghostghettochild, @belovolov_andrey)",
-      "last_project": "Автономная_База_Знаний_Каналов",
-      "updated_at": "2026-12-03 08:30:20"
+      "last_task": "[Тим] Сделай изучение с сео и пойми как они работают\n\n[Привязанная ссылка для выполнения]: https://www.snowflake.com/en/l",
+      "last_project": "Главный Штаб",
+      "updated_at": "2026-12-03 08:32:21"
     },
     "router": {
       "name": "Маршрутизатор",
@@ -129,7 +129,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:31:38"
+      "updated_at": "2026-12-03 08:32:30"
     },
     "analyst": {
       "name": "Аналитик",
@@ -142,7 +142,7 @@
       "tasks_completed": 108,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:31:38"
+      "updated_at": "2026-12-03 08:32:30"
     },
     "gatekeeper": {
       "name": "Контролёр",
@@ -155,7 +155,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:31:38"
+      "updated_at": "2026-12-03 08:32:30"
     },
     "scribe": {
       "name": "Архивариус",
@@ -168,7 +168,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:31:38"
+      "updated_at": "2026-12-03 08:32:30"
     },
     "project_lead": {
       "name": "Ведущий агент проекта",
@@ -181,7 +181,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:31:38"
+      "updated_at": "2026-12-03 08:32:30"
     },
     "human": {
       "name": "Власлав",
@@ -194,7 +194,7 @@
       "tasks_completed": 0,
       "last_task": "Готов к поручениям",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:31:38"
+      "updated_at": "2026-12-03 08:32:30"
     }
   },
   "daemons": {
@@ -238,14 +238,14 @@
     "frontier_model": "auto-frontier",
     "economy_model": "auto-economy",
     "metrics": {
-      "calls_total": 47,
+      "calls_total": 48,
       "calls_by_provider": {
-        "cloud_test_gateway": 47
+        "cloud_test_gateway": 48
       },
       "last_provider": "cloud_test_gateway",
       "last_model": "openai-gateway",
-      "last_call_at": "2026-12-03T15:29:05.213656+00:00",
-      "errors_count": 47
+      "last_call_at": "2026-12-03T15:32:21.154918+00:00",
+      "errors_count": 48
     }
   },
   "statuses": {
