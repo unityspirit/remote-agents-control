@@ -1,6 +1,6 @@
 {
   "version": "34.1",
-  "updated_at": "2026-12-03T15:32:01.465591Z",
+  "updated_at": "2026-12-03T15:34:15.850829Z",
   "cycle_count": 20,
   "processed_triggers": [
     "issue:47:auto:6823241610",
@@ -704,6 +704,13 @@
       "project": "Главный Штаб",
       "issue": 157,
       "summary": "Сделай изучение с сео и пойми как они работают\n\n[Привязанная ссылка для выполнения]: https://www.snowflake.com/en/lp/building-startup-ai-age/?utm_source=facebook&utm_medium=paidsocial&utm_campaign=na-: Власлав, Тим на связи. Разбираю задачу #157 (Главный Штаб).\n\n### 1. Анализ ссылки и ограничения доступа\nПопытка запросить целевую страницу Snowflake (`https://www.snowflake.com/en/lp/building-startup-ai-age/...`) завершилась ошибкой **HTTP Error 40"
+    },
+    {
+      "id": "fact-dir-v343-iss158",
+      "ts": "2026-12-03T15:34:10.335786Z",
+      "project": "Главный Штаб",
+      "issue": 158,
+      "summary": "Как нам на это заработать создавая собственную систему нарнесс\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/share/_qg50FM07: Власлав, Тим на связи. Разбираю задачу #158 (Главный Штаб).\n\nПо привязанной ссылке (`https://www.threads.com/share/_qg50FM07`) сервер Threads отдаёт технический JSON-обёртку без возможности вычитать текст поста напрямую из-за ограничений платформы. Однако сам термин **«система на"
     }
   ],
   "projects": {
