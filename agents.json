@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03 08:32:30",
+  "updated": "2026-12-03 08:34:20",
   "system_agents": {
     "tim": {
       "name": "Директор Тим",
@@ -9,10 +9,10 @@
       "gives": "исполнительный отчёт + распределённые ТЗ отделам",
       "next": "strategist / marketer / developer / sales_closer / creative_producer / vibe_coder / researcher",
       "state": "online",
-      "tasks_completed": 182,
-      "last_task": "[Тим] Сделай изучение с сео и пойми как они работают\n\n[Привязанная ссылка для выполнения]: https://www.snowflake.com/en/l",
+      "tasks_completed": 183,
+      "last_task": "[Тим] Как нам на это заработать создавая собственную систему нарнесс\n\n[Привязанная ссылка для выполнения]: https://www.th",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-03 08:32:21"
+      "updated_at": "2026-12-03 08:34:11"
     },
     "strategist": {
       "name": "Стратег",
@@ -48,10 +48,10 @@
       "gives": "готовый код, интерактивные веб-модули и боты",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 163,
-      "last_task": "[Тим] Сделай изучение с сео и пойми как они работают\n\n[Привязанная ссылка для выполнения]: https://www.snowflake.com/en/l",
+      "tasks_completed": 164,
+      "last_task": "[Тим] Как нам на это заработать создавая собственную систему нарнесс\n\n[Привязанная ссылка для выполнения]: https://www.th",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-03 08:32:21"
+      "updated_at": "2026-12-03 08:34:11"
     },
     "sales_closer": {
       "name": "B2B Продажи & Офферы",
@@ -103,7 +103,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:32:30"
+      "updated_at": "2026-12-03 08:34:20"
     },
     "researcher": {
       "name": "Разведчик",
@@ -113,10 +113,10 @@
       "gives": "уровень доказательств: studied / partial / title_only / not_studied",
       "next": "router",
       "state": "online",
-      "tasks_completed": 108,
-      "last_task": "[Тим] Сделай изучение с сео и пойми как они работают\n\n[Привязанная ссылка для выполнения]: https://www.snowflake.com/en/l",
+      "tasks_completed": 109,
+      "last_task": "[Тим] Как нам на это заработать создавая собственную систему нарнесс\n\n[Привязанная ссылка для выполнения]: https://www.th",
       "last_project": "Главный Штаб",
-      "updated_at": "2026-12-03 08:32:21"
+      "updated_at": "2026-12-03 08:34:11"
     },
     "router": {
       "name": "Маршрутизатор",
@@ -129,7 +129,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:32:30"
+      "updated_at": "2026-12-03 08:34:20"
     },
     "analyst": {
       "name": "Аналитик",
@@ -139,10 +139,10 @@
       "gives": "файл в 02_На_Подтверждении",
       "next": "human",
       "state": "online",
-      "tasks_completed": 108,
+      "tasks_completed": 109,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:32:30"
+      "updated_at": "2026-12-03 08:34:20"
     },
     "gatekeeper": {
       "name": "Контролёр",
@@ -155,7 +155,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:32:30"
+      "updated_at": "2026-12-03 08:34:20"
     },
     "scribe": {
       "name": "Архивариус",
@@ -168,7 +168,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:32:30"
+      "updated_at": "2026-12-03 08:34:20"
     },
     "project_lead": {
       "name": "Ведущий агент проекта",
@@ -181,7 +181,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:32:30"
+      "updated_at": "2026-12-03 08:34:20"
     },
     "human": {
       "name": "Власлав",
@@ -194,7 +194,7 @@
       "tasks_completed": 0,
       "last_task": "Готов к поручениям",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 08:32:30"
+      "updated_at": "2026-12-03 08:34:20"
     }
   },
   "daemons": {
@@ -238,14 +238,14 @@
     "frontier_model": "auto-frontier",
     "economy_model": "auto-economy",
     "metrics": {
-      "calls_total": 48,
+      "calls_total": 49,
       "calls_by_provider": {
-        "cloud_test_gateway": 48
+        "cloud_test_gateway": 49
       },
       "last_provider": "cloud_test_gateway",
       "last_model": "openai-gateway",
-      "last_call_at": "2026-12-03T15:32:21.154918+00:00",
-      "errors_count": 48
+      "last_call_at": "2026-12-03T15:34:11.455274+00:00",
+      "errors_count": 49
     }
   },
   "statuses": {
