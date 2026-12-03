@@ -171,7 +171,7 @@
       "last_updated": "2026-11-08T23:40:44.499129"
     }
   ],
-  "updated_at": "2026-12-03T15:31:54.555978+00:00",
+  "updated_at": "2026-12-03T15:32:23.608823Z",
   "knowledge_base": [
     {
       "id": "kb-bot-114",
@@ -631,6 +631,15 @@
       "source_url": "https://macos-beta.telegram.org/dictator/#fast",
       "summary": "Власлав, Тим на связи. Разбираю продукт по вашей ссылке.\n\n### Что такое Dictator для macOS?\nПо официальным метаданным и архитектуре проекта (`macos-beta.telegram.org/dictator/#fast`), **Dictator** — это специализированный **ИИ-агент для macOS и Telegram**, созданный разработчиками Telegram (или в экосистемном стиле Telegram). \n\n**Ключевые особенности архитектуры:**\n1. **Изолированная среда:** Агент запускается в собственной легковесной Linux-машине (sandbox/VM), что обеспечивает безопасность основной системы при выполнении автономных задач.\n2. **Интеграция с десктопом:** Умеет работать с вашим",
       "updated_at": "2026-12-03T15:29:27.109506Z"
+    },
+    {
+      "id": "kb-bot-157",
+      "issue": 157,
+      "category": "Проект: Главный Штаб",
+      "title": "Сделай изучение с сео и пойми как они работают\n\n[Привязанная ссылка для выполнения]: https://www.snowflake.com/en/lp/building-startup-ai-age",
+      "source_url": "https://www.snowflake.com/en/lp/building-startup-ai-age/?utm_source=facebook&utm_medium=paidsocial&utm_campaign=na-ca-en-look-appscollab-rsprl90d&utm_content=fb-image-evg-eb-building-startup-ai-age-2026&utm_term=Facebook_Stories-6933703398303&fbclid=IwdGRzaAV-aotleHRuA2FlbQEwAHBkb2YFYWRpZAAAL8RiAkPjc3J0YwZhcHBfaWQMMzUwNjg1NTMxNzI4AAEfQ4cKmJ-lBKutzi3FUfJT0Luzw1gQUMfvO00Bb5JXQXDcWIAyFa3oFltnC_4_aem_A-1BqsQI93gHOd08AbLu7Q&utm_id=6535726073303",
+      "summary": "Власлав, Тим на связи. Разбираю задачу #157 (Главный Штаб).\n\n### 1. Анализ ссылки и ограничения доступа\nПопытка запросить целевую страницу Snowflake (`https://www.snowflake.com/en/lp/building-startup-ai-age/...`) завершилась ошибкой **HTTP Error 403: Forbidden**. Крупные корпоративные платформы вроде Snowflake защищают свои посадочные страницы (Landing Pages) от прямых автоматических парсеров с помощью WAF (Web Application Firewall, например Cloudflare или Akamai), блокируя запросы без валидных браузерных заголовков или сгенерированных рекламных UTM-меток.\n\nОднако из самой структуры URL и конт",
+      "updated_at": "2026-12-03T15:32:17.949317Z"
     }
   ]
 }
