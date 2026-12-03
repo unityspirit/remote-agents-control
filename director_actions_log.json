@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796310232005",
+      "ts": "2026-12-03T15:03:52.005836+00:00",
+      "time_local": "08:03:52",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "nlu_follow_up_step",
+      "project": "Traffic",
+      "summary": "Исполнен запрос (#154): Через год в сфере AI будет золотая лихорадка\n⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀\nЗаписал для вас видео, где исключительно использовал факты и доказательства того, почему лихорадка точно будет",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796288316851",
       "ts": "2026-12-03T08:58:36.851426+00:00",
       "time_local": "01:58:36",
@@ -1937,20 +1950,7 @@
       "project": "Главный Штаб",
       "summary": "Поручение от @unityspiritpartners (Задача #67): Use notebooklm to research a platform to start dropshiping business in 65 seconds",
       "source": "telegram_bot"
-    },
-    {
-      "id": "dirlog-1794766197992",
-      "ts": "2026-11-15T18:09:57.992433+00:00",
-      "time_local": "11:09:57",
-      "user_login": "unityspiritpartners",
-      "full_name": "Власлав (Главный Штаб)",
-      "bot_username": "Личный бот",
-      "director_name": "Тим",
-      "action_type": "next",
-      "project": "Главный Штаб",
-      "summary": "Сформирован план из 3 шагов для «Главный Штаб»",
-      "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-03T08:58:36.851426+00:00"
+  "updated_at": "2026-12-03T15:03:52.005836+00:00"
 }
