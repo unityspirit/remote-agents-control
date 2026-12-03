@@ -1,6 +1,6 @@
 {
   "version": "20.5",
-  "updated_at": "2026-12-03T13:31:03.768379+00:00",
+  "updated_at": "2026-12-03T13:32:05.989498+00:00",
   "members": {
     "unityspiritteam@gmail.com": {
       "audit_30d": {
@@ -263,8 +263,8 @@
       "total_actions": 12,
       "last_seen": "2026-11-04T13:31:26.687450Z",
       "audit_30d": {
-        "days_active": 29,
-        "days_to_30d_review": 1,
+        "days_active": 30,
+        "days_to_30d_review": 0,
         "active_minutes": 120.0,
         "active_hours": 2.0,
         "total_requests": 8,
@@ -273,9 +273,9 @@
         "nudges_shown": 0,
         "nudges_clicked": 0,
         "kpi_score": 15,
-        "verdict": "warning_replace",
-        "verdict_label": "⚠️ РИСК ЗАМЕНЫ (День 29/30 · низкий темп)",
-        "replacement_recommended": false,
+        "verdict": "replace",
+        "verdict_label": "🔴 КАНДИДАТ НА ЗАМЕНУ (30+ дней без продвижения)",
+        "replacement_recommended": true,
         "why_diagnosis": "Ещё не завершил стартовый GTA-опросник интересов — не выбрана личная миссия."
       },
       "metrics": {
