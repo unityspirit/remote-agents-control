@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796310454903",
+      "ts": "2026-12-03T15:07:34.903239+00:00",
+      "time_local": "08:07:34",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "task_for_execution",
+      "project": "Traffic",
+      "summary": "Поставлена задача #155: Создать собственный канал с новостями из этого канала и других каналов про новости в ИИ и их применение анализ новостей и продумывание что сейчас стоит применить одним словом создать сам обновляемую базу знаний которая будет каждый день обновляться и работать на себя и для меня для заработка денег\n\n[Привязанная ссылка для выполнения]: https://t.me/yaroslavsazhnev",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796310232005",
       "ts": "2026-12-03T15:03:52.005836+00:00",
       "time_local": "08:03:52",
@@ -1937,20 +1950,7 @@
       "project": "Главный Штаб",
       "summary": "Исполнен запрос (#68): Новая задача как использовать и подключить space bunny model to our system?",
       "source": "telegram_bot"
-    },
-    {
-      "id": "dirlog-1794766738172",
-      "ts": "2026-11-15T18:18:58.172530+00:00",
-      "time_local": "11:18:58",
-      "user_login": "unityspiritpartners",
-      "full_name": "Власлав (Главный Штаб)",
-      "bot_username": "Личный бот",
-      "director_name": "Тим",
-      "action_type": "custom",
-      "project": "Главный Штаб",
-      "summary": "Поручение от @unityspiritpartners (Задача #67): Use notebooklm to research a platform to start dropshiping business in 65 seconds",
-      "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-03T15:03:52.005836+00:00"
+  "updated_at": "2026-12-03T15:07:34.903239+00:00"
 }
