@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796287479756",
+      "ts": "2026-12-03T08:44:39.756825+00:00",
+      "time_local": "01:44:39",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "task_for_execution",
+      "project": "Traffic",
+      "summary": "Поставлена задача #154: Изучи и сделай это для нас.\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/zBjv4LE_XwI?si=PWyTQcNwzOHaN5mD",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796238922140",
       "ts": "2026-12-02T19:15:22.140521+00:00",
       "time_local": "12:15:22",
@@ -1937,20 +1950,7 @@
       "project": "Главный Штаб",
       "summary": "Поручение от @unityspiritpartners (Задача #65): https://www.facebook.com/share/v/19w2zTMQpv/\nFind a platform for building dropshiping shop only in 65 seconds click click click!",
       "source": "telegram_bot"
-    },
-    {
-      "id": "dirlog-1794699164925",
-      "ts": "2026-11-14T23:32:44.925245+00:00",
-      "time_local": "16:32:44",
-      "user_login": "unityspiritpartners",
-      "full_name": "Власлав (Главный Штаб)",
-      "bot_username": "Личный бот",
-      "director_name": "Тим",
-      "action_type": "custom",
-      "project": "Главный Штаб",
-      "summary": "Поручение от @unityspiritpartners (Задача #64): Зашифровали всю ферму ESXi и весь кластер Proxmox. Без единого эксплойта гипервизора\n\nKaspersky GERT разобрал два инцидента 2025–2026 гг. с группировками BlackNevas и The Gentlemen. Общее в них одно: ",
-      "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-02T19:15:22.140521+00:00"
+  "updated_at": "2026-12-03T08:44:39.756825+00:00"
 }
