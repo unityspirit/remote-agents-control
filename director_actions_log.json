@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796311514543",
+      "ts": "2026-12-03T15:25:14.543782+00:00",
+      "time_local": "08:25:14",
+      "user_login": "unityspiritpartners",
+      "full_name": "Власлав (Главный Штаб)",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "media_saved",
+      "project": "Главный Штаб",
+      "summary": "Сохранено вложение @unityspiritpartners: 01_Необработанное\\media\\owner_pic.jpg — ожидаю задачу от пользователя",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796310504966",
       "ts": "2026-12-03T15:08:24.966561+00:00",
       "time_local": "08:08:24",
@@ -1937,20 +1950,7 @@
       "project": "Главный Штаб",
       "summary": "Исполнен запрос (#77): https://www.instagram.com/reel/DfQWuxWTUul/?mdxt=eW13cG53YnZmMjN5",
       "source": "telegram_bot"
-    },
-    {
-      "id": "dirlog-1794784868488",
-      "ts": "2026-11-15T23:21:08.488931+00:00",
-      "time_local": "16:21:08",
-      "user_login": "unityspiritpartners",
-      "full_name": "Власлав (Главный Штаб)",
-      "bot_username": "Личный бот",
-      "director_name": "Тим",
-      "action_type": "nlu_notebooklm_research",
-      "project": "Главный Штаб",
-      "summary": "Исполнен запрос (#69): https://www.instagram.com/reel/DfrnIQ2Ot3O/?srtk=MWxrY21zbnRubGVrdg==",
-      "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-03T15:08:24.966561+00:00"
+  "updated_at": "2026-12-03T15:25:14.543782+00:00"
 }
