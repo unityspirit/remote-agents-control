@@ -6,9 +6,9 @@
       "action": "Использовать 3-шаговую воронку Андрея Беловолова (JoinTECH): Бесплатный 40-мин разбор -> Платный Инженерный Аудит 6 узлов -> Внедрение пакетов (Сайты на чистом коде от 50к, CRM от 150к, Mini Apps от 50к, ИИ-агенты от 200к)",
       "confidence": 0.99,
       "domain": "business-model",
-      "evidence_count": 307,
+      "evidence_count": 308,
       "scope": "global",
-      "last_updated": "2026-12-03T08:08:28.576554"
+      "last_updated": "2026-12-03T08:32:47.334505"
     },
     {
       "id": "telegram-miniapp-over-labyrinths",
@@ -16,9 +16,9 @@
       "action": "Отказываться от 10-шаговых кнопочных ботов (теряющих 15-20% конверсии на каждом шаге) в пользу Telegram Mini Apps (Web UI в 2 клика) и единого Навигатора по каналу",
       "confidence": 0.99,
       "domain": "ux-conversion",
-      "evidence_count": 390,
+      "evidence_count": 391,
       "scope": "global",
-      "last_updated": "2026-12-03T08:29:31.191750"
+      "last_updated": "2026-12-03T08:32:47.337530"
     },
     {
       "id": "dan-martell-ai-leverage-matrix",
@@ -46,9 +46,9 @@
       "action": "Снимать Referrals (реферальные каталоги/рейтинги) и топ-ключи конкурентов через Similarweb, создавать быстрые отраслевые SEO-страницы на чистом коде (<1 сек на смартфонах)",
       "confidence": 0.99,
       "domain": "traffic-seo",
-      "evidence_count": 292,
+      "evidence_count": 293,
       "scope": "global",
-      "last_updated": "2026-12-03T08:29:31.197703"
+      "last_updated": "2026-12-03T08:32:47.340539"
     },
     {
       "id": "zero-cost-unlimited-content-factory",
@@ -56,9 +56,9 @@
       "action": "Запускать локальный конвейер 0 ₽/мес: Agent Reach + Jina Reader + yt-dlp -> сценарий без воды -> озвучка edge-tts -> субтитры faster-whisper -> рендер 9:16 через FFmpeg",
       "confidence": 0.99,
       "domain": "content-pipeline",
-      "evidence_count": 290,
+      "evidence_count": 291,
       "scope": "global",
-      "last_updated": "2026-12-03T08:08:28.594633"
+      "last_updated": "2026-12-03T08:32:47.353406"
     },
     {
       "id": "gartner-2026-intelligent-crm",
@@ -96,9 +96,9 @@
       "action": "Автономно выполнять, глубоко понимать контекст и выдавать конкретные интерактивные шаги",
       "confidence": 0.99,
       "domain": "agent-behavior",
-      "evidence_count": 419,
+      "evidence_count": 420,
       "scope": "global",
-      "last_updated": "2026-12-03T08:29:31.210835"
+      "last_updated": "2026-12-03T08:32:47.361454"
     },
     {
       "id": "task-custom-request",
@@ -171,7 +171,7 @@
       "last_updated": "2026-11-08T23:40:44.499129"
     }
   ],
-  "updated_at": "2026-12-03T15:32:23.608823Z",
+  "updated_at": "2026-12-03T15:32:48.910563+00:00",
   "knowledge_base": [
     {
       "id": "kb-bot-114",
