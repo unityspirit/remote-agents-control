@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04 13:22:14",
+  "updated": "2026-12-04 13:27:28",
   "system_agents": {
     "tim": {
       "name": "Директор Тим",
@@ -9,10 +9,10 @@
       "gives": "исполнительный отчёт + распределённые ТЗ отделам",
       "next": "strategist / marketer / developer / sales_closer / creative_producer / vibe_coder / researcher",
       "state": "online",
-      "tasks_completed": 186,
-      "last_task": "[Тим] Connect this plugins to our system\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/bdsml_qo05k?si=",
+      "tasks_completed": 187,
+      "last_task": "[Тим] What about klingai? What you say about it\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/bdsml_qo",
       "last_project": "Traffic",
-      "updated_at": "2026-12-04 13:18:27"
+      "updated_at": "2026-12-04 13:27:18"
     },
     "strategist": {
       "name": "Стратег",
@@ -74,10 +74,10 @@
       "gives": "раскадровка, видео и музыкальные релизы",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 11,
-      "last_task": "[Тим] Connect this plugins to our system\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/bdsml_qo05k?si=",
+      "tasks_completed": 12,
+      "last_task": "[Тим] What about klingai? What you say about it\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/bdsml_qo",
       "last_project": "Traffic",
-      "updated_at": "2026-12-04 13:18:27"
+      "updated_at": "2026-12-04 13:27:18"
     },
     "vibe_coder": {
       "name": "Вайбкодер & Micro-SaaS",
@@ -103,7 +103,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 13:22:14"
+      "updated_at": "2026-12-04 13:27:28"
     },
     "researcher": {
       "name": "Разведчик",
@@ -113,10 +113,10 @@
       "gives": "уровень доказательств: studied / partial / title_only / not_studied",
       "next": "router",
       "state": "online",
-      "tasks_completed": 111,
-      "last_task": "[Тим] Connect this plugins to our system\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/bdsml_qo05k?si=",
+      "tasks_completed": 112,
+      "last_task": "[Тим] What about klingai? What you say about it\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/bdsml_qo",
       "last_project": "Traffic",
-      "updated_at": "2026-12-04 13:18:27"
+      "updated_at": "2026-12-04 13:27:18"
     },
     "router": {
       "name": "Маршрутизатор",
@@ -129,7 +129,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 13:22:14"
+      "updated_at": "2026-12-04 13:27:28"
     },
     "analyst": {
       "name": "Аналитик",
@@ -139,10 +139,10 @@
       "gives": "файл в 02_На_Подтверждении",
       "next": "human",
       "state": "online",
-      "tasks_completed": 111,
+      "tasks_completed": 112,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 13:22:14"
+      "updated_at": "2026-12-04 13:27:28"
     },
     "gatekeeper": {
       "name": "Контролёр",
@@ -155,7 +155,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 13:22:14"
+      "updated_at": "2026-12-04 13:27:28"
     },
     "scribe": {
       "name": "Архивариус",
@@ -168,7 +168,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 13:22:14"
+      "updated_at": "2026-12-04 13:27:28"
     },
     "project_lead": {
       "name": "Ведущий агент проекта",
@@ -181,7 +181,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 13:22:14"
+      "updated_at": "2026-12-04 13:27:28"
     },
     "human": {
       "name": "Власлав",
@@ -194,7 +194,7 @@
       "tasks_completed": 0,
       "last_task": "Готов к поручениям",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 13:22:14"
+      "updated_at": "2026-12-04 13:27:28"
     }
   },
   "daemons": {
@@ -238,14 +238,14 @@
     "frontier_model": "auto-frontier",
     "economy_model": "auto-economy",
     "metrics": {
-      "calls_total": 52,
+      "calls_total": 53,
       "calls_by_provider": {
-        "cloud_test_gateway": 52
+        "cloud_test_gateway": 53
       },
       "last_provider": "cloud_test_gateway",
       "last_model": "openai-gateway",
-      "last_call_at": "2026-12-04T20:18:27.698918+00:00",
-      "errors_count": 52
+      "last_call_at": "2026-12-04T20:27:18.798451+00:00",
+      "errors_count": 53
     }
   },
   "statuses": {
