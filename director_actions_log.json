@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796415979618",
+      "ts": "2026-12-04T20:26:19.618304+00:00",
+      "time_local": "13:26:19",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "task_for_execution",
+      "project": "Traffic",
+      "summary": "Поставлена задача #162: What about klingai? What you say about it\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/bdsml_qo05k?si=B0JFBIJgZg2v8Bk6",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796415476015",
       "ts": "2026-12-04T20:17:56.015491+00:00",
       "time_local": "13:17:56",
@@ -1937,20 +1950,7 @@
       "project": "Главный Штаб",
       "summary": "Исполнен запрос (#83): https://quasarlab.dev/",
       "source": "telegram_bot"
-    },
-    {
-      "id": "dirlog-1795000161813",
-      "ts": "2026-11-18T11:09:21.813652+00:00",
-      "time_local": "04:09:21",
-      "user_login": "unityspiritpartners",
-      "full_name": "Власлав (Главный Штаб)",
-      "bot_username": "Личный бот",
-      "director_name": "Тим",
-      "action_type": "nlu_notebooklm_research",
-      "project": "Главный Штаб",
-      "summary": "Исполнен запрос (#82): Детально посмотри что делает этот сайт и что сделанно, какие разработки использует и в чём преимущества",
-      "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-04T20:17:56.015491+00:00"
+  "updated_at": "2026-12-04T20:26:19.618304+00:00"
 }
