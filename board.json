@@ -4188,17 +4188,31 @@
           "from": "intake",
           "to": "gatekeeper",
           "note": "Ответ проверен"
+        },
+        {
+          "t": "2026-12-04 13:17:38",
+          "from": "tg_director",
+          "to": "gatekeeper",
+          "note": "Ответ сохранён в 04_База_Знаний_Синтез и crm_data"
         }
       ],
       "evidence": null,
-      "title": "AUTH_SYNC: Быстрая заявка REQ-607209 (@true1team / @true1team)",
-      "urls": [],
-      "project": "Входящие_Офис",
-      "kind": "command",
+      "title": "TIM: [Тим] Connect this plugins to our system\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/bdsml_qo05k?si=",
+      "urls": [
+        "https://youtube.com/shorts/bdsml_qo05k?si=",
+        "https://youtube.com/shorts/bdsml_qo05k?si=B0JFBIJgZg2v8Bk6"
+      ],
+      "project": "Traffic",
+      "kind": "link",
       "refers_to": null,
       "owner": "gatekeeper",
       "status": "done",
-      "updated": "2026-10-29 23:37:28"
+      "updated": "2026-12-04 13:17:38",
+      "gh_issue": 161,
+      "next": {
+        "who": "done",
+        "what": "Ответ сохранён в 04_База_Знаний_Синтез и crm_data.json"
+      }
     },
     "162": {
       "id": 162,
