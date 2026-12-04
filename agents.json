@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03 22:52:26",
+  "updated": "2026-12-04 01:54:09",
   "system_agents": {
     "tim": {
       "name": "Директор Тим",
@@ -9,10 +9,10 @@
       "gives": "исполнительный отчёт + распределённые ТЗ отделам",
       "next": "strategist / marketer / developer / sales_closer / creative_producer / vibe_coder / researcher",
       "state": "online",
-      "tasks_completed": 183,
-      "last_task": "[Тим] Как нам на это заработать создавая собственную систему нарнесс\n\n[Привязанная ссылка для выполнения]: https://www.th",
-      "last_project": "Главный Штаб",
-      "updated_at": "2026-12-03 08:34:11"
+      "tasks_completed": 184,
+      "last_task": "[Тим] https://youtube.com/shorts/vspBGjmYeE0?si=nwgsPMHuZZPl6v4j",
+      "last_project": "Личный Офис: @true1team",
+      "updated_at": "2026-12-04 01:54:00"
     },
     "strategist": {
       "name": "Стратег",
@@ -74,10 +74,10 @@
       "gives": "раскадровка, видео и музыкальные релизы",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 9,
-      "last_task": "[Тим] Изучи и сделай это для нас.\n\n[Привязанная ссылка для выполнения]: https://youtube.com/shorts/zBjv4LE_XwI?si=PWyTQcN",
-      "last_project": "Traffic",
-      "updated_at": "2026-12-03 01:45:34"
+      "tasks_completed": 10,
+      "last_task": "[Тим] https://youtube.com/shorts/vspBGjmYeE0?si=nwgsPMHuZZPl6v4j",
+      "last_project": "Личный Офис: @true1team",
+      "updated_at": "2026-12-04 01:54:00"
     },
     "vibe_coder": {
       "name": "Вайбкодер & Micro-SaaS",
@@ -103,7 +103,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 22:52:26"
+      "updated_at": "2026-12-04 01:54:09"
     },
     "researcher": {
       "name": "Разведчик",
@@ -113,10 +113,10 @@
       "gives": "уровень доказательств: studied / partial / title_only / not_studied",
       "next": "router",
       "state": "online",
-      "tasks_completed": 109,
-      "last_task": "Фоновый обход TG-каналов (@vibecodings, @sysadminfuture, @ghostghettochild, @belovolov_andrey)",
-      "last_project": "Автономная_База_Знаний_Каналов",
-      "updated_at": "2026-12-03 22:45:47"
+      "tasks_completed": 110,
+      "last_task": "[Тим] https://youtube.com/shorts/vspBGjmYeE0?si=nwgsPMHuZZPl6v4j",
+      "last_project": "Личный Офис: @true1team",
+      "updated_at": "2026-12-04 01:54:00"
     },
     "router": {
       "name": "Маршрутизатор",
@@ -129,7 +129,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 22:52:26"
+      "updated_at": "2026-12-04 01:54:09"
     },
     "analyst": {
       "name": "Аналитик",
@@ -139,10 +139,10 @@
       "gives": "файл в 02_На_Подтверждении",
       "next": "human",
       "state": "online",
-      "tasks_completed": 109,
+      "tasks_completed": 110,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 22:52:26"
+      "updated_at": "2026-12-04 01:54:09"
     },
     "gatekeeper": {
       "name": "Контролёр",
@@ -155,7 +155,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 22:52:26"
+      "updated_at": "2026-12-04 01:54:09"
     },
     "scribe": {
       "name": "Архивариус",
@@ -168,7 +168,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 22:52:26"
+      "updated_at": "2026-12-04 01:54:09"
     },
     "project_lead": {
       "name": "Ведущий агент проекта",
@@ -181,7 +181,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 22:52:26"
+      "updated_at": "2026-12-04 01:54:09"
     },
     "human": {
       "name": "Власлав",
@@ -194,7 +194,7 @@
       "tasks_completed": 0,
       "last_task": "Готов к поручениям",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-03 22:52:26"
+      "updated_at": "2026-12-04 01:54:09"
     }
   },
   "daemons": {
@@ -238,14 +238,14 @@
     "frontier_model": "auto-frontier",
     "economy_model": "auto-economy",
     "metrics": {
-      "calls_total": 49,
+      "calls_total": 50,
       "calls_by_provider": {
-        "cloud_test_gateway": 49
+        "cloud_test_gateway": 50
       },
       "last_provider": "cloud_test_gateway",
       "last_model": "openai-gateway",
-      "last_call_at": "2026-12-03T15:34:11.455274+00:00",
-      "errors_count": 49
+      "last_call_at": "2026-12-04T08:54:00.360513+00:00",
+      "errors_count": 50
     }
   },
   "statuses": {
