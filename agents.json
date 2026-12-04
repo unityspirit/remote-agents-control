@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04 12:21:16",
+  "updated": "2026-12-04 12:22:54",
   "system_agents": {
     "tim": {
       "name": "Директор Тим",
@@ -9,10 +9,10 @@
       "gives": "исполнительный отчёт + распределённые ТЗ отделам",
       "next": "strategist / marketer / developer / sales_closer / creative_producer / vibe_coder / researcher",
       "state": "online",
-      "tasks_completed": 184,
-      "last_task": "[Тим] https://youtube.com/shorts/vspBGjmYeE0?si=nwgsPMHuZZPl6v4j",
-      "last_project": "Личный Офис: @true1team",
-      "updated_at": "2026-12-04 01:54:00"
+      "tasks_completed": 185,
+      "last_task": "[Тим] Разбери как это работает и создай контент план из нового топового тренда который мы можем монитизировать с помощью",
+      "last_project": "Traffic",
+      "updated_at": "2026-12-04 12:22:44"
     },
     "strategist": {
       "name": "Стратег",
@@ -22,10 +22,10 @@
       "gives": "модель монетизации и финансовые метрики",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 160,
-      "last_task": "[Тим] Изучи что это ?\n\n[Привязанная ссылка для выполнения]: https://macos-beta.telegram.org/dictator/#fast",
-      "last_project": "Главный Штаб",
-      "updated_at": "2026-12-03 08:29:05"
+      "tasks_completed": 161,
+      "last_task": "[Тим] Разбери как это работает и создай контент план из нового топового тренда который мы можем монитизировать с помощью",
+      "last_project": "Traffic",
+      "updated_at": "2026-12-04 12:22:44"
     },
     "marketer": {
       "name": "Маркетолог & Трафик",
@@ -48,10 +48,10 @@
       "gives": "готовый код, интерактивные веб-модули и боты",
       "next": "tim",
       "state": "online",
-      "tasks_completed": 164,
-      "last_task": "[Тим] Как нам на это заработать создавая собственную систему нарнесс\n\n[Привязанная ссылка для выполнения]: https://www.th",
-      "last_project": "Главный Штаб",
-      "updated_at": "2026-12-03 08:34:11"
+      "tasks_completed": 165,
+      "last_task": "[Тим] Разбери как это работает и создай контент план из нового топового тренда который мы можем монитизировать с помощью",
+      "last_project": "Traffic",
+      "updated_at": "2026-12-04 12:22:44"
     },
     "sales_closer": {
       "name": "B2B Продажи & Офферы",
@@ -103,7 +103,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 12:21:16"
+      "updated_at": "2026-12-04 12:22:54"
     },
     "researcher": {
       "name": "Разведчик",
@@ -129,7 +129,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 12:21:16"
+      "updated_at": "2026-12-04 12:22:54"
     },
     "analyst": {
       "name": "Аналитик",
@@ -142,7 +142,7 @@
       "tasks_completed": 110,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 12:21:16"
+      "updated_at": "2026-12-04 12:22:54"
     },
     "gatekeeper": {
       "name": "Контролёр",
@@ -155,7 +155,7 @@
       "tasks_completed": 214,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 12:21:16"
+      "updated_at": "2026-12-04 12:22:54"
     },
     "scribe": {
       "name": "Архивариус",
@@ -168,7 +168,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 12:21:16"
+      "updated_at": "2026-12-04 12:22:54"
     },
     "project_lead": {
       "name": "Ведущий агент проекта",
@@ -181,7 +181,7 @@
       "tasks_completed": 209,
       "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 12:21:16"
+      "updated_at": "2026-12-04 12:22:54"
     },
     "human": {
       "name": "Власлав",
@@ -194,7 +194,7 @@
       "tasks_completed": 0,
       "last_task": "Готов к поручениям",
       "last_project": "Все проекты",
-      "updated_at": "2026-12-04 12:21:16"
+      "updated_at": "2026-12-04 12:22:54"
     }
   },
   "daemons": {
@@ -238,14 +238,14 @@
     "frontier_model": "auto-frontier",
     "economy_model": "auto-economy",
     "metrics": {
-      "calls_total": 50,
+      "calls_total": 51,
       "calls_by_provider": {
-        "cloud_test_gateway": 50
+        "cloud_test_gateway": 51
       },
       "last_provider": "cloud_test_gateway",
       "last_model": "openai-gateway",
-      "last_call_at": "2026-12-04T08:54:00.360513+00:00",
-      "errors_count": 50
+      "last_call_at": "2026-12-04T19:22:44.804339+00:00",
+      "errors_count": 51
     }
   },
   "statuses": {
