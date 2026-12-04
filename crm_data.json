@@ -16,9 +16,9 @@
       "action": "Отказываться от 10-шаговых кнопочных ботов (теряющих 15-20% конверсии на каждом шаге) в пользу Telegram Mini Apps (Web UI в 2 клика) и единого Навигатора по каналу",
       "confidence": 0.99,
       "domain": "ux-conversion",
-      "evidence_count": 393,
+      "evidence_count": 394,
       "scope": "global",
-      "last_updated": "2026-12-04T01:54:23.282225"
+      "last_updated": "2026-12-04T12:23:09.559013"
     },
     {
       "id": "dan-martell-ai-leverage-matrix",
@@ -26,9 +26,9 @@
       "action": "Уровень $35K: авто-конспект всех ссылок в Базу Знаний; Уровень $100K: авто-квалификация лидов за 30 сек и контент по SOP; Уровень $1M+: развитие собственной мобильной CRM и автономного роя агентов",
       "confidence": 0.99,
       "domain": "ai-strategy",
-      "evidence_count": 217,
+      "evidence_count": 218,
       "scope": "global",
-      "last_updated": "2026-12-04T01:54:23.282735"
+      "last_updated": "2026-12-04T12:23:09.561597"
     },
     {
       "id": "ltv-qr-retention-without-discounts",
@@ -56,9 +56,9 @@
       "action": "Запускать локальный конвейер 0 ₽/мес: Agent Reach + Jina Reader + yt-dlp -> сценарий без воды -> озвучка edge-tts -> субтитры faster-whisper -> рендер 9:16 через FFmpeg",
       "confidence": 0.99,
       "domain": "content-pipeline",
-      "evidence_count": 292,
+      "evidence_count": 293,
       "scope": "global",
-      "last_updated": "2026-12-04T01:54:23.293828"
+      "last_updated": "2026-12-04T12:23:09.564666"
     },
     {
       "id": "gartner-2026-intelligent-crm",
@@ -96,9 +96,9 @@
       "action": "Автономно выполнять, глубоко понимать контекст и выдавать конкретные интерактивные шаги",
       "confidence": 0.99,
       "domain": "agent-behavior",
-      "evidence_count": 422,
+      "evidence_count": 423,
       "scope": "global",
-      "last_updated": "2026-12-04T01:54:23.300086"
+      "last_updated": "2026-12-04T12:23:09.578806"
     },
     {
       "id": "task-custom-request",
@@ -171,7 +171,7 @@
       "last_updated": "2026-11-08T23:40:44.499129"
     }
   ],
-  "updated_at": "2026-12-04T19:21:32.622714+00:00",
+  "updated_at": "2026-12-04T19:23:10.738279+00:00",
   "knowledge_base": [
     {
       "id": "kb-bot-114",
