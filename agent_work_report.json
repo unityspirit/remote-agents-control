@@ -1,11 +1,11 @@
 {
-  "updated": "2026-11-17 21:12:29",
+  "updated": "2026-12-05 04:00:31",
   "kpis": {
-    "total_completed_works": 312,
-    "tim_master_reports": 60,
-    "active_projects_count": 60,
-    "total_saved_photos": 7,
-    "awaiting_human_count": 33
+    "total_completed_works": 6,
+    "tim_master_reports": 0,
+    "active_projects_count": 3,
+    "total_saved_photos": 0,
+    "awaiting_human_count": 0
   },
   "priority_continuations": [
     {
@@ -17,13 +17,13 @@
       "why_first": "Готова архитектура 12 микро-продуктов и вайбкодинг-конвейер (@vibecodings): парсер заказов в TG, Навигатор канала и диагностика в Mini App запускаются за 24 часа без вложений.",
       "human_action": "Утвердить концепцию первого Mini App (Space Words / Капитан) и предоставить бота в @BotFather.",
       "counts": {
-        "completed_works": 8,
-        "open_tasks": 3,
-        "tim_reports": 3,
-        "saved_photos": 1,
-        "files_on_disk": 48,
-        "size_kb": 333,
-        "ai_analyses": 4,
+        "completed_works": 0,
+        "open_tasks": 0,
+        "tim_reports": 0,
+        "saved_photos": 0,
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
         "research_notes": 0
       },
       "continue_first": {
@@ -48,16 +48,7 @@
         }
       ],
       "research_topic": "лучшие монетизируемые Telegram Mini Apps 2026 парсеры лидов Telegram Stars кейсы выручки",
-      "last_work": {
-        "id": "hist-10",
-        "date": "29.10.2026 20:12",
-        "project": "12 IT Продуктов (Короче Капитан)",
-        "type": "ai_study",
-        "agent": "🧠 ИИ-Аналитик папки",
-        "title": "📷 Изучить скриншот тарифа Mini App Pro и текст воронки",
-        "summary": "Сохранено в память папки (AI_Analysis_History.md)",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
       "project": "Дима Верхняя Синичиха Алапаевск",
@@ -68,12 +59,12 @@
       "why_first": "Самый короткий путь к живым B2B-деньгам: уже собрана база 62 предприятий и 15 адаптированных демо-сайтов, остаётся разослать персонализированные КП директорам.",
       "human_action": "Отправить сгенерированное коммерческое предложение Диме и согласовать условия оплаты.",
       "counts": {
-        "completed_works": 4,
-        "open_tasks": 1,
-        "tim_reports": 2,
+        "completed_works": 0,
+        "open_tasks": 0,
+        "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 52,
-        "size_kb": 36370,
+        "files_on_disk": 0,
+        "size_kb": 0,
         "ai_analyses": 0,
         "research_notes": 0
       },
@@ -99,17 +90,7 @@
         }
       ],
       "research_topic": "закупки щебня и инертных материалов Урал Свердловская область тендеры строительные компании 2026",
-      "last_work": {
-        "id": "card-18",
-        "issue_number": 18,
-        "date": "2026-11-02 12:33:54",
-        "project": "Дима Верхняя Синичиха Алапаевск",
-        "type": "board_card",
-        "agent": "🛡 Контролёр",
-        "title": "#18 TIM: Разбей текущую цель проекта на 3 простых действия на ближайшие 30 минут",
-        "summary": "✅ Готово",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
       "project": "Traffic",
@@ -120,13 +101,13 @@
       "why_first": "Единый двигатель продаж всего холдинга: связка автоворонок, холодного аутрича и коротких Reels/Shorts питает лидами B2B сайты, Доминикану и Micro-SaaS.",
       "human_action": "Выбрать приоритетную нишу для холодного аутрича и утвердить оффер с гарантией.",
       "counts": {
-        "completed_works": 12,
+        "completed_works": 0,
         "open_tasks": 0,
-        "tim_reports": 2,
+        "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 17,
-        "size_kb": 216,
-        "ai_analyses": 9,
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
         "research_notes": 0
       },
       "continue_first": {
@@ -151,16 +132,7 @@
         }
       ],
       "research_topic": "B2B лидогенерация Pay on Results холодный аутрич Telegram конверсионные связки 2026",
-      "last_work": {
-        "id": "hist-13",
-        "date": "23.10.2026 19:09",
-        "project": "Traffic",
-        "type": "ai_study",
-        "agent": "🧠 ИИ-Аналитик папки",
-        "title": "[Ответ к #131] /ceo",
-        "summary": "Сохранено в память папки (AI_Analysis_History.md)",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
       "project": "Unity Inc",
@@ -171,14 +143,14 @@
       "why_first": "Упакована 3-шаговая модель JoinTECH (40-мин аудит -> 6 узлов ИИ-автоматизации -> внедрение под ключ) + регулярная фактура из @sysadminfuture для экспертного канала Global Plus.",
       "human_action": "Провести 40-минутный стратегический звонок с ЛПР заказчика по чек-листу аудита.",
       "counts": {
-        "completed_works": 100,
+        "completed_works": 0,
         "open_tasks": 0,
-        "tim_reports": 3,
+        "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 24,
-        "size_kb": 283323,
-        "ai_analyses": 96,
-        "research_notes": 1
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
+        "research_notes": 0
       },
       "continue_first": {
         "title": "Упаковать 40-минутный B2B AI-Аудит Global Plus + оффер навигатора и автоматизации",
@@ -202,16 +174,7 @@
         }
       ],
       "research_topic": "внедрение AI агентов для малого и среднего бизнеса кейсы окупаемости B2B аудит 2026",
-      "last_work": {
-        "id": "hist-13",
-        "date": "23.10.2026 18:20",
-        "project": "Unity Inc",
-        "type": "ai_study",
-        "agent": "🧠 ИИ-Аналитик папки",
-        "title": "/ceo Оцени экономический эффект и риски: https://www.altahq.com/lp/ai-calling-agent создать систему голосовых ИИ-агентов для продажи B2B кли",
-        "summary": "Сохранено в память папки (AI_Analysis_History.md)",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
       "project": "Ghost Ghetto Child (Музыка)",
@@ -220,15 +183,15 @@
       "priority_score": 89,
       "revenue_potential": "Дистрибуция командного альбома 4 LIFE + медиа-пакет (фикс или прозрачная доля роялти)",
       "why_first": "Вскрыта ошибка старого шаблонного оффера: это рэп-коллектив Р. П. ГОСТ / La Dagon Sector Inc. (лейбл 100PRO), готовящий альбом 4 LIFE и клип «Так закалялась сталь».",
-      "human_action": "Переписать оффер по реальным постам (альбом 4 LIFE) и свести условия оплаты к одному варианту.",
+      "human_action": "Проверить результаты и выбрать следующий шаг.",
       "counts": {
-        "completed_works": 1,
-        "open_tasks": 1,
+        "completed_works": 0,
+        "open_tasks": 0,
         "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 5,
-        "size_kb": 17,
-        "ai_analyses": 1,
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
         "research_notes": 0
       },
       "continue_first": {
@@ -253,17 +216,7 @@
         }
       ],
       "research_topic": "продвижение независимого хип-хоп альбома пресейвы дистрибуция стриминги Россия 2026",
-      "last_work": {
-        "id": "card-109",
-        "issue_number": 109,
-        "date": "2026-10-22 08:18:48",
-        "project": "Ghost Ghetto Child (Музыка)",
-        "type": "board_card",
-        "agent": "🎯 Ведущий агент проекта",
-        "title": "#109 Ghost Ghetto Child: переписать оффер по реальным постам (альбом 4 LIFE), свести условия оплаты (15%/30 000 ₽ vs разово/20%)",
-        "summary": "🛠 В работе у агента · Далее: Подготовить финальный текст оффера для отправки",
-        "status": "in_progress"
-      }
+      "last_work": null
     },
     {
       "project": "GlobalFilms (Filmtools)",
@@ -274,13 +227,13 @@
       "why_first": "Платформа на Next.js 16 уже собрана на ноутбуке (вызывные листы, КПП, сценарии, бюджет) — готова к мобильному тесту со Светланой и коммерческой упаковке.",
       "human_action": "Утвердить состав съемочной группы и внести актуальные тайминги ближайшей смены.",
       "counts": {
-        "completed_works": 3,
-        "open_tasks": 1,
+        "completed_works": 0,
+        "open_tasks": 0,
         "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 2,
-        "size_kb": 9,
-        "ai_analyses": 3,
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
         "research_notes": 0
       },
       "continue_first": {
@@ -305,16 +258,7 @@
         }
       ],
       "research_topic": "облачные сервисы планирования киносъемок вызывные листы КПП аналоги Yamdu StudioBinder",
-      "last_work": {
-        "id": "hist-2",
-        "date": "29.10.2026 21:19",
-        "project": "GlobalFilms (Filmtools)",
-        "type": "ai_study",
-        "agent": "🧠 ИИ-Аналитик папки",
-        "title": "Отдельный сайт квеста «СЕКТА» в открытых источниках я не обнаружил. Сейчас проект представлен через [Instagram @quest_ptg](https://www.insta",
-        "summary": "Сохранено в память папки (AI_Analysis_History.md)",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
       "project": "Белый Доминикана",
@@ -325,12 +269,12 @@
       "why_first": "Готова концепция прямого бронирования вилл (Profitroom + WhatsApp): владельцы вилл в Лас-Терренас теряют 15–18% на OTA и охотно идут на прямые заявки.",
       "human_action": "Подтвердить номер WhatsApp / CRM для прямого приема бронирований от туристов.",
       "counts": {
-        "completed_works": 6,
-        "open_tasks": 1,
-        "tim_reports": 3,
+        "completed_works": 0,
+        "open_tasks": 0,
+        "tim_reports": 0,
         "saved_photos": 0,
         "files_on_disk": 2087,
-        "size_kb": 304542,
+        "size_kb": 304541,
         "ai_analyses": 0,
         "research_notes": 0
       },
@@ -356,17 +300,7 @@
         }
       ],
       "research_topic": "Las Terrenas Dominican Republic luxury villa rentals direct booking market 2026",
-      "last_work": {
-        "id": "card-53",
-        "issue_number": 53,
-        "date": "2026-11-17 15:03:12",
-        "project": "Белый Доминикана",
-        "type": "board_card",
-        "agent": "🛡 Контролёр",
-        "title": "#53 TIM: Profitroom.com study learn copy system and let's implement make money! And give feedback in the spikebot unityspiritpartners unity busi",
-        "summary": "✅ Готово",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
       "project": "Alberta",
@@ -377,12 +311,12 @@
       "why_first": "Задеплоены 2 версии сайта и готовы 9 видео-промптов Google VEO 3.1 + архитектура 900-кадрового Canvas-скролла.",
       "human_action": "Утвердить чистовые видео из Google VEO 3.1 и выдать Telegram-бота для лид-магнита.",
       "counts": {
-        "completed_works": 21,
-        "open_tasks": 1,
-        "tim_reports": 9,
+        "completed_works": 6,
+        "open_tasks": 0,
+        "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 60,
-        "size_kb": 9816,
+        "files_on_disk": 156,
+        "size_kb": 17388,
         "ai_analyses": 6,
         "research_notes": 0
       },
@@ -409,14 +343,13 @@
       ],
       "research_topic": "kinfolk aesthetic personal brand funnel high ticket coaching landing page conversion",
       "last_work": {
-        "id": "card-47",
-        "issue_number": 47,
-        "date": "2026-11-17 21:12:23",
+        "id": "hist-0",
+        "date": "04.11.2026 00:07",
         "project": "Alberta",
-        "type": "board_card",
-        "agent": "🛡 Контролёр",
-        "title": "#47 RESEARCH_MORE: Быстрые клиенты и идеи монетизации для Alberta",
-        "summary": "✅ Готово · Далее: План 72ч зафиксирован",
+        "type": "ai_study",
+        "agent": "🧠 ИИ-Аналитик папки",
+        "title": "Собрать архитектуру Telegram-бота и воронки подписки для Alberta Shirani на 1 000 000 ₽",
+        "summary": "Сохранено в память папки (AI_Analysis_History.md)",
         "status": "done"
       }
     },
@@ -429,12 +362,12 @@
       "why_first": "На ноутбуке круглосуточно работают `khl_live_service_v17.py` и `khl_auto_learning_service.py` — система сама копит статистику и калибрует вероятности.",
       "human_action": "Проверить сигнал модели в Telegram и принять решение по открытию позиции.",
       "counts": {
-        "completed_works": 3,
+        "completed_works": 0,
         "open_tasks": 0,
-        "tim_reports": 2,
+        "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 4122,
-        "size_kb": 170272,
+        "files_on_disk": 0,
+        "size_kb": 0,
         "ai_analyses": 0,
         "research_notes": 0
       },
@@ -460,17 +393,7 @@
         }
       ],
       "research_topic": "live hockey odds Poisson model calibration expected value sports analytics Python",
-      "last_work": {
-        "id": "card-180",
-        "issue_number": 180,
-        "date": "2026-11-06 09:22:30",
-        "project": "Юра",
-        "type": "board_card",
-        "agent": "🛡 Контролёр",
-        "title": "#180 TIM: https://heeipaw.com/products/high-speed-portable-ssd-massive-storage-for-photos-videos-games-files_pxqt?HW-EU-DG-261104--%E7%A1%AC%E7%9",
-        "summary": "✅ Готово",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
       "project": "Автономная_База_Знаний_Каналов",
@@ -481,13 +404,13 @@
       "why_first": "Фоновый монитор каждые 45 минут разбирает новые посты каналов и находит идеи Micro-SaaS, инфоповоды кибербезопасности и конкурентные фичи.",
       "human_action": "Определить цель и ответственного.",
       "counts": {
-        "completed_works": 3,
+        "completed_works": 0,
         "open_tasks": 0,
-        "tim_reports": 1,
+        "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 127,
-        "size_kb": 1463,
-        "ai_analyses": 2,
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
         "research_notes": 0
       },
       "continue_first": {
@@ -512,17 +435,7 @@
         }
       ],
       "research_topic": "тренды Telegram Mini Apps и AI автоматизации бизнеса Россия октябрь 2026",
-      "last_work": {
-        "id": "card-190",
-        "issue_number": 190,
-        "date": "2026-11-08 23:02:59",
-        "project": "Автономная_База_Знаний_Каналов",
-        "type": "board_card",
-        "agent": "🛡 Контролёр",
-        "title": "#190 STATUS: Проверить свежие разборы каналов в Автономная_База_Знаний_Каналов",
-        "summary": "✅ Готово",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
       "project": "Позновалка",
@@ -533,14 +446,14 @@
       "why_first": "Все ваши фото, заметки и ссылки с телефона стекаются сюда и связываются с боевыми проектами.",
       "human_action": "✅ Не требуется — материал изучен и разложен по базам знаний автономно.",
       "counts": {
-        "completed_works": 30,
-        "open_tasks": 3,
+        "completed_works": 0,
+        "open_tasks": 0,
         "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 203,
-        "size_kb": 1295,
-        "ai_analyses": 29,
-        "research_notes": 1
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
+        "research_notes": 0
       },
       "continue_first": {
         "title": "Провести ревизию сохранённых материалов Позновалки и передать лучшие в боевые папки",
@@ -564,171 +477,7 @@
         }
       ],
       "research_topic": "personal knowledge management AI second brain monetization workflows",
-      "last_work": {
-        "id": "hist-8",
-        "date": "28.10.2026 07:53",
-        "project": "Позновалка",
-        "type": "ai_study",
-        "agent": "🧠 ИИ-Аналитик папки",
-        "title": "/strategy",
-        "summary": "Сохранено в память папки (AI_Analysis_History.md)",
-        "status": "done"
-      }
-    },
-    {
-      "project": "Thought/Мысль",
-      "folder": "Thought/Мысль",
-      "lead_agent": "System Cognitive Architect",
-      "priority_score": 68,
-      "revenue_potential": "Интеллектуальное ядро принятия решений, аккумулирующее инсайты Gartner и аналитику.",
-      "why_first": "Синтез данных между всеми узлами системы, аналитика рычагов роста и отчетность.",
-      "human_action": "Утвердить приоритетные стратегические направления на текущий квартал.",
-      "counts": {
-        "completed_works": 5,
-        "open_tasks": 0,
-        "tim_reports": 1,
-        "saved_photos": 0,
-        "files_on_disk": 0,
-        "size_kb": 0,
-        "ai_analyses": 4,
-        "research_notes": 0
-      },
-      "continue_first": {
-        "title": "Синтез данных между всеми узлами системы, аналитика рычагов роста и отчетность.",
-        "cmd": "TIM: Изучи текущее состояние папки «Thought/Мысль», оцени потенциал заработка и выполни первоочередной шаг: Синтез данных между всеми узлами системы, аналитика рычагов роста и отчетность."
-      },
-      "recommended_agents": [
-        {
-          "key": "tim",
-          "label": "👑 Директор Тим (План и запуск)",
-          "cmd": "TIM: Составь исполнительный план монетизации и первых шагов по проекту Thought/Мысль"
-        },
-        {
-          "key": "researcher",
-          "label": "🔎 Разведчик (Аудит папки)",
-          "cmd": "STATUS: Полный статус и инвентаризация файлов Thought/Мысль"
-        },
-        {
-          "key": "marketer",
-          "label": "📈 Маркетолог (Оффер и воронка)",
-          "cmd": "MARKETING: Разработать оффер и воронку привлечения клиентов для Thought/Мысль"
-        }
-      ],
-      "research_topic": "Thought/Мысль рынок конкуренты кейсы монетизации 2026",
-      "last_work": {
-        "id": "card-188",
-        "issue_number": 188,
-        "date": "2026-11-08 23:00:54",
-        "project": "Thought/Мысль",
-        "type": "board_card",
-        "agent": "🛡 Контролёр",
-        "title": "#188 TIM: https://go.thoughtspot.com/analyst-report-gartner-predicts-intelligent-applications.html?utm_source=google&utm_medium=cpc&utm_campaign=",
-        "summary": "✅ Готово",
-        "status": "done"
-      }
-    },
-    {
-      "project": "Grok_xAI_Teammates",
-      "folder": "Grok_xAI_Teammates",
-      "lead_agent": "Autonomous AI Teammates Architect",
-      "priority_score": 68,
-      "revenue_potential": "Запуск постоянных облачных ИИ-сотрудников ($30–$200/мес) с выделенными браузерными сессиями и доступом к CRM.",
-      "why_first": "Архитектура интеграции облачных агентов xAI, маршрутизация задач и веб-скрейпинг.",
-      "human_action": "Определить бюджет и ключевые задачи для первого облачного ИИ-сотрудника.",
-      "counts": {
-        "completed_works": 2,
-        "open_tasks": 0,
-        "tim_reports": 0,
-        "saved_photos": 0,
-        "files_on_disk": 4,
-        "size_kb": 12,
-        "ai_analyses": 2,
-        "research_notes": 0
-      },
-      "continue_first": {
-        "title": "Архитектура интеграции облачных агентов xAI, маршрутизация задач и веб-скрейпинг.",
-        "cmd": "TIM: Изучи текущее состояние папки «Grok_xAI_Teammates», оцени потенциал заработка и выполни первоочередной шаг: Архитектура интеграции облачных агентов xAI, маршрутизация задач и веб-скрейпинг."
-      },
-      "recommended_agents": [
-        {
-          "key": "tim",
-          "label": "👑 Директор Тим (План и запуск)",
-          "cmd": "TIM: Составь исполнительный план монетизации и первых шагов по проекту Grok_xAI_Teammates"
-        },
-        {
-          "key": "researcher",
-          "label": "🔎 Разведчик (Аудит папки)",
-          "cmd": "STATUS: Полный статус и инвентаризация файлов Grok_xAI_Teammates"
-        },
-        {
-          "key": "marketer",
-          "label": "📈 Маркетолог (Оффер и воронка)",
-          "cmd": "MARKETING: Разработать оффер и воронку привлечения клиентов для Grok_xAI_Teammates"
-        }
-      ],
-      "research_topic": "Grok_xAI_Teammates рынок конкуренты кейсы монетизации 2026",
-      "last_work": {
-        "id": "hist-1",
-        "date": "22.10.2026 08:23",
-        "project": "Grok_xAI_Teammates",
-        "type": "ai_study",
-        "agent": "🧠 ИИ-Аналитик папки",
-        "title": "https://x.ai/bot?utm_source=google_paid&utm_medium=paid&utm_campaign=grokbot_yt_en_emea_t1_maxconv_demandgen&utm_content=828009486204&cc_gcl",
-        "summary": "Сохранено в память папки (AI_Analysis_History.md)",
-        "status": "done"
-      }
-    },
-    {
-      "project": "Татьяна tentorium.ru",
-      "folder": "Татьяна tentorium.ru",
-      "lead_agent": "E-Commerce & Recurring Order Specialist",
-      "priority_score": 68,
-      "revenue_potential": "E-commerce воронка повторных заказов и работа с базой постоянных покупателей.",
-      "why_first": "Оптимизация структуры каталога, настройка триггеров повторных покупок и аналитика.",
-      "human_action": "Утвердить обновленный каталог товаров и акционные наборы для рассылки.",
-      "counts": {
-        "completed_works": 2,
-        "open_tasks": 0,
-        "tim_reports": 1,
-        "saved_photos": 0,
-        "files_on_disk": 6,
-        "size_kb": 71063,
-        "ai_analyses": 0,
-        "research_notes": 0
-      },
-      "continue_first": {
-        "title": "Оптимизация структуры каталога, настройка триггеров повторных покупок и аналитика.",
-        "cmd": "TIM: Изучи текущее состояние папки «Татьяна tentorium.ru», оцени потенциал заработка и выполни первоочередной шаг: Оптимизация структуры каталога, настройка триггеров повторных покупок и аналитика."
-      },
-      "recommended_agents": [
-        {
-          "key": "tim",
-          "label": "👑 Директор Тим (План и запуск)",
-          "cmd": "TIM: Составь исполнительный план монетизации и первых шагов по проекту Татьяна tentorium.ru"
-        },
-        {
-          "key": "researcher",
-          "label": "🔎 Разведчик (Аудит папки)",
-          "cmd": "STATUS: Полный статус и инвентаризация файлов Татьяна tentorium.ru"
-        },
-        {
-          "key": "marketer",
-          "label": "📈 Маркетолог (Оффер и воронка)",
-          "cmd": "MARKETING: Разработать оффер и воронку привлечения клиентов для Татьяна tentorium.ru"
-        }
-      ],
-      "research_topic": "Татьяна tentorium.ru рынок конкуренты кейсы монетизации 2026",
-      "last_work": {
-        "id": "card-169",
-        "issue_number": 169,
-        "date": "2026-11-03 11:54:18",
-        "project": "Татьяна tentorium.ru",
-        "type": "board_card",
-        "agent": "🛡 Контролёр",
-        "title": "#169 TIM: Поручи стратегу (Личный Офис: @true1team): Найди всё работу которую мы делали для Татьяны tentorium.ru",
-        "summary": "✅ Готово",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
       "project": "AI Skills & Nobel Stabilization",
@@ -739,7 +488,7 @@
       "why_first": "Математическое моделирование денежных потоков и активация специализированных агентных скиллов.",
       "human_action": "Выбрать текущий сценарий макро-стабилизации (агрессивный рост vs защита ликвидности).",
       "counts": {
-        "completed_works": 1,
+        "completed_works": 0,
         "open_tasks": 0,
         "tim_reports": 0,
         "saved_photos": 0,
@@ -770,69 +519,175 @@
         }
       ],
       "research_topic": "AI Skills & Nobel Stabilization рынок конкуренты кейсы монетизации 2026",
-      "last_work": {
-        "id": "card-139",
-        "issue_number": 139,
-        "date": "2026-11-17 21:12:23",
-        "project": "AI Skills & Nobel Stabilization",
-        "type": "board_card",
-        "agent": "🛡 Контролёр",
-        "title": "#139 https://youtube.com/shorts/ELsXhePjBxI?is=owO7SftLb1t-keGE graphics is the same as we use obsidian what's the difference?",
-        "summary": "✅ Готово · Далее: Ответ готов в Базе Знаний (Note_139)",
-        "status": "done"
-      }
+      "last_work": null
     },
     {
-      "project": "Личное — обучение и релокация",
-      "folder": "Личное — обучение и релокация",
-      "lead_agent": "Education & Global Mobility Lead",
+      "project": "Alex Brus Питер",
+      "folder": "Alex Brus Питер",
+      "lead_agent": "Construction Quiz & Lead Qualifier",
       "priority_score": 68,
-      "revenue_potential": "Поступление в Hive Helsinki (бесплатное обучение) и получение студенческого ВНЖ Финляндии с правом работы.",
-      "why_first": "Подготовка гайда по отбору, визовым регламентам Финляндии и документам на ВНЖ.",
-      "human_action": "Пройти 2-часовой онлайн-тест на память и логику на сайте hive.fi.",
+      "revenue_potential": "Квиз-калькулятор сметы загородного дома с прогревом лидов и передачей в отдел продаж.",
+      "why_first": "Расчет динамической сметы, сбор контактных данных и квалификация лидов.",
+      "human_action": "Сверить актуальные расценки за кубометр бруса для калькулятора сметы.",
       "counts": {
-        "completed_works": 1,
+        "completed_works": 0,
         "open_tasks": 0,
         "tim_reports": 0,
         "saved_photos": 0,
-        "files_on_disk": 3,
-        "size_kb": 12,
+        "files_on_disk": 0,
+        "size_kb": 0,
         "ai_analyses": 0,
         "research_notes": 0
       },
       "continue_first": {
-        "title": "Подготовка гайда по отбору, визовым регламентам Финляндии и документам на ВНЖ.",
-        "cmd": "TIM: Изучи текущее состояние папки «Личное — обучение и релокация», оцени потенциал заработка и выполни первоочередной шаг: Подготовка гайда по отбору, визовым регламентам Финляндии и документам на ВНЖ."
+        "title": "Расчет динамической сметы, сбор контактных данных и квалификация лидов.",
+        "cmd": "TIM: Изучи текущее состояние папки «Alex Brus Питер», оцени потенциал заработка и выполни первоочередной шаг: Расчет динамической сметы, сбор контактных данных и квалификация лидов."
       },
       "recommended_agents": [
         {
           "key": "tim",
           "label": "👑 Директор Тим (План и запуск)",
-          "cmd": "TIM: Составь исполнительный план монетизации и первых шагов по проекту Личное — обучение и релокация"
+          "cmd": "TIM: Составь исполнительный план монетизации и первых шагов по проекту Alex Brus Питер"
         },
         {
           "key": "researcher",
           "label": "🔎 Разведчик (Аудит папки)",
-          "cmd": "STATUS: Полный статус и инвентаризация файлов Личное — обучение и релокация"
+          "cmd": "STATUS: Полный статус и инвентаризация файлов Alex Brus Питер"
         },
         {
           "key": "marketer",
           "label": "📈 Маркетолог (Оффер и воронка)",
-          "cmd": "MARKETING: Разработать оффер и воронку привлечения клиентов для Личное — обучение и релокация"
+          "cmd": "MARKETING: Разработать оффер и воронку привлечения клиентов для Alex Brus Питер"
         }
       ],
-      "research_topic": "Личное — обучение и релокация рынок конкуренты кейсы монетизации 2026",
-      "last_work": {
-        "id": "card-103",
-        "issue_number": 103,
-        "date": "2026-11-17 21:12:23",
-        "project": "Личное — обучение и релокация",
-        "type": "board_card",
-        "agent": "🛡 Контролёр",
-        "title": "#103 https://youtu.be/NxTsA72O5x0?is=s-V7foF6lqFoaocy изучи детально о чём они говорят в этом видео и создай для нас пошаговый план действий что ",
-        "summary": "✅ Готово · Далее: Готово в 04_База_Знаний_Синтез",
-        "status": "done"
-      }
+      "research_topic": "Alex Brus Питер рынок конкуренты кейсы монетизации 2026",
+      "last_work": null
+    },
+    {
+      "project": "Alex ChopChop",
+      "folder": "Alex ChopChop",
+      "lead_agent": "Retail & Local Services Growth Lead",
+      "priority_score": 68,
+      "revenue_potential": "LTV-маркетинг, возврат спящих клиентов и автоматизированная запись через мессенджеры.",
+      "why_first": "Пустая папка: нужна ли — уточнить цель или удалить.",
+      "human_action": "Согласовать дату запуска рассылки по спящей базе постоянных клиентов.",
+      "counts": {
+        "completed_works": 0,
+        "open_tasks": 0,
+        "tim_reports": 0,
+        "saved_photos": 0,
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
+        "research_notes": 0
+      },
+      "continue_first": {
+        "title": "Пустая папка: нужна ли — уточнить цель или удалить.",
+        "cmd": "TIM: Изучи текущее состояние папки «Alex ChopChop», оцени потенциал заработка и выполни первоочередной шаг: Пустая папка: нужна ли — уточнить цель или удалить."
+      },
+      "recommended_agents": [
+        {
+          "key": "tim",
+          "label": "👑 Директор Тим (План и запуск)",
+          "cmd": "TIM: Составь исполнительный план монетизации и первых шагов по проекту Alex ChopChop"
+        },
+        {
+          "key": "researcher",
+          "label": "🔎 Разведчик (Аудит папки)",
+          "cmd": "STATUS: Полный статус и инвентаризация файлов Alex ChopChop"
+        },
+        {
+          "key": "marketer",
+          "label": "📈 Маркетолог (Оффер и воронка)",
+          "cmd": "MARKETING: Разработать оффер и воронку привлечения клиентов для Alex ChopChop"
+        }
+      ],
+      "research_topic": "Alex ChopChop рынок конкуренты кейсы монетизации 2026",
+      "last_work": null
+    },
+    {
+      "project": "Alviole",
+      "folder": "Alviole",
+      "lead_agent": "Enterprise Outreach Lead",
+      "priority_score": 68,
+      "revenue_potential": "Развитие направления «Alviole» в связке с экосистемой Виртуального Офиса.",
+      "why_first": "Проверить статус и актуальность.",
+      "human_action": "Решить: продолжать ли аутрич.",
+      "counts": {
+        "completed_works": 0,
+        "open_tasks": 0,
+        "tim_reports": 0,
+        "saved_photos": 0,
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
+        "research_notes": 0
+      },
+      "continue_first": {
+        "title": "Проверить статус и актуальность.",
+        "cmd": "TIM: Изучи текущее состояние папки «Alviole», оцени потенциал заработка и выполни первоочередной шаг: Проверить статус и актуальность."
+      },
+      "recommended_agents": [
+        {
+          "key": "tim",
+          "label": "👑 Директор Тим (План и запуск)",
+          "cmd": "TIM: Составь исполнительный план монетизации и первых шагов по проекту Alviole"
+        },
+        {
+          "key": "researcher",
+          "label": "🔎 Разведчик (Аудит папки)",
+          "cmd": "STATUS: Полный статус и инвентаризация файлов Alviole"
+        },
+        {
+          "key": "marketer",
+          "label": "📈 Маркетолог (Оффер и воронка)",
+          "cmd": "MARKETING: Разработать оффер и воронку привлечения клиентов для Alviole"
+        }
+      ],
+      "research_topic": "Alviole рынок конкуренты кейсы монетизации 2026",
+      "last_work": null
+    },
+    {
+      "project": "Grok_xAI_Teammates",
+      "folder": "Grok_xAI_Teammates",
+      "lead_agent": "Autonomous AI Teammates Architect",
+      "priority_score": 68,
+      "revenue_potential": "Запуск постоянных облачных ИИ-сотрудников ($30–$200/мес) с выделенными браузерными сессиями и доступом к CRM.",
+      "why_first": "Архитектура интеграции облачных агентов xAI, маршрутизация задач и веб-скрейпинг.",
+      "human_action": "Определить бюджет и ключевые задачи для первого облачного ИИ-сотрудника.",
+      "counts": {
+        "completed_works": 0,
+        "open_tasks": 0,
+        "tim_reports": 0,
+        "saved_photos": 0,
+        "files_on_disk": 0,
+        "size_kb": 0,
+        "ai_analyses": 0,
+        "research_notes": 0
+      },
+      "continue_first": {
+        "title": "Архитектура интеграции облачных агентов xAI, маршрутизация задач и веб-скрейпинг.",
+        "cmd": "TIM: Изучи текущее состояние папки «Grok_xAI_Teammates», оцени потенциал заработка и выполни первоочередной шаг: Архитектура интеграции облачных агентов xAI, маршрутизация задач и веб-скрейпинг."
+      },
+      "recommended_agents": [
+        {
+          "key": "tim",
+          "label": "👑 Директор Тим (План и запуск)",
+          "cmd": "TIM: Составь исполнительный план монетизации и первых шагов по проекту Grok_xAI_Teammates"
+        },
+        {
+          "key": "researcher",
+          "label": "🔎 Разведчик (Аудит папки)",
+          "cmd": "STATUS: Полный статус и инвентаризация файлов Grok_xAI_Teammates"
+        },
+        {
+          "key": "marketer",
+          "label": "📈 Маркетолог (Оффер и воронка)",
+          "cmd": "MARKETING: Разработать оффер и воронку привлечения клиентов для Grok_xAI_Teammates"
+        }
+      ],
+      "research_topic": "Grok_xAI_Teammates рынок конкуренты кейсы монетизации 2026",
+      "last_work": null
     }
   ],
   "by_agent": [
@@ -842,87 +697,10 @@
       "emoji": "👑",
       "role": "Генеральный AI-Директор холдинга: принимает поручения от Власлава, координирует 7 отделов (стратегия, маркетинг, разработка, продажи, медиа, вайбкодинг, разведка) и формирует мастер-отчёты.",
       "state": "online",
-      "tasks_completed": 60,
-      "last_project": "Главный Штаб",
-      "last_task": "[Тим] https://www.instagram.com/reel/DfzPj_5NrgN/?lqvp=OHZuaW81NHhuZnQ3",
-      "updated_at": "2026-11-17 15:40:42"
-    },
-    {
-      "key": "intake",
-      "name": "Приёмщик",
-      "emoji": "📥",
-      "role": "Принимает каждый запрос из Офиса, создаёт карточку, определяет тип (ссылка / команда / утверждение).",
-      "state": "online",
-      "tasks_completed": 149,
+      "tasks_completed": 0,
       "last_project": "Все проекты",
-      "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
-      "updated_at": "2026-11-17 21:12:25"
-    },
-    {
-      "key": "router",
-      "name": "Маршрутизатор",
-      "emoji": "🧭",
-      "role": "Выбирает проект и ведущего агента по онтологии. При низкой уверенности не угадывает, а предлагает до 3 вариантов.",
-      "state": "online",
-      "tasks_completed": 149,
-      "last_project": "Все проекты",
-      "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
-      "updated_at": "2026-11-17 21:12:25"
-    },
-    {
-      "key": "gatekeeper",
-      "name": "Контролёр",
-      "emoji": "🛡",
-      "role": "Не даёт написать «выполнено» без доказательств; проверяет, что карточка и ответ согласованы.",
-      "state": "online",
-      "tasks_completed": 149,
-      "last_project": "Все проекты",
-      "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
-      "updated_at": "2026-11-17 21:12:25"
-    },
-    {
-      "key": "scribe",
-      "name": "Архивариус",
-      "emoji": "🗂",
-      "role": "Раскладывает утверждённое по папкам: Внедрено_Из_Офиса_*.md, _office/TASKS.md проекта, база знаний, доска.",
-      "state": "online",
-      "tasks_completed": 114,
-      "last_project": "Все проекты",
-      "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
-      "updated_at": "2026-11-17 21:12:25"
-    },
-    {
-      "key": "project_lead",
-      "name": "Ведущий агент проекта",
-      "emoji": "🎯",
-      "role": "Берёт распределённую карточку и ведёт её по задачам из _office/TASKS.md. Имя определяется проектом (см. projects.json).",
-      "state": "online",
-      "tasks_completed": 114,
-      "last_project": "Все проекты",
-      "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
-      "updated_at": "2026-11-17 21:12:25"
-    },
-    {
-      "key": "researcher",
-      "name": "Разведчик",
-      "emoji": "🔎",
-      "role": "Открывает источники (сайты, Telegram, Instagram-подписи, YouTube-субтитры) и честно фиксирует, что удалось прочитать.",
-      "state": "online",
-      "tasks_completed": 68,
-      "last_project": "Автономная_База_Знаний_Каналов",
-      "last_task": "Фоновый обход TG-каналов (@vibecodings, @sysadminfuture, @ghostghettochild, @belovolov_andrey)",
-      "updated_at": "2026-11-17 16:07:25"
-    },
-    {
-      "key": "analyst",
-      "name": "Аналитик",
-      "emoji": "🧠",
-      "role": "Пишет предложение (суть, как применить, что сделает ИИ, что нужно от человека) ТОЛЬКО по реально прочитанному тексту.",
-      "state": "online",
-      "tasks_completed": 68,
-      "last_project": "Все проекты",
-      "last_task": "#9006: 🎬 Проверить Filmtools со смартфона (с Светланой)",
-      "updated_at": "2026-11-17 21:12:25"
+      "last_task": "Готов к поручениям",
+      "updated_at": "2026-12-05 04:00:27"
     },
     {
       "key": "strategist",
@@ -930,21 +708,10 @@
       "emoji": "📊",
       "role": "Chief Strategy Officer: бизнес-моделирование, unit-экономика, анализ рисков и приоритизация шагов.",
       "state": "online",
-      "tasks_completed": 50,
-      "last_project": "Главный Штаб",
-      "last_task": "[Тим] https://www.instagram.com/reel/DfzPj_5NrgN/?lqvp=OHZuaW81NHhuZnQ3",
-      "updated_at": "2026-11-17 15:40:42"
-    },
-    {
-      "key": "developer",
-      "name": "Главный Разработчик",
-      "emoji": "💻",
-      "role": "Fullstack & TMA Lead: архитектура Telegram Mini Apps, веб-платформ (Filmtools, KHL), базы данных и API.",
-      "state": "online",
-      "tasks_completed": 50,
-      "last_project": "Главный Штаб",
-      "last_task": "[Тим] https://www.instagram.com/reel/DfzPj_5NrgN/?lqvp=OHZuaW81NHhuZnQ3",
-      "updated_at": "2026-11-17 15:40:42"
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Готов к поручениям",
+      "updated_at": "2026-12-05 04:00:27"
     },
     {
       "key": "marketer",
@@ -952,32 +719,21 @@
       "emoji": "📈",
       "role": "Performance Lead: офферы, воронки лидогенерации (Pay-on-Results), связки трафика и лид-магниты.",
       "state": "online",
-      "tasks_completed": 46,
-      "last_project": "Главный Штаб",
-      "last_task": "[Тим] https://www.instagram.com/reel/DfzPj_5NrgN/?lqvp=OHZuaW81NHhuZnQ3",
-      "updated_at": "2026-11-17 15:40:42"
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Готов к поручениям",
+      "updated_at": "2026-12-05 04:00:27"
     },
     {
-      "key": "creative_producer",
-      "name": "Креативный Продюсер",
-      "emoji": "🎬",
-      "role": "Media Director: сценарии, Google VEO 3.1 видеопромпты, международная дистрибуция треков и кино Светланы.",
+      "key": "developer",
+      "name": "Главный Разработчик",
+      "emoji": "💻",
+      "role": "Fullstack & TMA Lead: архитектура Telegram Mini Apps, веб-платформ (Filmtools, KHL), базы данных и API.",
       "state": "online",
-      "tasks_completed": 5,
-      "last_project": "Входящие_Офис",
-      "last_task": "https://youtube.com/shorts/dLGjXxAUvyg?is=E7S7KgIwREXT3BGY",
-      "updated_at": "2026-11-17 14:47:07"
-    },
-    {
-      "key": "vibe_coder",
-      "name": "Вайбкодер & Micro-SaaS",
-      "emoji": "⚡",
-      "role": "AI Fullstack Rapid Prototyper: экспресс-сборка Micro-SaaS, парсеров и Telegram Mini Apps за 24 часа через связку Claude Code + Claude Design (HANDOFF.md), 3D WebGL и Next.js.",
-      "state": "online",
-      "tasks_completed": 4,
-      "last_project": "Личный Офис: @true1team",
-      "last_task": "Вайбкодер — предложи быстрый Micro-SaaS или Telegram-бот для Личный Офис: @true1team",
-      "updated_at": "2026-11-02 12:30:45"
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Готов к поручениям",
+      "updated_at": "2026-12-05 04:00:27"
     },
     {
       "key": "sales_closer",
@@ -985,751 +741,110 @@
       "emoji": "🤝",
       "role": "B2B Deal Closer: персонализированные коммерческие предложения (КП), скрипты переговоров и базы директоров.",
       "state": "online",
-      "tasks_completed": 2,
-      "last_project": "Unity Inc",
-      "last_task": "Упакуй продающий 1-страничный оффер B2B AI-Аудита Unity Inc / Global Plus по модели JoinTECH и список первых 10 компаний для аутрича",
-      "updated_at": "2026-11-02 12:38:26"
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Готов к поручениям",
+      "updated_at": "2026-12-05 04:00:27"
+    },
+    {
+      "key": "creative_producer",
+      "name": "Креативный Продюсер",
+      "emoji": "🎬",
+      "role": "Media Director: сценарии, Google VEO 3.1 видеопромпты, международная дистрибуция треков и кино Светланы.",
+      "state": "online",
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Готов к поручениям",
+      "updated_at": "2026-12-05 04:00:27"
+    },
+    {
+      "key": "vibe_coder",
+      "name": "Вайбкодер & Micro-SaaS",
+      "emoji": "⚡",
+      "role": "AI Fullstack Rapid Prototyper: экспресс-сборка Micro-SaaS, парсеров и Telegram Mini Apps за 24 часа через связку Claude Code + Claude Design (HANDOFF.md), 3D WebGL и Next.js.",
+      "state": "online",
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Готов к поручениям",
+      "updated_at": "2026-12-05 04:00:27"
+    },
+    {
+      "key": "intake",
+      "name": "Приёмщик",
+      "emoji": "📥",
+      "role": "Принимает каждый запрос из Офиса, создаёт карточку, определяет тип (ссылка / команда / утверждение).",
+      "state": "online",
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Ожидание задач",
+      "updated_at": "2026-12-05 04:00:27"
+    },
+    {
+      "key": "researcher",
+      "name": "Разведчик",
+      "emoji": "🔎",
+      "role": "Открывает источники (сайты, Telegram, Instagram-подписи, YouTube-субтитры) и честно фиксирует, что удалось прочитать.",
+      "state": "online",
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Ожидание задач",
+      "updated_at": "2026-12-05 04:00:27"
+    },
+    {
+      "key": "router",
+      "name": "Маршрутизатор",
+      "emoji": "🧭",
+      "role": "Выбирает проект и ведущего агента по онтологии. При низкой уверенности не угадывает, а предлагает до 3 вариантов.",
+      "state": "online",
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Ожидание задач",
+      "updated_at": "2026-12-05 04:00:27"
+    },
+    {
+      "key": "analyst",
+      "name": "Аналитик",
+      "emoji": "🧠",
+      "role": "Пишет предложение (суть, как применить, что сделает ИИ, что нужно от человека) ТОЛЬКО по реально прочитанному тексту.",
+      "state": "online",
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Ожидание задач",
+      "updated_at": "2026-12-05 04:00:27"
+    },
+    {
+      "key": "gatekeeper",
+      "name": "Контролёр",
+      "emoji": "🛡",
+      "role": "Не даёт написать «выполнено» без доказательств; проверяет, что карточка и ответ согласованы.",
+      "state": "online",
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Ожидание задач",
+      "updated_at": "2026-12-05 04:00:27"
+    },
+    {
+      "key": "scribe",
+      "name": "Архивариус",
+      "emoji": "🗂",
+      "role": "Раскладывает утверждённое по папкам: Внедрено_Из_Офиса_*.md, _office/TASKS.md проекта, база знаний, доска.",
+      "state": "online",
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Ожидание задач",
+      "updated_at": "2026-12-05 04:00:27"
+    },
+    {
+      "key": "project_lead",
+      "name": "Ведущий агент проекта",
+      "emoji": "🎯",
+      "role": "Берёт распределённую карточку и ведёт её по задачам из _office/TASKS.md. Имя определяется проектом (см. projects.json).",
+      "state": "online",
+      "tasks_completed": 0,
+      "last_project": "Все проекты",
+      "last_task": "Ожидание задач",
+      "updated_at": "2026-12-05 04:00:27"
     }
   ],
-  "recent_work_log": [
-    {
-      "id": "card-147",
-      "issue_number": 147,
-      "date": "2026-11-17 21:12:23",
-      "project": "12 IT Продуктов (Короче Капитан)",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#147 https://www.customaistore.com/launch?v=803&gc_id=24312469597&h_ad_id=826526575099&utm_source=YouTube&utm_medium=paid&utm_term=TM&utm_campaig",
-      "summary": "📂 Передано в проект · Далее: Готово в ai_store_builder/ (99/100 SEO). Ждёт токен @BotFather (#9002)",
-      "status": "distributed"
-    },
-    {
-      "id": "card-143",
-      "issue_number": 143,
-      "date": "2026-11-17 21:12:23",
-      "project": "12 IT Продуктов (Короче Капитан)",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#143 https://www.abacum.ai/?utm_feeditemid=&utm_device=m&utm_term=&utm_source=google&utm_medium=paid-search&utm_campaign=PPC+%7C+Search+%7C+Brand",
-      "summary": "✅ Готово · Далее: Готово в Плейбуке БЗ",
-      "status": "done"
-    },
-    {
-      "id": "card-127",
-      "issue_number": 127,
-      "date": "2026-11-17 21:12:23",
-      "project": "12 IT Продуктов (Короче Капитан)",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#127 https://www.pirates-world.de/ study and learn how can we benefit from them!",
-      "summary": "✅ Готово · Далее: Готово в Плейбуке БЗ",
-      "status": "done"
-    },
-    {
-      "id": "card-139",
-      "issue_number": 139,
-      "date": "2026-11-17 21:12:23",
-      "project": "AI Skills & Nobel Stabilization",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#139 https://youtube.com/shorts/ELsXhePjBxI?is=owO7SftLb1t-keGE graphics is the same as we use obsidian what's the difference?",
-      "summary": "✅ Готово · Далее: Ответ готов в Базе Знаний (Note_139)",
-      "status": "done"
-    },
-    {
-      "id": "card-47",
-      "issue_number": 47,
-      "date": "2026-11-17 21:12:23",
-      "project": "Alberta",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#47 RESEARCH_MORE: Быстрые клиенты и идеи монетизации для Alberta",
-      "summary": "✅ Готово · Далее: План 72ч зафиксирован",
-      "status": "done"
-    },
-    {
-      "id": "card-140",
-      "issue_number": 140,
-      "date": "2026-11-17 21:12:23",
-      "project": "Traffic",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#140 https://univerus.ai/lp/dohodnye-sajty/start?gcpc=e5a65&utm_source=youtube.in-stream&utm_medium=dohodnye-sajty&utm_campaign=uniai_2026&utm_co",
-      "summary": "✅ Готово · Далее: Готово в Плейбуке БЗ",
-      "status": "done"
-    },
-    {
-      "id": "card-71",
-      "issue_number": 71,
-      "date": "2026-11-17 21:12:23",
-      "project": "Traffic",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#71 TIM: https://toonbee.ai/g-special?campaignid=24055309917&adgroupid=201682384747&adid=831011988388&gad_source=2&gad_campaignid=24055309917",
-      "summary": "✅ Готово · Далее: Сохранено как референс воронки",
-      "status": "done"
-    },
-    {
-      "id": "card-19",
-      "issue_number": 19,
-      "date": "2026-11-17 21:12:23",
-      "project": "Unity Inc",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#19 https://space.gnssacademy.com/spacecareerweek26-yt/?utm_source=google&utm_medium=paid&utm_campaign=SCW26_GOOGLE_T1_NORD_DG-FRIO&utm_term=T1_",
-      "summary": "✅ Готово · Далее: Объединено с #17",
-      "status": "done"
-    },
-    {
-      "id": "card-184",
-      "issue_number": 184,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#184 https://www.etoro.com/?utm_source=55386&utm_campaign=CAMP24426321014|AG206924747412|Devicem|KW|MT|Target|Targetid|Creative830550792632&Task=",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #184 → Костя» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-182",
-      "issue_number": 182,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#182 👀 Зарабатывай вместе с нами",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #182 → 12 IT Продуктов (Короче Капитан)» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-177",
-      "issue_number": 177,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#177 https://www.chaos.com/vray?utm_term=&utm_campaign=GG_DG_V-Ray_TRY_T1_F1_EN&utm_source=google&utm_medium=cpc&utm_id=24148523427&hsa_acc=43957",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #177 → Unity Inc» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-175",
-      "issue_number": 175,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#175 Скуф из Японии заработал $13,450 за месяц на девушке, которую создал с помощью Claude. 47-летний мужик завёл виртуальной девушке аккаунты в ",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #175 → 12 IT Продуктов (Короче Капитан)» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-174",
-      "issue_number": 174,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#174 Claude ищет людей без опыта работы с ИИ на удалённую работу с зарплатой до 3,3 млн рублей в месяц. Кандидатам предстоит изучать нейросеть, п",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #174 → Личное — обучение и релокация» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-171",
-      "issue_number": 171,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#171 Собрал полностью локального голосового ассистента без облаков и подписок. Выкладываю в open source / Habr https://share.google/R7ANrhteo63lR",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #171 → AltaHQ_AI_Calling» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-170",
-      "issue_number": 170,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#170 Изучи тренды по книгам самым продающие в интернете для массового создания каждый день по новой книге и продажи размещение этих книг каждый д",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #170 → 12 IT Продуктов (Короче Капитан)» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-155",
-      "issue_number": 155,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#155 https://www.instagram.com/p/DewzZZsiYfW/?img_index=4&xtok=MW5naXlpZ2Q3eDg2NA== learn and tell me whats they MVP for they project",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #155 → Grok_xAI_Teammates» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-154",
-      "issue_number": 154,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#154 🌟 Скилл для ИИ соберёт ваше древо до седьмого колена  В сети появился скилл, который строит полное генеалогическое древо по тысячам источник",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #154 → Личное — обучение и релокация» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-153",
-      "issue_number": 153,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#153 https://www.instagram.com/intermiamibuzz пример бизнеса в автоматическом режиме",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #153 → Traffic» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-148",
-      "issue_number": 148,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#148 https://youtube.com/shorts/n224C0yfK9c?is=b_G0-dBrGSTehbJz изучи что за замена гит которая называется сайте scion?",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #148 → Главный Штаб» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-138",
-      "issue_number": 138,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#138 https://info.fisherinvestments.com/en-ca/campaigns/dgri/1m?PC=FACCCAEA99&CC=0FKX&fbclid=IwdGRjcAVKEihleHRuA2FlbQEwAHBkb2YFYWRpZAAAL9DMy-hjc3",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #138 → Unity Inc» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-137",
-      "issue_number": 137,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#137 https://youtube.com/shorts/L_KAd2sl9RY?is=9tJYjcsCoAJ0HRKJ learn from every tool how can we use it for our needs.",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #137 → AI Skills & Nobel Stabilization» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-136",
-      "issue_number": 136,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#136 https://youtube.com/shorts/mjFc8P5no8o?is=r2zw2yXqiOFp_rE- study and learn how we make money next week for sure I can invest my time to help",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #136 → 12 IT Продуктов (Короче Капитан)» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-129",
-      "issue_number": 129,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#129 https://lnkd.in/p/dTrMf8as learn and tell why is it good for me vladislavtundas LinkedIn",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #129 → Личное — обучение и релокация» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-70",
-      "issue_number": 70,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#70 TIM: https://youtube.com/shorts/dLGjXxAUvyg?is=E7S7KgIwREXT3BGY",
-      "summary": "✅ Готово · Далее: Сохранено в отчётах Тима",
-      "status": "done"
-    },
-    {
-      "id": "card-61",
-      "issue_number": 61,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#61 https://go.shadowpages.io/thealexanderlari-booking?utm_term=1322537527",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #61 → Traffic» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-59",
-      "issue_number": 59,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#59 https://youtube.com/shorts/uz-zrN-3b2A?is=-P6mTLH9trYsCyt7 learn how to make your own ai system implement this service",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #59 → Главный Штаб» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-57",
-      "issue_number": 57,
-      "date": "2026-11-17 21:12:23",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🧑 Власлав",
-      "title": "#57 https://www.instagram.com/reel/DfcReHwgDIu/?psln=cnhwdWRnMDFsOHJ0 learn from this post and tell me what you learned and continue",
-      "summary": "🧑 Ждёт вашего решения · Далее: «✅ Утверждаю #57 → Позновалка» или выбрать другой проект",
-      "status": "awaiting_approval"
-    },
-    {
-      "id": "card-151",
-      "issue_number": 151,
-      "date": "2026-11-17 21:12:23",
-      "project": "Главный Штаб",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#151 ⚡️ Сэм Альтман устроил ПОДГОН — OpenAI дропнула модель GPT-6.1 Terra.  Теперь втрое быстрее справляется с задачами на компе, умеет заполнять",
-      "summary": "✅ Готово · Далее: Применено в GitHub_Control_Panel/_office",
-      "status": "done"
-    },
-    {
-      "id": "card-150",
-      "issue_number": 150,
-      "date": "2026-11-17 21:12:23",
-      "project": "Главный Штаб",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#150 Anthropic выпустила новый ГАЙД по ИИ-агентам — в этот раз рассказали про субагентов и сокращение затрат.  Особенно полезно тем, кто разрабат",
-      "summary": "✅ Готово · Далее: Применено в GitHub_Control_Panel/_office",
-      "status": "done"
-    },
-    {
-      "id": "card-149",
-      "issue_number": 149,
-      "date": "2026-11-17 21:12:23",
-      "project": "Главный Штаб",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#149 https://youtube.com/shorts/n224C0yfK9c?is=b_G0-dBrGSTehbJz изучи что за замена гит которая называется сайте scion?",
-      "summary": "✅ Готово · Далее: Объединено с #148",
-      "status": "done"
-    },
-    {
-      "id": "card-146",
-      "issue_number": 146,
-      "date": "2026-11-17 21:12:23",
-      "project": "Главный Штаб",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#146 https://delvi.tech/?gad_source=2&gad_campaignid=23878973489 изучи проект научись сделай такой проект прибыльным для меня!",
-      "summary": "✅ Готово · Далее: Готово в Плейбуке БЗ",
-      "status": "done"
-    },
-    {
-      "id": "card-144",
-      "issue_number": 144,
-      "date": "2026-11-17 21:12:23",
-      "project": "Главный Штаб",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#144 https://onapsis.com/sap-cybersecurity/?utm_source=google&utm_medium=cpc&utm_campaign=Demand_Gen_Retargeting&utm_content=793174376294&utm_ter",
-      "summary": "✅ Готово · Далее: Готово в Плейбуке БЗ",
-      "status": "done"
-    },
-    {
-      "id": "card-77",
-      "issue_number": 77,
-      "date": "2026-11-17 21:12:23",
-      "project": "Главный Штаб",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#77 TIM: [Тим] https://www.instagram.com/reel/DfQWuxWTUul/?mdxt=eW13cG53YnZmMjN5",
-      "summary": "✅ Готово · Далее: Разобрано в Cloud #56 и Issue #77",
-      "status": "done"
-    },
-    {
-      "id": "card-74",
-      "issue_number": 74,
-      "date": "2026-11-17 21:12:23",
-      "project": "Главный Штаб",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#74 TIM: https://www.ixbt.com/news/2026/11/15/brauzer-no-ne-dlia-liudei-cloudflare-otkryla-isxodnyi-kod-kitesurf-brauzera-dlia-ii-agentov.html l",
-      "summary": "✅ Готово · Далее: Использовать как R&D для Web-агентов",
-      "status": "done"
-    },
-    {
-      "id": "card-67",
-      "issue_number": 67,
-      "date": "2026-11-17 21:12:23",
-      "project": "Главный Штаб",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#67 TIM: [Тим] Use notebooklm to research a platform to start dropshiping business in 65 seconds",
-      "summary": "✅ Готово · Далее: Сохранено в отчётах Тима",
-      "status": "done"
-    },
-    {
-      "id": "card-103",
-      "issue_number": 103,
-      "date": "2026-11-17 21:12:23",
-      "project": "Личное — обучение и релокация",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#103 https://youtu.be/NxTsA72O5x0?is=s-V7foF6lqFoaocy изучи детально о чём они говорят в этом видео и создай для нас пошаговый план действий что ",
-      "summary": "✅ Готово · Далее: Готово в 04_База_Знаний_Синтез",
-      "status": "done"
-    },
-    {
-      "id": "card-152",
-      "issue_number": 152,
-      "date": "2026-11-17 21:12:23",
-      "project": "Позновалка",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#152 What is sharktank https://youtube.com/shorts/PFO3cJzIFfc?is=LxhnjobZoOElyVH2 What is he talking about?",
-      "summary": "✅ Готово · Далее: Готово в Note_152",
-      "status": "done"
-    },
-    {
-      "id": "card-54",
-      "issue_number": 54,
-      "date": "2026-11-17 21:12:23",
-      "project": "Позновалка",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#54 https://www.reptbattero.com/",
-      "summary": "✅ Готово · Далее: Ответ готов (не профиль Traffic)",
-      "status": "done"
-    },
-    {
-      "id": "card-9001",
-      "issue_number": 9001,
-      "date": "2026-11-17 18:18:06",
-      "project": "Виртуальный Офис",
-      "type": "board_card",
-      "agent": "🤖 security",
-      "title": "#9001 🔑 Сменить GitHub-токен (старый был в открытом виде в скриптах; теперь вынесен в .office_secrets.json, но его надо перевыпустить)",
-      "summary": "✅ Готово · Далее: Токены вынесены в локальный защищённый .tg_daemon_config.json; деплой-скрипты и agents_live блокируют любую утечку через SECRET_PATTERNS.",
-      "status": "done"
-    },
-    {
-      "id": "card-167",
-      "issue_number": 167,
-      "date": "2026-11-17 18:18:06",
-      "project": "Личный Офис: @true1team",
-      "type": "board_card",
-      "agent": "👑 Директор Тим",
-      "title": "#167 TIM: Изучи состояние папки «Личный Офис: @true1team», оцени быстрый путь к деньгам и сформируй план действий отделов",
-      "summary": "✅ Готово · Далее: Пакет быстрого старта: AI-витрина/лендинг Open V3 (CPA $150) + аудит 3 ниш через seo-audit и cro; передано в True 1 Team/_office/TASKS.md",
-      "status": "done"
-    },
-    {
-      "id": "card-78",
-      "issue_number": 78,
-      "date": "2026-11-17 15:40:44",
-      "project": "Главный Штаб",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#78 TIM: [Тим] https://www.instagram.com/reel/DfzPj_5NrgN/?lqvp=OHZuaW81NHhuZnQ3",
-      "summary": "✅ Готово",
-      "status": "done"
-    },
-    {
-      "id": "tim-20261117_154009",
-      "issue_number": 78,
-      "date": "2026-11-17 15:40:09",
-      "project": "Главный Штаб",
-      "type": "tim_report",
-      "agent": "👑 Директор Тим",
-      "departments": "🔎 Аналитик & Разведчик, 📊 Стратег, 📈 Маркетолог & Трафик, 💻 Главный Разработчик",
-      "title": "[Тим] https://www.instagram.com/reel/DfzPj_5NrgN/?lqvp=OHZuaW81NHhuZnQ3",
-      "summary": "Власлав, поручение принято и скоординировано между 4 отделами (Аналитик & Разведчик, Стратег, Маркетолог & Трафик, Главный Разработчик) в рамках проекта «Главный Штаб». Сформирована прикладная связка монетизации, воронки привлечения и техни",
-      "human_action": "Проверить отчёт в панели «👑 Тим» и подтвердить старт запуска по проекту «Главный Штаб».",
-      "status": "done"
-    },
-    {
-      "id": "card-43",
-      "issue_number": 43,
-      "date": "2026-11-17 15:09:36",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#43 TIM: NOTEBOOKLM_RAG: Проведи глубинный анализ без галлюцинаций по источнику/теме: https://www.optimizely.com/campaigns/who-is-mark-eting?utm",
-      "summary": "✅ Готово",
-      "status": "done"
-    },
-    {
-      "id": "tim-20261117_150859",
-      "issue_number": 43,
-      "date": "2026-11-17 15:08:59",
-      "project": "Входящие_Офис",
-      "type": "tim_report",
-      "agent": "👑 Директор Тим",
-      "departments": "🔎 Аналитик & Разведчик, 📊 Стратег, 📈 Маркетолог & Трафик, 💻 Главный Разработчик",
-      "title": "NOTEBOOKLM_RAG: Проведи глубинный анализ без галлюцинаций по источнику/теме: https://www.optimizely.com/campaigns/who-is-mark-eting?utm_sour",
-      "summary": "Власлав, поручение принято и скоординировано между 4 отделами (Аналитик & Разведчик, Стратег, Маркетолог & Трафик, Главный Разработчик) в рамках проекта «Входящие_Офис». Сформирована прикладная связка монетизации, воронки привлечения и техн",
-      "human_action": "Проверить отчёт в панели «👑 Тим» и подтвердить старт запуска по проекту «Входящие_Офис».",
-      "status": "done"
-    },
-    {
-      "id": "card-45",
-      "issue_number": 45,
-      "date": "2026-11-17 15:08:24",
-      "project": "True 1 Team",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#45 📷 Изучить фото (3 шт.) для True 1 Team",
-      "summary": "✅ Готово",
-      "status": "done"
-    },
-    {
-      "id": "photo-photo_45_3.jpg",
-      "issue_number": 45,
-      "date": "2026-11-17 15:08:04",
-      "project": "True 1 Team",
-      "type": "photo_study",
-      "agent": "📷 Vision & OCR Агент",
-      "title": "Фото изучено: 📷 Изучить фото (3 шт.) для True 1 Team",
-      "summary": "Размер: 612x1360 px\n[ru] 12:20 э Search after each room, give а fresh critic the render and the client's references. ask for pass or fail, the five biggest problems and specific fixes. fix the worst i",
-      "image_url": "https://raw.githubusercontent.com/GlobalTeamPartners/remote-agents-control/data/uploads/true_1_team/1794435793338_3.jpg",
-      "status": "done"
-    },
-    {
-      "id": "photo-photo_45_2.jpg",
-      "issue_number": 45,
-      "date": "2026-11-17 15:08:04",
-      "project": "True 1 Team",
-      "type": "photo_study",
-      "agent": "📷 Vision & OCR Агент",
-      "title": "Фото изучено: 📷 Изучить фото (3 шт.) для True 1 Team",
-      "summary": "Размер: 612x1360 px\n[ru] 12:20 э Search rooms -4 check the geometry against the original plan and its dimensions use blender with python for the scene and three.js for the browser viewer bake the ligh",
-      "image_url": "https://raw.githubusercontent.com/GlobalTeamPartners/remote-agents-control/data/uploads/true_1_team/1794435793338_2.jpg",
-      "status": "done"
-    },
-    {
-      "id": "photo-photo_45_1.jpg",
-      "issue_number": 45,
-      "date": "2026-11-17 15:08:04",
-      "project": "True 1 Team",
-      "type": "photo_study",
-      "agent": "📷 Vision & OCR Агент",
-      "title": "Фото изучено: 📷 Изучить фото (3 шт.) для True 1 Team",
-      "summary": "Размер: 612x1360 px\n[ru] 12:18 э Search it сап take а 2d blueprint and turn it into а full 3d walkthrough уои сап actually explore. these sell for $5k to $10k per plan. and the buyers are already out ",
-      "image_url": "https://raw.githubusercontent.com/GlobalTeamPartners/remote-agents-control/data/uploads/true_1_team/1794435793338_1.jpg",
-      "status": "done"
-    },
-    {
-      "id": "photo-photo_45_3.jpg",
-      "issue_number": 45,
-      "date": "2026-11-17 15:08:04",
-      "project": "Личный Офис: @true1team",
-      "type": "photo_study",
-      "agent": "📷 Vision & OCR Агент",
-      "title": "Фото изучено: 📷 Изучить фото (3 шт.) для True 1 Team",
-      "summary": "Размер: 612x1360 px\n[ru] 12:20 э Search after each room, give а fresh critic the render and the client's references. ask for pass or fail, the five biggest problems and specific fixes. fix the worst i",
-      "image_url": "https://raw.githubusercontent.com/GlobalTeamPartners/remote-agents-control/data/uploads/true_1_team/1794435793338_3.jpg",
-      "status": "done"
-    },
-    {
-      "id": "photo-photo_45_2.jpg",
-      "issue_number": 45,
-      "date": "2026-11-17 15:08:04",
-      "project": "Личный Офис: @true1team",
-      "type": "photo_study",
-      "agent": "📷 Vision & OCR Агент",
-      "title": "Фото изучено: 📷 Изучить фото (3 шт.) для True 1 Team",
-      "summary": "Размер: 612x1360 px\n[ru] 12:20 э Search rooms -4 check the geometry against the original plan and its dimensions use blender with python for the scene and three.js for the browser viewer bake the ligh",
-      "image_url": "https://raw.githubusercontent.com/GlobalTeamPartners/remote-agents-control/data/uploads/true_1_team/1794435793338_2.jpg",
-      "status": "done"
-    },
-    {
-      "id": "photo-photo_45_1.jpg",
-      "issue_number": 45,
-      "date": "2026-11-17 15:08:04",
-      "project": "Личный Офис: @true1team",
-      "type": "photo_study",
-      "agent": "📷 Vision & OCR Агент",
-      "title": "Фото изучено: 📷 Изучить фото (3 шт.) для True 1 Team",
-      "summary": "Размер: 612x1360 px\n[ru] 12:18 э Search it сап take а 2d blueprint and turn it into а full 3d walkthrough уои сап actually explore. these sell for $5k to $10k per plan. and the buyers are already out ",
-      "image_url": "https://raw.githubusercontent.com/GlobalTeamPartners/remote-agents-control/data/uploads/true_1_team/1794435793338_1.jpg",
-      "status": "done"
-    },
-    {
-      "id": "card-46",
-      "issue_number": 46,
-      "date": "2026-11-17 15:07:36",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#46 TIM: NOTEBOOKLM_RAG: Проведи глубинный анализ без галлюцинаций по источнику/теме: https://www.softswiss.com/ learn from this project how to ",
-      "summary": "✅ Готово",
-      "status": "done"
-    },
-    {
-      "id": "tim-20261117_150705",
-      "issue_number": 46,
-      "date": "2026-11-17 15:07:05",
-      "project": "Входящие_Офис",
-      "type": "tim_report",
-      "agent": "👑 Директор Тим",
-      "departments": "🔎 Аналитик & Разведчик, 📊 Стратег, 📈 Маркетолог & Трафик, 💻 Главный Разработчик",
-      "title": "NOTEBOOKLM_RAG: Проведи глубинный анализ без галлюцинаций по источнику/теме: https://www.softswiss.com/ learn from this project how to make ",
-      "summary": "Власлав, поручение принято и скоординировано между 4 отделами (Аналитик & Разведчик, Стратег, Маркетолог & Трафик, Главный Разработчик) в рамках проекта «Входящие_Офис». Сформирована прикладная связка монетизации, воронки привлечения и техн",
-      "human_action": "Проверить отчёт в панели «👑 Тим» и подтвердить старт запуска по проекту «Входящие_Офис».",
-      "status": "done"
-    },
-    {
-      "id": "tim-20261117_150606",
-      "issue_number": 47,
-      "date": "2026-11-17 15:06:06",
-      "project": "Alberta",
-      "type": "tim_report",
-      "agent": "👑 Директор Тим",
-      "departments": "📊 Стратег, 📈 Маркетолог & Трафик",
-      "title": "RESEARCH_MORE: Быстрые клиенты и идеи монетизации для Alberta",
-      "summary": "Власлав, поручение принято и скоординировано между 2 отделами (Стратег, Маркетолог & Трафик) в рамках проекта «Alberta». Сформирована прикладная связка монетизации, воронки привлечения и технической сборки без лишних затрат.",
-      "human_action": "Проверить отчёт в панели «👑 Тим» и подтвердить старт запуска по проекту «Alberta».",
-      "status": "done"
-    },
-    {
-      "id": "card-48",
-      "issue_number": 48,
-      "date": "2026-11-17 15:05:39",
-      "project": "Alberta",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#48 Собрать архитектуру Telegram-бота и воронки подписки для Alberta Shirani на 1 000 000 ₽",
-      "summary": "✅ Готово",
-      "status": "done"
-    },
-    {
-      "id": "tim-20261117_150519",
-      "issue_number": 48,
-      "date": "2026-11-17 15:05:19",
-      "project": "Alberta",
-      "type": "tim_report",
-      "agent": "👑 Директор Тим",
-      "departments": "📈 Маркетолог & Трафик, 💻 Главный Разработчик",
-      "title": "Собрать архитектуру Telegram-бота и воронки подписки для Alberta Shirani на 1 000 000 ₽",
-      "summary": "Создадим Telegram‑бота с Mini App‑навигацией, интегрируем автоматический лид‑квалификатор и систему QR‑кодов для повторных продаж. Воронка: бесплатный 40‑мин разбор → платный аудит → подписка на пакет услуг. Приём 1 000 000 ₽ будет достигну",
-      "human_action": "Подтвердить бюджет 200 000 ₽ на рекламные кампании и предоставить доступ к корпоративному Telegram‑каналу Alberta.",
-      "status": "done"
-    },
-    {
-      "id": "card-49",
-      "issue_number": 49,
-      "date": "2026-11-17 15:04:53",
-      "project": "Traffic",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#49 TIM: 1. Продукт & Закрытый Клуб",
-      "summary": "✅ Готово",
-      "status": "done"
-    },
-    {
-      "id": "tim-20261117_150430",
-      "issue_number": 49,
-      "date": "2026-11-17 15:04:30",
-      "project": "Traffic",
-      "type": "tim_report",
-      "agent": "👑 Директор Тим",
-      "departments": "📊 Стратег, 📈 Маркетолог & Трафик, 💻 Главный Разработчик",
-      "title": "1. Продукт & Закрытый Клуб",
-      "summary": "Власлав, поручение принято и скоординировано между 3 отделами (Стратег, Маркетолог & Трафик, Главный Разработчик) в рамках проекта «Traffic». Сформирована прикладная связка монетизации, воронки привлечения и технической сборки без лишних за",
-      "human_action": "Проверить отчёт в панели «👑 Тим» и подтвердить старт запуска по проекту «Traffic».",
-      "status": "done"
-    },
-    {
-      "id": "card-50",
-      "issue_number": 50,
-      "date": "2026-11-17 15:04:02",
-      "project": "Alberta",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#50 TIM: Выяви главный триггер женщин 30-50 лет по одной из перечисленных ранее тем, проанализируй для этого все запросы на всех онлайн-площадка",
-      "summary": "✅ Готово",
-      "status": "done"
-    },
-    {
-      "id": "tim-20261117_150339",
-      "issue_number": 50,
-      "date": "2026-11-17 15:03:39",
-      "project": "Alberta",
-      "type": "tim_report",
-      "agent": "👑 Директор Тим",
-      "departments": "🔎 Аналитик & Разведчик, 📊 Стратег, 📈 Маркетолог & Трафик, 💻 Главный Разработчик",
-      "title": "Выяви главный триггер женщин 30-50 лет по одной из перечисленных ранее тем, проанализируй для этого все запросы на всех онлайн-площадках и с",
-      "summary": "Власлав, поручение принято и скоординировано между 4 отделами (Аналитик & Разведчик, Стратег, Маркетолог & Трафик, Главный Разработчик) в рамках проекта «Alberta». Сформирована прикладная связка монетизации, воронки привлечения и техническо",
-      "human_action": "Проверить отчёт в панели «👑 Тим» и подтвердить старт запуска по проекту «Alberta».",
-      "status": "done"
-    },
-    {
-      "id": "card-53",
-      "issue_number": 53,
-      "date": "2026-11-17 15:03:12",
-      "project": "Белый Доминикана",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#53 TIM: Profitroom.com study learn copy system and let's implement make money! And give feedback in the spikebot unityspiritpartners unity busi",
-      "summary": "✅ Готово",
-      "status": "done"
-    },
-    {
-      "id": "tim-20261117_150248",
-      "issue_number": 53,
-      "date": "2026-11-17 15:02:48",
-      "project": "Белый Доминикана",
-      "type": "tim_report",
-      "agent": "👑 Директор Тим",
-      "departments": "📊 Стратег, 📈 Маркетолог & Трафик, 💻 Главный Разработчик",
-      "title": "Profitroom.com study learn copy system and let's implement make money! And give feedback in the spikebot unityspiritpartners unity business",
-      "summary": "Власлав, поручение принято и скоординировано между 3 отделами (Стратег, Маркетолог & Трафик, Главный Разработчик) в рамках проекта «Белый Доминикана». Сформирована прикладная связка монетизации, воронки привлечения и технической сборки без ",
-      "human_action": "Проверить отчёт в панели «👑 Тим» и подтвердить старт запуска по проекту «Белый Доминикана».",
-      "status": "done"
-    },
-    {
-      "id": "card-55",
-      "issue_number": 55,
-      "date": "2026-11-17 15:01:31",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#55 TIM: https://pivex.com/h?prc_id=1204&utm_source=google&utm_medium=cpc&utm_campaign=24417053234&utm_adgroupid=201559059573&utm_ad=83019097984",
-      "summary": "✅ Готово",
-      "status": "done"
-    },
-    {
-      "id": "tim-20261117_150103",
-      "issue_number": 55,
-      "date": "2026-11-17 15:01:03",
-      "project": "Входящие_Офис",
-      "type": "tim_report",
-      "agent": "👑 Директор Тим",
-      "departments": "🔎 Аналитик & Разведчик, 📊 Стратег, 📈 Маркетолог & Трафик, 💻 Главный Разработчик",
-      "title": "https://pivex.com/h?prc_id=1204&utm_source=google&utm_medium=cpc&utm_campaign=24417053234&utm_adgroupid=201559059573&utm_ad=830190979841&utm",
-      "summary": "Власлав, поручение принято и скоординировано между 4 отделами (Аналитик & Разведчик, Стратег, Маркетолог & Трафик, Главный Разработчик) в рамках проекта «Входящие_Офис». Сформирована прикладная связка монетизации, воронки привлечения и техн",
-      "human_action": "Проверить отчёт в панели «👑 Тим» и подтвердить старт запуска по проекту «Входящие_Офис».",
-      "status": "done"
-    },
-    {
-      "id": "card-56",
-      "issue_number": 56,
-      "date": "2026-11-17 15:00:24",
-      "project": "Входящие_Офис",
-      "type": "board_card",
-      "agent": "🛡 Контролёр",
-      "title": "#56 TIM: https://www.comss.ru/page.php?id=22854 изучи как это применить для нашей офисной системы для улучшения",
-      "summary": "✅ Готово",
-      "status": "done"
-    }
-  ]
+  "recent_work_log": []
 }
