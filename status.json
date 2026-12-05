@@ -1,14 +1,12 @@
 {
-  "last_seen": "2026-12-05T10:57:14.513976+00:00",
+  "last_seen": "2026-12-05T10:58:15.834560+00:00",
   "waiting_for_agent": 0,
   "worker_version": "20.5-pwa-vault-gta-telemetry30d",
   "platform": "win32",
   "model_router": {
     "preferred_provider": "auto",
-    "configured_providers": [
-      "gemini"
-    ],
-    "active_mode": "production_api (gemini)",
+    "configured_providers": [],
+    "active_mode": "hybrid_test_gateway (Cloud Free LLM + Deterministic Engine)",
     "vps_ready": true,
     "cost_architecture": "Anthropic 2026 Tiered Routing (Frontier + Economy + Single-Loop)",
     "frontier_model": "auto-frontier",
