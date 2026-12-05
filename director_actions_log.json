@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796480781226",
+      "ts": "2026-12-05T14:26:21.226826+00:00",
+      "time_local": "07:26:21",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "task_for_execution",
+      "project": "Traffic",
+      "summary": "Поставлена задача #164: Пойми о чём говорят",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796463977681",
       "ts": "2026-12-05T09:46:17.681870+00:00",
       "time_local": "02:46:17",
@@ -1937,20 +1950,7 @@
       "project": "Traffic",
       "summary": "Исполнен запрос (#91): https://www.instagram.com/reel/DdU3ZaFTFC7/?fqnt=MXM0YjdjNW5sMWNpcw==",
       "source": "telegram_bot"
-    },
-    {
-      "id": "dirlog-1795178281741",
-      "ts": "2026-11-20T12:38:01.741293+00:00",
-      "time_local": "05:38:01",
-      "user_login": "true1team",
-      "full_name": "@true1team",
-      "bot_username": "Личный бот",
-      "director_name": "Тим",
-      "action_type": "nlu_notebooklm_research",
-      "project": "Traffic",
-      "summary": "Исполнен запрос (#90): https://www.instagram.com/p/Df2vZaXE7RH/?img_index=4&cnvx=MTR6NGk1MXc0NTllZw==",
-      "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-05T09:46:17.681870+00:00"
+  "updated_at": "2026-12-05T14:26:21.226826+00:00"
 }
