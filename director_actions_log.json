@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796488872816",
+      "ts": "2026-12-05T16:41:12.816519+00:00",
+      "time_local": "09:41:12",
+      "user_login": "aliashirani",
+      "full_name": "Alberta Shirani",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Директор Альберты",
+      "action_type": "nlu_follow_up_step",
+      "project": "Alberta",
+      "summary": "Исполнен запрос (#166): [Голосовое/аудио сообщение — расшифровка]:\nПрикрепляю аудио-голосовое с моим голосом-эталоном. Используй его для записи голосовых аудиопрактик в боте Альберт Один Бот. Пользователь",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796487686962",
       "ts": "2026-12-05T16:21:26.962865+00:00",
       "time_local": "09:21:26",
@@ -1937,20 +1950,7 @@
       "project": "Главный Штаб",
       "summary": "Исполнен запрос (#104): https://youtube.com/shorts/HuCODFehKRg?is=8HE1MoXLlXBZ2Wro",
       "source": "telegram_bot"
-    },
-    {
-      "id": "dirlog-1795383020986",
-      "ts": "2026-11-22T21:30:20.986277+00:00",
-      "time_local": "14:30:20",
-      "user_login": "unityspiritpartners",
-      "full_name": "Власлав (Главный Штаб)",
-      "bot_username": "Личный бот",
-      "director_name": "Тим",
-      "action_type": "nlu_notebooklm_research",
-      "project": "Главный Штаб",
-      "summary": "Исполнен запрос (#103): https://www.instagram.com/reel/DcbbTdxyhbs/?knvt=MWN6NjJ0eGY2ZGVnbg==",
-      "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-05T16:21:26.962865+00:00"
+  "updated_at": "2026-12-05T16:41:12.816519+00:00"
 }
