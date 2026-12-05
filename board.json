@@ -4068,6 +4068,12 @@
           "from": "tg_director",
           "to": "gatekeeper",
           "note": "Ответ сохранён в 04_База_Знаний_Синтез и crm_data"
+        },
+        {
+          "t": "2026-12-04 22:23:56",
+          "from": "tg_director",
+          "to": "gatekeeper",
+          "note": "Ответ сохранён в 04_База_Знаний_Синтез и crm_data"
         }
       ],
       "evidence": {
@@ -4084,7 +4090,7 @@
       "refers_to": null,
       "owner": "gatekeeper",
       "status": "done",
-      "updated": "2026-12-03 08:34:18",
+      "updated": "2026-12-04 22:23:56",
       "gh_issue": 158,
       "next": {
         "who": "done",
