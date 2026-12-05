@@ -171,7 +171,7 @@
       "last_updated": "2026-11-08T23:40:44.499129"
     }
   ],
-  "updated_at": "2026-12-05T16:59:07.110269Z",
+  "updated_at": "2026-12-05T21:10:20.437366Z",
   "knowledge_base": [
     {
       "id": "kb-bot-114",
@@ -699,10 +699,10 @@
       "id": "kb-bot-165",
       "issue": 165,
       "category": "Проект: Traffic",
-      "title": "http://t.me/border_rubot?startapp=c_poizon_do_dveri я хочу чтоб ты сделал нам такой магазин изучи проработай и сделай для нас такой сервис к",
+      "title": "Как это работает как они это делаю проанализируй разберись и скажи мне — контекст: http://t.me/border_rubot?startapp=c_poizon_do_dveri я хоч",
       "source_url": "http://t.me/border_rubot?startapp=c_poizon_do_dveri",
-      "summary": "Приветствую, `@true1team`! На связи **Тим**, Личный ИИ-Директор в Global Spirit Group (Контур: *Traffic*, Задача #165).\n\nВласлав, задача ясна. Разбираю твой запрос на запуск сервиса-конкурента/аналога под брендом **`vlasloves`** на базе архитектуры Telegram Web App для выкупа товаров (в частности, по модели Poizon / доставка оригинальных брендовых вещей из Китая под ключ).\n\n### 1. Анализ первоисточника (`border_rubot`)\nПо данным ссылки `https://t.me/border_rubot?startapp=c_poizon_do_dveri`:\n* **Формат:** Telegram Mini App (TMA), работающий внутри мессенджера через параметр `startapp`.\n* **Масш",
-      "updated_at": "2026-12-05T15:26:00.954563Z"
+      "summary": "👑 **Ответ Директора «Тим»** · Папка: `Traffic` · Задача `#165`\n\nПриветствую, `@true1team`! На связи **Тим**, Личный ИИ-Директор в Global Spirit Group. Разбираю твой запрос на создание сервиса заказа товаров из Китая/Poizon под брендом **`vlasloves`** на базе архитектуры Telegram Web App (аналог `@border_rubot`).\n\n---\n\n### 1. Как это работает под капотом (Архитектура сервиса типа Border / Poizon)\n\nТакие сервисы строятся по гибридной схеме «Telegram Bot + Web App (Mini App) + Логистический бэкенд»:\n\n1. **Точка входа (Telegram Bot + Start App):**\n   * Пользователь переходит по ссылке вроде `t.me/",
+      "updated_at": "2026-12-05T21:10:15.572260Z"
     },
     {
       "id": "kb-bot-166",
