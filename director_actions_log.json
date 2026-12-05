@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796505053619",
+      "ts": "2026-12-05T21:10:53.619069+00:00",
+      "time_local": "14:10:53",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "nlu_notebooklm_research",
+      "project": "Traffic",
+      "summary": "Исполнен запрос (#167): 💖 ОБНОВЛЁННЫЙ БОТ, который находит интим фотки и видео девушек из переписок ВКОНТАКТЕ, INSTAGRAM или по НОМЕРУ ТЕЛЕФОНА🔥\n\n✅Даю ссылочку: t.me/intim_glaz_bot\n\nНайди интим фотки или ",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796505022416",
       "ts": "2026-12-05T21:10:22.416049+00:00",
       "time_local": "14:10:22",
@@ -1937,20 +1950,7 @@
       "project": "Главный Штаб",
       "summary": "Обновлён Личный Директор «Аршак» (без токена)",
       "source": "virtual_office"
-    },
-    {
-      "id": "dirlog-1795465037998",
-      "ts": "2026-11-23T20:17:17.998243+00:00",
-      "time_local": "13:17:17",
-      "user_login": "unityspiritpartners",
-      "full_name": "Власлав (Главный Штаб)",
-      "bot_username": "Личный бот",
-      "director_name": "Тим",
-      "action_type": "nlu_follow_up_step",
-      "project": "Главный Штаб",
-      "summary": "Исполнен запрос (#107): This is my version of my phone find a folder Unity Inc project in folder amneziavpn setup for beeline — контекст: This is my version of my phone find a folder Unity Inc project in ",
-      "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-05T21:10:22.416049+00:00"
+  "updated_at": "2026-12-05T21:10:53.619069+00:00"
 }
