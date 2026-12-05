@@ -2,6 +2,19 @@
   "version": "29.0",
   "actions": [
     {
+      "id": "dirlog-1796484368767",
+      "ts": "2026-12-05T15:26:08.767793+00:00",
+      "time_local": "08:26:08",
+      "user_login": "true1team",
+      "full_name": "@true1team",
+      "bot_username": "@unitybusinessbot",
+      "director_name": "Тим",
+      "action_type": "nlu_notebooklm_research",
+      "project": "Traffic",
+      "summary": "Исполнен запрос (#165): http://t.me/border_rubot?startapp=c_poizon_do_dveri я хочу чтоб ты сделал нам такой магазин изучи проработай и сделай для нас такой сервис который мы назовем vlasloves",
+      "source": "telegram_bot"
+    },
+    {
       "id": "dirlog-1796484332009",
       "ts": "2026-12-05T15:25:32.009205+00:00",
       "time_local": "08:25:32",
@@ -1937,20 +1950,7 @@
       "project": "Traffic",
       "summary": "Исполнен запрос (#-): Study this project where are they making money from and how to make the same profitable project! Make Deep research how to make better project profitable for us!!!",
       "source": "telegram_bot"
-    },
-    {
-      "id": "dirlog-1795226587415",
-      "ts": "2026-11-21T02:03:07.415664+00:00",
-      "time_local": "19:03:07",
-      "user_login": "true1team",
-      "full_name": "@true1team",
-      "bot_username": "Личный бот",
-      "director_name": "Тим",
-      "action_type": "nlu_notebooklm_research",
-      "project": "Traffic",
-      "summary": "Исполнен запрос (#93): Study and let's connect this method",
-      "source": "telegram_bot"
     }
   ],
-  "updated_at": "2026-12-05T15:25:32.009205+00:00"
+  "updated_at": "2026-12-05T15:26:08.767793+00:00"
 }
