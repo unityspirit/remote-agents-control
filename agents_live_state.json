@@ -1,23 +1,23 @@
 {
   "schema_version": "34.7",
-  "generated_at": "2026-12-04T21:29:29Z",
+  "generated_at": "2026-12-05T13:17:38Z",
   "repos": {
     "primary": "GlobalTeamPartners/remote-agents-control",
     "mirror": "unityspirit/remote-agents-control"
   },
   "user_counts": {
-    "vlaslav": 189,
-    "alberta": 31,
+    "vlaslav": 197,
+    "alberta": 29,
     "yura": 2,
-    "true1team": 10,
+    "true1team": 9,
     "tatiana": 7,
     "dominicana": 5,
     "dima": 2,
     "svetlana": 1,
-    "mshlomon": 6,
-    "swat9248": 4
+    "mshlomon": 5,
+    "swat9248": 3
   },
-  "anthropic_7_resources_installed": 7,
+  "anthropic_7_resources_installed": 0,
   "skill_suites": {
     "claude_seo": [
       "seo",
@@ -227,21 +227,21 @@
     "agents_online": 7,
     "seo_skills_installed": 35,
     "total_skills_installed": 723,
-    "anthropic_repos_installed": 7,
+    "anthropic_repos_installed": 0,
     "seo_agents_installed": 24,
     "local_seo_score": 98.0,
     "live_seo_score": 81.6,
-    "cloud_cycle": 220,
+    "cloud_cycle": 223,
     "open_issues": 0,
     "closed_issues": 30,
-    "board_total_cards": 214,
-    "tasks_in_progress": 0,
+    "board_total_cards": 217,
+    "tasks_in_progress": 2,
     "tasks_queued": 1,
-    "tasks_attention": 7,
-    "tasks_done": 249
+    "tasks_attention": 27,
+    "tasks_done": 230
   },
   "seo_health": {
-    "last_run_iso": "2026-12-04T21:29:24Z",
+    "last_run_iso": "2026-12-05T13:17:31Z",
     "trigger": "periodic_6h",
     "domains": [
       {
@@ -294,58 +294,6 @@
       }
     ],
     "drift_runs": [
-      {
-        "ts": "2026-12-03T04:59:30Z",
-        "local_avg": 98.0,
-        "live_avg": 83.4,
-        "local_scores": {
-          "index.html": 100,
-          "index_en.html": 99,
-          "ai_store_builder/index.html": 99,
-          "Traffic/index.html": 99,
-          "12_IT_Products/index.html": 98,
-          "AI_Skills_And_Macro_Stabilization/index.html": 94,
-          "globalfilms/index.html": 96,
-          "agents_live/index.html": 99,
-          "Unity_Office_App_Installer.html": 98
-        },
-        "live_scores": {
-          "https://globalteampartners.github.io/remote-agents-control/": 100,
-          "https://globalteampartners.github.io/remote-agents-control/index_en.html": 99,
-          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/": 99,
-          "https://unityspirit.github.io/remote-agents-control/": 86,
-          "https://unityspirit.github.io/alberta-hub/": 100,
-          "https://globalplus.tech/": 0,
-          "https://unityspiritpartners.com/": 100
-        },
-        "drifts": []
-      },
-      {
-        "ts": "2026-12-03T10:59:41Z",
-        "local_avg": 98.0,
-        "live_avg": 83.4,
-        "local_scores": {
-          "index.html": 100,
-          "index_en.html": 99,
-          "ai_store_builder/index.html": 99,
-          "Traffic/index.html": 99,
-          "12_IT_Products/index.html": 98,
-          "AI_Skills_And_Macro_Stabilization/index.html": 94,
-          "globalfilms/index.html": 96,
-          "agents_live/index.html": 99,
-          "Unity_Office_App_Installer.html": 98
-        },
-        "live_scores": {
-          "https://globalteampartners.github.io/remote-agents-control/": 100,
-          "https://globalteampartners.github.io/remote-agents-control/index_en.html": 99,
-          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/": 99,
-          "https://unityspirit.github.io/remote-agents-control/": 86,
-          "https://unityspirit.github.io/alberta-hub/": 100,
-          "https://globalplus.tech/": 0,
-          "https://unityspiritpartners.com/": 100
-        },
-        "drifts": []
-      },
       {
         "ts": "2026-12-03T12:20:45Z",
         "local_avg": 98.0,
@@ -507,6 +455,60 @@
           "https://globalai-studio.onrender.com/": 69
         },
         "drifts": []
+      },
+      {
+        "ts": "2026-12-05T03:28:22Z",
+        "local_avg": 98.0,
+        "live_avg": 81.6,
+        "local_scores": {
+          "index.html": 100,
+          "index_en.html": 99,
+          "ai_store_builder/index.html": 99,
+          "Traffic/index.html": 99,
+          "12_IT_Products/index.html": 98,
+          "AI_Skills_And_Macro_Stabilization/index.html": 94,
+          "globalfilms/index.html": 96,
+          "agents_live/index.html": 99,
+          "Unity_Office_App_Installer.html": 98
+        },
+        "live_scores": {
+          "https://globalteampartners.github.io/remote-agents-control/": 100,
+          "https://globalteampartners.github.io/remote-agents-control/index_en.html": 99,
+          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/": 99,
+          "https://unityspirit.github.io/remote-agents-control/": 86,
+          "https://unityspirit.github.io/alberta-hub/": 100,
+          "https://globalplus.tech/": 0,
+          "https://unityspiritpartners.com/": 100,
+          "https://globalai-studio.onrender.com/": 69
+        },
+        "drifts": []
+      },
+      {
+        "ts": "2026-12-05T13:16:38Z",
+        "local_avg": 98.0,
+        "live_avg": 81.6,
+        "local_scores": {
+          "index.html": 100,
+          "index_en.html": 99,
+          "ai_store_builder/index.html": 99,
+          "Traffic/index.html": 99,
+          "12_IT_Products/index.html": 98,
+          "AI_Skills_And_Macro_Stabilization/index.html": 94,
+          "globalfilms/index.html": 96,
+          "agents_live/index.html": 99,
+          "Unity_Office_App_Installer.html": 98
+        },
+        "live_scores": {
+          "https://globalteampartners.github.io/remote-agents-control/": 100,
+          "https://globalteampartners.github.io/remote-agents-control/index_en.html": 99,
+          "https://globalteampartners.github.io/remote-agents-control/ai_store_builder/": 99,
+          "https://unityspirit.github.io/remote-agents-control/": 86,
+          "https://unityspirit.github.io/alberta-hub/": 100,
+          "https://globalplus.tech/": 0,
+          "https://unityspiritpartners.com/": 100,
+          "https://globalai-studio.onrender.com/": 69
+        },
+        "drifts": []
       }
     ],
     "skills": [
@@ -612,28 +614,28 @@
   ],
   "agent_task_counts": {
     "agent_seo": {
-      "total": 28,
-      "active": 1,
+      "total": 29,
+      "active": 2,
       "done": 25,
       "attention": 2
     },
-    "agent_traffic": {
-      "total": 39,
+    "agent_store": {
+      "total": 11,
       "active": 0,
-      "done": 38,
+      "done": 10,
       "attention": 1
     },
-    "agent_store": {
-      "total": 9,
+    "agent_traffic": {
+      "total": 48,
       "active": 0,
-      "done": 8,
+      "done": 47,
       "attention": 1
     },
     "agent_research": {
-      "total": 176,
-      "active": 0,
-      "done": 174,
-      "attention": 2
+      "total": 167,
+      "active": 1,
+      "done": 145,
+      "attention": 21
     },
     "agent_apps": {
       "total": 2,
@@ -644,8 +646,8 @@
     "agent_cloud": {
       "total": 3,
       "active": 0,
-      "done": 3,
-      "attention": 0
+      "done": 2,
+      "attention": 1
     }
   },
   "graph": {
@@ -741,16 +743,16 @@
           "seo-dataforseo",
           "seo-drift"
         ],
-        "details": "Запускается ПЕРВЫМ при старте Windows и каждые 6ч. Последний цикл: 2026-12-04T21:29:24Z. Выполняет 47 on-page проверок, GEO/llms.txt, Schema, Sitemap и Drift."
+        "details": "Запускается ПЕРВЫМ при старте Windows и каждые 6ч. Последний цикл: 2026-12-05T13:17:31Z. Выполняет 47 on-page проверок, GEO/llms.txt, Schema, Sitemap и Drift."
       },
       {
         "id": "agent_cloud",
         "label": "Cloud Agents 24/7",
-        "sub": "Цикл #220 · Hydrogen/Argon",
+        "sub": "Цикл #223 · Hydrogen/Argon",
         "tier": 3,
         "kind": "agent",
         "status": "active",
-        "metric": "Цикл #220",
+        "metric": "Цикл #223",
         "skills": [
           "cloud_agent_worker",
           "GitHub Actions",
@@ -781,7 +783,7 @@
         "sub": "Глубокий разбор ссылок + #79",
         "tier": 3,
         "kind": "agent",
-        "status": "active",
+        "status": "working",
         "metric": "Issues: 0 откр.",
         "skills": [
           "director_nlu_engine",
@@ -863,7 +865,7 @@
         "tier": 3,
         "kind": "agent",
         "status": "active",
-        "metric": "Без сайта: 143",
+        "metric": "Без сайта: 0",
         "skills": [
           "maps-lead-scrapers",
           "seo-local",
@@ -907,6 +909,40 @@
       },
       {
         "id": "task_node_0",
+        "label": "CARD-107",
+        "sub": "@sysadminfuture — агент-дайджест группы раз ",
+        "tier": 4,
+        "kind": "task",
+        "status": "in_progress",
+        "metric": "P1",
+        "skills": [
+          "deep-research",
+          "seo-plan",
+          "copywriting",
+          "launch"
+        ],
+        "url": "",
+        "details": "@sysadminfuture — агент-дайджест группы раз в сутки\n\nНавыки: deep-research, seo-plan, copywriting, launch\nРезультат: Статус на доске: in_progress (owner=analyst)"
+      },
+      {
+        "id": "task_node_1",
+        "label": "CARD-79",
+        "sub": "TIM: outsource.gov.uz — IT Park Uzbekistan (",
+        "tier": 4,
+        "kind": "task",
+        "status": "in_progress",
+        "metric": "P1",
+        "skills": [
+          "market-research",
+          "pricing",
+          "seo-audit",
+          "lead-intelligence"
+        ],
+        "url": "https://www.outsource.gov.uz/en",
+        "details": "TIM: outsource.gov.uz — IT Park Uzbekistan (0% налог + 4 модели заработка)\n\nНавыки: market-research, pricing, seo-audit, lead-intelligence\nРезультат: Статус на доске: in_progress (owner=director_tim)"
+      },
+      {
+        "id": "task_node_2",
         "label": "Global Plus Tech: SEO ",
         "sub": "Global Plus Tech: SEO 0/100 (HTTP ERR)",
         "tier": 4,
@@ -923,7 +959,7 @@
         "details": "Global Plus Tech: SEO 0/100 (HTTP ERR)\n\nНавыки: seo-audit, seo-technical, cro, copywriting\nРезультат: SSL/HTTPS ошибка — требуется обновление сертификата"
       },
       {
-        "id": "task_node_1",
+        "id": "task_node_3",
         "label": "GlobalAI Studio (Rende",
         "sub": "GlobalAI Studio (Render): SEO 69/100 (HTTP 2",
         "tier": 4,
@@ -941,7 +977,60 @@
         "details": "GlobalAI Studio (Render): SEO 69/100 (HTTP 200)\n\nНавыки: seo-audit, seo-technical, cro, copywriting, semrush-competitor-gap\nРезультат: Оценка 69/100 · HTTP 200"
       },
       {
-        "id": "task_node_2",
+        "id": "task_node_4",
+        "label": "CARD-84",
+        "sub": "https://youtube.com/shorts/hRdxDtdz6RA?is=GJ",
+        "tier": 4,
+        "kind": "task",
+        "status": "attention",
+        "metric": "P1",
+        "skills": [
+          "seo-audit",
+          "seo-technical",
+          "seo-geo",
+          "cro",
+          "ads"
+        ],
+        "url": "https://youtube.com/shorts/hRdxDtdz6RA?is=GJ9t98y5nuWZTIx4",
+        "details": "https://youtube.com/shorts/hRdxDtdz6RA?is=GJ9t98y5nuWZTIx4 30 skills 4 you to install!\n\nНавыки: seo-audit, seo-technical, seo-geo, cro, ads\nРезультат: Статус на доске: not_studied (owner=human)"
+      },
+      {
+        "id": "task_node_5",
+        "label": "CARD-102",
+        "sub": "https://youtu.be/NhqSuQPPvbg?is=BolUfgmpvbs9",
+        "tier": 4,
+        "kind": "task",
+        "status": "attention",
+        "metric": "P1",
+        "skills": [
+          "seo-audit",
+          "seo-technical",
+          "seo-geo",
+          "cro",
+          "market-research"
+        ],
+        "url": "https://youtu.be/NhqSuQPPvbg?is=BolUfgmpvbs9dU-h",
+        "details": "https://youtu.be/NhqSuQPPvbg?is=BolUfgmpvbs9dU-h изучи и примени инструменты и создай план для нас по этим действиям что выгодно д\n\nНавыки: seo-audit, seo-technical, seo-geo, cro, market-research\nРезультат: Статус на доске: not_studied (owner=human)"
+      },
+      {
+        "id": "task_node_6",
+        "label": "CARD-109",
+        "sub": "Ghost Ghetto Child: переписать оффер по реал",
+        "tier": 4,
+        "kind": "task",
+        "status": "attention",
+        "metric": "P1",
+        "skills": [
+          "pricing",
+          "offers",
+          "launch",
+          "copywriting"
+        ],
+        "url": "",
+        "details": "Ghost Ghetto Child: переписать оффер по реальным постам (альбом 4 LIFE), свести условия оплаты (15%/30 000 ₽ vs разово/20%)\n\nНавыки: pricing, offers, launch, copywriting\nРезультат: Статус на доске: awaiting_approval (owner=owner)"
+      },
+      {
+        "id": "task_node_7",
         "label": "CARD-9002",
         "sub": "🤖 Создать бота в @BotFather для Mini App #1",
         "tier": 4,
@@ -958,7 +1047,7 @@
         "details": "🤖 Создать бота в @BotFather для Mini App #1\n\nНавыки: launch, cro, onboarding, seo-ecommerce\nРезультат: Статус на доске: blocked_human (owner=human)"
       },
       {
-        "id": "task_node_3",
+        "id": "task_node_8",
         "label": "CARD-9003",
         "sub": "✉️ Отправить 10 КП директорам (Урал)",
         "tier": 4,
@@ -975,7 +1064,7 @@
         "details": "✉️ Отправить 10 КП директорам (Урал)\n\nНавыки: cold-email, copywriting, lead-intelligence, sales-enablement\nРезультат: Статус на доске: blocked_human (owner=human)"
       },
       {
-        "id": "task_node_4",
+        "id": "task_node_9",
         "label": "CARD-9004",
         "sub": "💬 WhatsApp 5 контактам в Лас-Терренас",
         "tier": 4,
@@ -990,94 +1079,6 @@
         ],
         "url": "",
         "details": "💬 WhatsApp 5 контактам в Лас-Терренас\n\nНавыки: offers, copywriting, messages-ops, cro\nРезультат: Статус на доске: blocked_human (owner=human)"
-      },
-      {
-        "id": "task_node_5",
-        "label": "CARD-9005",
-        "sub": "💳 Ключи ЮKassa/Prodamus для трипваера 490 ₽",
-        "tier": 4,
-        "kind": "task",
-        "status": "attention",
-        "metric": "P1",
-        "skills": [
-          "pricing",
-          "paywalls",
-          "cro",
-          "marketing-psychology"
-        ],
-        "url": "",
-        "details": "💳 Ключи ЮKassa/Prodamus для трипваера 490 ₽\n\nНавыки: pricing, paywalls, cro, marketing-psychology\nРезультат: Статус на доске: blocked_human (owner=human)"
-      },
-      {
-        "id": "task_node_6",
-        "label": "CARD-9006",
-        "sub": "🎬 Проверить Filmtools со смартфона (с Светла",
-        "tier": 4,
-        "kind": "task",
-        "status": "attention",
-        "metric": "P1",
-        "skills": [
-          "cro",
-          "page-cro",
-          "seo-technical",
-          "analytics"
-        ],
-        "url": "https://unityspirit.github.io/remote-agents-control/globalfilms/index.html",
-        "details": "🎬 Проверить Filmtools со смартфона (с Светланой)\n\nНавыки: cro, page-cro, seo-technical, analytics\nРезультат: Статус на доске: blocked_human (owner=human)"
-      },
-      {
-        "id": "task_node_7",
-        "label": "Scheduled startup SEO ",
-        "sub": "Scheduled startup SEO + GEO drift audit acro",
-        "tier": 4,
-        "kind": "task",
-        "status": "queued",
-        "metric": "normal",
-        "skills": [
-          "seo-audit",
-          "seo-technical",
-          "cro",
-          "copywriting",
-          "seo-sitemap"
-        ],
-        "url": "",
-        "details": "Scheduled startup SEO + GEO drift audit across Office & Brand domains\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-sitemap\nРезультат: В очереди на исполнение"
-      },
-      {
-        "id": "task_node_8",
-        "label": "Scheduled startup SEO ",
-        "sub": "Scheduled startup SEO + GEO drift audit acro",
-        "tier": 4,
-        "kind": "task",
-        "status": "done",
-        "metric": "normal",
-        "skills": [
-          "seo-audit",
-          "seo-technical",
-          "cro",
-          "copywriting",
-          "seo-sitemap"
-        ],
-        "url": "",
-        "details": "Scheduled startup SEO + GEO drift audit across Office & Brand domains\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-sitemap\nРезультат: Local Office SEO maintenance completed (0 updates)"
-      },
-      {
-        "id": "task_node_9",
-        "label": "Scheduled startup SEO ",
-        "sub": "Scheduled startup SEO + GEO drift audit acro",
-        "tier": 4,
-        "kind": "task",
-        "status": "done",
-        "metric": "normal",
-        "skills": [
-          "seo-audit",
-          "seo-technical",
-          "cro",
-          "copywriting",
-          "seo-sitemap"
-        ],
-        "url": "",
-        "details": "Scheduled startup SEO + GEO drift audit across Office & Brand domains\n\nНавыки: seo-audit, seo-technical, cro, copywriting, seo-sitemap\nРезультат: Local Office SEO maintenance completed (0 updates)"
       }
     ],
     "edges": [
@@ -1166,70 +1167,70 @@
         "active": true
       },
       {
-        "from": "agent_seo",
+        "from": "agent_research",
         "to": "task_node_0",
-        "label": "seo-audit",
+        "label": "deep-research",
         "active": true
       },
       {
         "from": "agent_seo",
         "to": "task_node_1",
+        "label": "market-research",
+        "active": true
+      },
+      {
+        "from": "agent_seo",
+        "to": "task_node_2",
         "label": "seo-audit",
         "active": true
       },
       {
-        "from": "agent_store",
-        "to": "task_node_2",
-        "label": "launch",
-        "active": true
-      },
-      {
-        "from": "agent_traffic",
+        "from": "agent_seo",
         "to": "task_node_3",
-        "label": "cold-email",
+        "label": "seo-audit",
         "active": true
       },
       {
         "from": "agent_research",
         "to": "task_node_4",
-        "label": "offers",
+        "label": "seo-audit",
         "active": true
       },
       {
         "from": "agent_research",
         "to": "task_node_5",
+        "label": "seo-audit",
+        "active": true
+      },
+      {
+        "from": "agent_research",
+        "to": "task_node_6",
         "label": "pricing",
         "active": true
       },
       {
-        "from": "agent_apps",
-        "to": "task_node_6",
-        "label": "cro",
-        "active": true
-      },
-      {
-        "from": "agent_seo",
+        "from": "agent_store",
         "to": "task_node_7",
-        "label": "seo-audit",
+        "label": "launch",
         "active": true
       },
       {
-        "from": "agent_seo",
+        "from": "agent_traffic",
         "to": "task_node_8",
-        "label": "seo-audit",
-        "active": false
+        "label": "cold-email",
+        "active": true
       },
       {
-        "from": "agent_seo",
+        "from": "agent_research",
         "to": "task_node_9",
-        "label": "seo-audit",
-        "active": false
+        "label": "offers",
+        "active": true
       }
     ]
   },
   "tasks": [
     {
-      "id": "seo-auto-1796419609",
+      "id": "seo-auto-1796476520",
       "source": "seo_autopilot",
       "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
       "url": "",
@@ -1245,10 +1246,54 @@
         "seo-sitemap"
       ],
       "result": "",
-      "updated_at": "2026-12-04T21:26:49Z",
+      "updated_at": "2026-12-05T13:15:20Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Автопилот SEO применяет [seo-audit, seo-technical, cro] для роста индексации и органического трафика без бюджета на рекламу."
+    },
+    {
+      "id": "seo-auto-1796441210",
+      "source": "seo_autopilot",
+      "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
+      "url": "",
+      "project": "SEO-Автопилот (35 скиллов)",
+      "status": "done",
+      "priority": "normal",
+      "agent_id": "agent_seo",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-sitemap"
+      ],
+      "result": "Local Office SEO maintenance completed (0 updates)",
+      "updated_at": "2026-12-05T13:15:20Z",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
+    },
+    {
+      "id": "seo-auto-1796419609",
+      "source": "seo_autopilot",
+      "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
+      "url": "",
+      "project": "SEO-Автопилот (35 скиллов)",
+      "status": "done",
+      "priority": "normal",
+      "agent_id": "agent_seo",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-sitemap"
+      ],
+      "result": "Local Office SEO maintenance completed (0 updates)",
+      "updated_at": "2026-12-05T03:26:50Z",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
       "id": "seo-auto-1796398006",
@@ -1515,50 +1560,6 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
-      "id": "seo-auto-1796106025",
-      "source": "seo_autopilot",
-      "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
-      "url": "",
-      "project": "SEO-Автопилот (35 скиллов)",
-      "status": "done",
-      "priority": "normal",
-      "agent_id": "agent_seo",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "cro",
-        "copywriting",
-        "seo-sitemap"
-      ],
-      "result": "Local Office SEO maintenance completed (0 updates)",
-      "updated_at": "2026-12-01T12:56:58Z",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)",
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
-    },
-    {
-      "id": "seo-auto-1796084424",
-      "source": "seo_autopilot",
-      "title": "Scheduled startup SEO + GEO drift audit across Office & Brand domains",
-      "url": "",
-      "project": "SEO-Автопилот (35 скиллов)",
-      "status": "done",
-      "priority": "normal",
-      "agent_id": "agent_seo",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "cro",
-        "copywriting",
-        "seo-sitemap"
-      ],
-      "result": "Local Office SEO maintenance completed (0 updates)",
-      "updated_at": "2026-12-01T06:20:25Z",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)",
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
-    },
-    {
       "id": "domain:Virtual Office HQ (Primary RU)",
       "source": "seo_domain_health",
       "title": "Virtual Office HQ (Primary RU): SEO 100/100 (HTTP 200)",
@@ -1575,7 +1576,7 @@
         "continuous-agent-loop"
       ],
       "result": "Оценка 100/100 · HTTP 200",
-      "updated_at": "2026-12-04T21:29:24Z",
+      "updated_at": "2026-12-05T13:17:31Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1597,7 +1598,7 @@
         "continuous-agent-loop"
       ],
       "result": "Оценка 99/100 · HTTP 200",
-      "updated_at": "2026-12-04T21:29:24Z",
+      "updated_at": "2026-12-05T13:17:31Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1619,7 +1620,7 @@
         "seo-ecommerce"
       ],
       "result": "Оценка 99/100 · HTTP 200",
-      "updated_at": "2026-12-04T21:29:24Z",
+      "updated_at": "2026-12-05T13:17:31Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1641,7 +1642,7 @@
         "continuous-agent-loop"
       ],
       "result": "Оценка 86/100 · HTTP 200",
-      "updated_at": "2026-12-04T21:29:24Z",
+      "updated_at": "2026-12-05T13:17:31Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1663,7 +1664,7 @@
         "seo-local"
       ],
       "result": "Оценка 100/100 · HTTP 200",
-      "updated_at": "2026-12-04T21:29:24Z",
+      "updated_at": "2026-12-05T13:17:31Z",
       "user_key": "alberta",
       "user_label": "💎 Альберта",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1684,7 +1685,7 @@
         "copywriting"
       ],
       "result": "SSL/HTTPS ошибка — требуется обновление сертификата",
-      "updated_at": "2026-12-04T21:29:24Z",
+      "updated_at": "2026-12-05T13:17:31Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Автопилот SEO применяет [seo-audit, seo-technical, cro] для роста индексации и органического трафика без бюджета на рекламу."
@@ -1705,7 +1706,7 @@
         "copywriting"
       ],
       "result": "Оценка 100/100 · HTTP 200",
-      "updated_at": "2026-12-04T21:29:24Z",
+      "updated_at": "2026-12-05T13:17:31Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1727,10 +1728,33 @@
         "semrush-competitor-gap"
       ],
       "result": "Оценка 69/100 · HTTP 200",
-      "updated_at": "2026-12-04T21:29:24Z",
+      "updated_at": "2026-12-05T13:17:31Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Автопилот SEO применяет [seo-audit, seo-technical, cro] для роста индексации и органического трафика без бюджета на рекламу."
+    },
+    {
+      "id": "GH-163",
+      "source": "telegram_director_issue",
+      "title": "TIM: [Тим] 💘 Reel Ai — ᴦᴇнᴇᴩᴀция ʙидᴇᴏ и ɸᴏᴛᴏ ᴨᴩяʍᴏ ʙ Tᴇlᴇgrᴀʍ\n\nЗᴀᴦᴩужᴀᴇɯь ɸᴏᴛᴏ → ʙыбиᴩᴀᴇɯь ᴩᴇжиʍ иᴧи ᴨиɯᴇɯь ᴄʙᴏй ᴄцᴇнᴀᴩий → ᴨ | P",
+      "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/163",
+      "target_url": "https://youtu.be/Hgd1rxrIYGM`",
+      "project": "Traffic",
+      "status": "done",
+      "priority": "normal",
+      "agent_id": "agent_store",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-ecommerce"
+      ],
+      "result": "GitHub Issue #163 · Выполнено Советом ИИ",
+      "updated_at": "2026-12-04T23:57:02Z",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
       "id": "GH-162",
@@ -1750,7 +1774,7 @@
         "seo-content"
       ],
       "result": "GitHub Issue #162 · Выполнено Советом ИИ",
-      "updated_at": "2026-12-04T20:27:40Z",
+      "updated_at": "2026-12-04T23:56:27Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -1842,7 +1866,7 @@
         "seo-content"
       ],
       "result": "GitHub Issue #158 · Выполнено Советом ИИ",
-      "updated_at": "2026-12-03T15:34:29Z",
+      "updated_at": "2026-12-05T05:24:04Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -2072,7 +2096,7 @@
         "seo-ecommerce"
       ],
       "result": "GitHub Issue #148 · Выполнено Советом ИИ",
-      "updated_at": "2026-12-03T08:58:19Z",
+      "updated_at": "2026-12-05T09:41:32Z",
       "user_key": "alberta",
       "user_label": "💎 Альберта",
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
@@ -2170,26 +2194,90 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro)."
     },
     {
-      "id": "GH-143",
-      "source": "telegram_director_issue",
-      "title": "TIM: [Тим] Изучи мой бизнес план, все плюсы и минусы и дай развернутый ответ по поводу моего проекта, какая вероятность на усп | P",
-      "url": "https://github.com/GlobalTeamPartners/remote-agents-control/issues/143",
-      "target_url": "",
-      "project": "Личный Офис: @swat9248",
-      "status": "done",
-      "priority": "normal",
+      "id": "CARD-84",
+      "source": "office_board",
+      "title": "https://youtube.com/shorts/hRdxDtdz6RA?is=GJ9t98y5nuWZTIx4 30 skills 4 you to install!",
+      "url": "https://youtube.com/shorts/hRdxDtdz6RA?is=GJ9t98y5nuWZTIx4",
+      "project": "antigravity",
+      "status": "attention",
+      "priority": "P1",
       "agent_id": "agent_research",
       "skills": [
-        "semrush-competitor-gap",
-        "semrush-serp-analysis",
-        "deep-research",
-        "pricing"
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "ads"
       ],
-      "result": "GitHub Issue #143 · Выполнено Советом ИИ",
-      "updated_at": "2026-12-02T06:39:00Z",
-      "user_key": "swat9248",
-      "user_label": "🛡️ @swat9248 (Full-Access & Sync)",
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: semrush-competitor-gap, semrush-serp-analysis, deep-research)."
+      "action_plan_ru": "Нужен вход в Google в браузере ноутбука, затем «🔁 Повторить разбор #84»",
+      "result": "Статус на доске: not_studied (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-102",
+      "source": "office_board",
+      "title": "https://youtu.be/NhqSuQPPvbg?is=BolUfgmpvbs9dU-h изучи и примени инструменты и создай план для нас по этим действиям что выгодно д",
+      "url": "https://youtu.be/NhqSuQPPvbg?is=BolUfgmpvbs9dU-h",
+      "project": "Позновалка",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "market-research"
+      ],
+      "action_plan_ru": "Нужен вход в Google в браузере ноутбука, затем «🔁 Повторить разбор #102»",
+      "result": "Статус на доске: not_studied (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-107",
+      "source": "office_board",
+      "title": "@sysadminfuture — агент-дайджест группы раз в сутки",
+      "url": "",
+      "project": "Позновалка",
+      "status": "in_progress",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "deep-research",
+        "seo-plan",
+        "copywriting",
+        "launch"
+      ],
+      "action_plan_ru": "Собрать агента-дайджест: 5 пунктов «что важно» + ссылка на источник",
+      "result": "Статус на доске: in_progress (owner=analyst)",
+      "updated_at": "2026-10-22 08:18:47",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-109",
+      "source": "office_board",
+      "title": "Ghost Ghetto Child: переписать оффер по реальным постам (альбом 4 LIFE), свести условия оплаты (15%/30 000 ₽ vs разово/20%)",
+      "url": "",
+      "project": "Ghost Ghetto Child (Музыка)",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "pricing",
+        "offers",
+        "launch",
+        "copywriting"
+      ],
+      "action_plan_ru": "Подготовить финальный текст оффера для отправки",
+      "result": "Статус на доске: awaiting_approval (owner=owner)",
+      "updated_at": "2026-11-17 21:49:34",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-9002",
@@ -2297,6 +2385,395 @@
       "user_label": "🎬 Светлана (GlobalFilms)"
     },
     {
+      "id": "CARD-126",
+      "source": "office_board",
+      "title": "https://www.hive.fi/?utm_source=google&utm_medium=cpc&utm_campaign=fall2026_pmax&utm_content=unframed&gad_source=2&gad_campaignid=",
+      "url": "https://www.hive.fi/?utm_source=google&utm_medium=cpc&utm_campaign=fall2026_pmax&utm_content=unframed&gad_source=2&gad_campaignid=24242821405",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "ads"
+      ],
+      "action_plan_ru": "«✅ Утверждаю #126 → Личное — обучение и релокация» или выбрать другой проект",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-10-22 08:22:46",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-138",
+      "source": "office_board",
+      "title": "https://info.fisherinvestments.com/en-ca/campaigns/dgri/1m?PC=FACCCAEA99&CC=0FKX&fbclid=IwdGRjcAVKEihleHRuA2FlbQEwAHBkb2YFYWRpZAAA",
+      "url": "https://info.fisherinvestments.com/en-ca/campaigns/dgri/1m?PC=FACCCAEA99&CC=0FKX&fbclid=IwdGRjcAVKEihleHRuA2FlbQEwAHBkb2YFYWRpZAAAL9DMy-hjc3J0YwZhcHBfaWQMMzUwNjg1NTMxNzI4AAEeGIJ47jgk11JTWJ8KVTEJdE4bJ6",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "ads"
+      ],
+      "action_plan_ru": "«✅ Утверждаю #138 → Unity Inc» или выбрать другой проект",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-141",
+      "source": "office_board",
+      "title": "https://pivexfunded.com/dynamic?prc_id=1204&utm_source=google&utm_medium=cpc&utm_campaign=24389595055&utm_adgroupid=204103486929&u",
+      "url": "https://pivexfunded.com/dynamic?prc_id=1204&utm_source=google&utm_medium=cpc&utm_campaign=24389595055&utm_adgroupid=204103486929&utm_ad=828897820683&utm_type=demgen&utm_acc=3067916666&gad_source=2&gad",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "ads"
+      ],
+      "action_plan_ru": "«✅ Утверждаю #141 → AI Skills & Nobel Stabilization» или выбрать другой проект",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-10-25 15:55:37",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-148",
+      "source": "office_board",
+      "title": "https://youtube.com/shorts/n224C0yfK9c?is=b_G0-dBrGSTehbJz изучи что за замена гит которая называется сайте scion?",
+      "url": "https://youtube.com/shorts/n224C0yfK9c?is=b_G0-dBrGSTehbJz",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "ads"
+      ],
+      "action_plan_ru": "Прислать текст/скриншоты или войти в аккаунт; затем «🔁 Повторить разбор #148»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-153",
+      "source": "office_board",
+      "title": "https://www.instagram.com/intermiamibuzz пример бизнеса в автоматическом режиме",
+      "url": "https://www.instagram.com/intermiamibuzz",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "ads"
+      ],
+      "action_plan_ru": "Прислать текст/скриншоты или войти в аккаунт; затем «🔁 Повторить разбор #153»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-17",
+      "source": "office_board",
+      "title": "https://space.gnssacademy.com/spacecareerweek26-yt/?utm_source=google&utm_medium=paid&utm_campaign=SCW26_GOOGLE_T1_NORD_DG-FRIO&ut",
+      "url": "https://space.gnssacademy.com/spacecareerweek26-yt/?utm_source=google&utm_medium=paid&utm_campaign=SCW26_GOOGLE_T1_NORD_DG-FRIO&utm_term=T1_NORD_LAL&utm_content=AD04",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "ads"
+      ],
+      "action_plan_ru": "«✅ Утверждаю #17 → Unity Inc» или выбрать другой проект",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-02 12:35:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-170",
+      "source": "office_board",
+      "title": "Изучи тренды по книгам самым продающие в интернете для массового создания каждый день по новой книге и продажи размещение этих кни",
+      "url": "",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "market-research",
+        "competitor-profiling",
+        "seo-plan",
+        "deep-research"
+      ],
+      "action_plan_ru": "Выбрать проект кнопкой «✅ Утверждаю #170 → …»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-171",
+      "source": "office_board",
+      "title": "Собрал полностью локального голосового ассистента без облаков и подписок. Выкладываю в open source / Habr https://share.google/R7A",
+      "url": "https://share.google/R7ANrhteo63lRiY6G",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_cloud",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "market-research"
+      ],
+      "action_plan_ru": "Выбрать проект кнопкой «✅ Утверждаю #171 → …»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-175",
+      "source": "office_board",
+      "title": "Скуф из Японии заработал $13,450 за месяц на девушке, которую создал с помощью Claude. 47-летний мужик завёл виртуальной девушке а",
+      "url": "",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "deep-research",
+        "seo-plan",
+        "copywriting",
+        "launch"
+      ],
+      "action_plan_ru": "Выбрать проект кнопкой «✅ Утверждаю #175 → …»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-174",
+      "source": "office_board",
+      "title": "Claude ищет людей без опыта работы с ИИ на удалённую работу с зарплатой до 3,3 млн рублей в месяц. Кандидатам предстоит изучать не",
+      "url": "",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "deep-research",
+        "seo-plan",
+        "copywriting",
+        "launch"
+      ],
+      "action_plan_ru": "Выбрать проект кнопкой «✅ Утверждаю #174 → …»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-179",
+      "source": "office_board",
+      "title": "True 1, Тебе изменяют!",
+      "url": "http://socialvisor.pro/",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "deep-research",
+        "seo-plan",
+        "copywriting",
+        "launch"
+      ],
+      "action_plan_ru": "Прислать текст/скриншоты или войти в аккаунт; затем «🔁 Повторить разбор #179»",
+      "result": "Статус на доске: not_studied (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-182",
+      "source": "office_board",
+      "title": "👀 Зарабатывай вместе с нами",
+      "url": "",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "deep-research",
+        "seo-plan",
+        "copywriting",
+        "launch"
+      ],
+      "action_plan_ru": "Выбрать проект кнопкой «✅ Утверждаю #182 → …»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-42",
+      "source": "office_board",
+      "title": "Даже мощные LLM теряются в длинных текстах. Исследователи выяснили почему / Habr https://share.google/awZh7BQB5WAIKYyCg",
+      "url": "https://share.google/awZh7BQB5WAIKYyCg",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro"
+      ],
+      "action_plan_ru": "«✅ Утверждаю #42 → Личное — обучение и релокация» или выбрать другой проект",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-07 04:16:20",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-184",
+      "source": "office_board",
+      "title": "https://www.etoro.com/?utm_source=55386&utm_campaign=CAMP24426321014|AG206924747412|Devicem|KW|MT|Target|Targetid|Creative83055079",
+      "url": "https://www.etoro.com/?utm_source=55386&utm_campaign=CAMP24426321014|AG206924747412|Devicem|KW|MT|Target|Targetid|Creative830550792632&Task=",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "ads"
+      ],
+      "action_plan_ru": "Выбрать проект кнопкой «✅ Утверждаю #184 → …»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-61",
+      "source": "office_board",
+      "title": "https://go.shadowpages.io/thealexanderlari-booking?utm_term=1322537527",
+      "url": "https://go.shadowpages.io/thealexanderlari-booking?utm_term=1322537527",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "ads"
+      ],
+      "action_plan_ru": "«✅ Утверждаю #61 → Traffic» или выбрать другой проект",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-59",
+      "source": "office_board",
+      "title": "https://youtube.com/shorts/uz-zrN-3b2A?is=-P6mTLH9trYsCyt7 learn how to make your own ai system implement this service",
+      "url": "https://youtube.com/shorts/uz-zrN-3b2A?is=-P6mTLH9trYsCyt7",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "pricing"
+      ],
+      "action_plan_ru": "Прислать текст/скриншоты или войти в аккаунт; затем «🔁 Повторить разбор #59»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-57",
+      "source": "office_board",
+      "title": "https://www.instagram.com/reel/DfcReHwgDIu/?psln=cnhwdWRnMDFsOHJ0 learn from this post and tell me what you learned and continue",
+      "url": "https://www.instagram.com/reel/DfcReHwgDIu/?psln=cnhwdWRnMDFsOHJ0",
+      "project": "Входящие_Офис",
+      "status": "attention",
+      "priority": "P1",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "seo-geo",
+        "cro",
+        "pricing"
+      ],
+      "action_plan_ru": "Выбрать проект кнопкой «✅ Утверждаю #57 → …»",
+      "result": "Статус на доске: awaiting_approval (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-79",
+      "source": "office_board",
+      "title": "TIM: outsource.gov.uz — IT Park Uzbekistan (0% налог + 4 модели заработка)",
+      "url": "https://www.outsource.gov.uz/en",
+      "project": "Главный Штаб",
+      "status": "in_progress",
+      "priority": "P1",
+      "agent_id": "agent_seo",
+      "skills": [
+        "market-research",
+        "pricing",
+        "seo-audit",
+        "lead-intelligence"
+      ],
+      "action_plan_ru": "# IT Park Uzbekistan (`outsource.gov.uz/en`) — Консолидация #79 и #81\n\n- **Источники:** https://www.outsource.gov.uz/en (Задачи `#79` и `#81`)\n- **Проект:** `Главный Штаб`\n- **SEO & GEO аудит (Claude SEO Autopilot):** HTTP 200 · `88/100` (`robots.txt=False`, `llms.txt=False`, `JSON-LD=0`, `multiple-h1`)\n\n## Ключевые факты\n- 4,200+ резидентских техно-компаний, $2.8B экспортной выручки, 25,000+ IT-выпускников/год.\n- **0% Corporate Tax** на экспорт IT/AI/BPO-услуг и SaaS (льгота резидента IT Park).\n- **Zero-Risk Subsidies:** компенсация офисов до 12–36 мес., частичное возмещение ФОТ до 15%, регистрация за 3 рабочих дня.\n\n## 4 Модели Монетизации / Рекламы для Global Spirit Group\n1. **B2B Lead Ge",
+      "result": "Статус на доске: in_progress (owner=director_tim)",
+      "updated_at": "2026-11-17 21:39:09",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
       "id": "CARD-70",
       "source": "office_board",
       "title": "TIM: https://youtube.com/shorts/dLGjXxAUvyg?is=E7S7KgIwREXT3BGY",
@@ -2341,55 +2818,11 @@
       "user_label": "👑 Власлав (Штаб)"
     },
     {
-      "id": "CARD-84",
-      "source": "office_board",
-      "title": "TIM: [Тим] Как нам применить дипсик для нашей системы подключить харнес найди что ты до этого изучал по дипсику когда я ставил",
-      "url": "",
-      "project": "Главный Штаб",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "ads"
-      ],
-      "action_plan_ru": "Исправлена ошибка карточки и собран единый DeepSeek + 8-Layer AI Harness Blueprint (DEEPSEEK_8LAYER_SCION_HARNESS_BLUEPRINT_2026.md).",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-102",
-      "source": "office_board",
-      "title": "TIM: [Тим] https://www.instagram.com/reel/DfUoq06IRm9/?fqnt=MWZwOWQ4YnFhem13NA==\n\nStudy and tell me how to make this work myse",
-      "url": "https://www.instagram.com/reel/DfUoq06IRm9/?fqnt=MWZwOWQ4YnFhem13NA==\\n\\nStudy",
-      "project": "Traffic",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "market-research"
-      ],
-      "action_plan_ru": "Восстановлены оба кейса (#102 Instagram DfUoq06IRm9 / Chris Koerner NhqSuQPPvbg AI Side Hustles) в GRIC_MEDIA_AND_SHADOWPAGES_FUNNEL_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-103",
       "source": "office_board",
-      "title": "TIM: [Тим] https://www.instagram.com/reel/DcbbTdxyhbs/?knvt=MWN6NjJ0eGY2ZGVnbg==",
-      "url": "https://www.instagram.com/reel/DcbbTdxyhbs/?knvt=MWN6NjJ0eGY2ZGVnbg==",
-      "project": "Главный Штаб",
+      "title": "https://youtu.be/NxTsA72O5x0?is=s-V7foF6lqFoaocy изучи детально о чём они говорят в этом видео и создай для нас пошаговый план дей",
+      "url": "https://youtu.be/NxTsA72O5x0?is=s-V7foF6lqFoaocy",
+      "project": "Личное — обучение и релокация",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -2402,7 +2835,7 @@
       ],
       "action_plan_ru": "Нужен вход в Google в браузере ноутбука, затем «🔁 Повторить разбор #103»",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:53:32",
+      "updated_at": "2026-11-17 21:12:23",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -2424,7 +2857,7 @@
       ],
       "action_plan_ru": "Нужен вход в Google в браузере ноутбука, затем «🔁 Повторить разбор #123»",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-26 06:42:58",
+      "updated_at": "2026-11-26 06:42:21",
       "user_key": "tatiana",
       "user_label": "🐝 Татьяна"
     },
@@ -2516,48 +2949,6 @@
       "user_label": "👑 Власлав (Штаб)"
     },
     {
-      "id": "CARD-107",
-      "source": "office_board",
-      "title": "TIM: [Тим] This is my version of my phone find a folder Unity Inc project in folder amneziavpn setup for beeline",
-      "url": "",
-      "project": "Unity Inc",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "deep-research",
-        "seo-plan",
-        "copywriting",
-        "launch"
-      ],
-      "action_plan_ru": "Собрать агента-дайджест: 5 пунктов «что важно» + ссылка на источник",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:51:18",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-109",
-      "source": "office_board",
-      "title": "TIM: [Тим] https://www.facebook.com/share/v/1F4wSz7Fqo/",
-      "url": "https://www.facebook.com/share/v/1F4wSz7Fqo/",
-      "project": "Ghost Ghetto Child (Музыка)",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "pricing",
-        "offers",
-        "launch",
-        "copywriting"
-      ],
-      "action_plan_ru": "Проверен единый чистый оффер 80/20 для La Dagon Sector Inc. (4 LIFE / @ghostghettochild) в ОФФЕР_ДЛЯ_ОТПРАВКИ_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-9001",
       "source": "office_board",
       "title": "🔑 Сменить GitHub-токен (старый был в открытом виде в скриптах; теперь вынесен в .office_secrets.json, но его надо перевыпустить)",
@@ -2600,12 +2991,12 @@
     {
       "id": "CARD-127",
       "source": "office_board",
-      "title": "DIRECTOR_ДИРЕКТОР АЛЬБЕРТЫ: Выполнение шага #1 (Alberta)",
-      "url": "",
-      "project": "Alberta",
+      "title": "https://www.pirates-world.de/ study and learn how can we benefit from them!",
+      "url": "https://www.pirates-world.de/",
+      "project": "12 IT Продуктов (Короче Капитан)",
       "status": "done",
       "priority": "done",
-      "agent_id": "agent_traffic",
+      "agent_id": "agent_research",
       "skills": [
         "seo-audit",
         "seo-technical",
@@ -2615,31 +3006,9 @@
       ],
       "action_plan_ru": "Геймифицированная веб-платформа / квесты — использовать модель вовлечения и квизов для Mini Apps.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-26 07:13:29",
-      "user_key": "alberta",
-      "user_label": "💎 Альберта"
-    },
-    {
-      "id": "CARD-126",
-      "source": "office_board",
-      "title": "TIM: [Аршак] Хватит мозги мне ебать! изучи репы, которые я тебе сказал",
-      "url": "",
-      "project": "Личный Офис: @mshlomon",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "ads"
-      ],
-      "action_plan_ru": "GTP #126 (Render verif + GitHub Pages Admin alberta-hub/admin) и UNITY #126 (Hive Helsinki из РФ: Migri & Visa ограничения) полностью выполнены.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "mshlomon",
-      "user_label": "🧪 @MShlomoN (Full-Access QA)"
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-125",
@@ -2680,7 +3049,7 @@
       ],
       "action_plan_ru": "Полный пакет отклика (Jimmy Dante LinkedIn AED 5,000) сохранен и перенесен в 03_Утверждено_и_Распределено и @Vlaslove.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-26 16:29:53",
+      "updated_at": "2026-11-26 16:29:51",
       "user_key": "alberta",
       "user_label": "💎 Альберта"
     },
@@ -2722,37 +3091,38 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-27 01:11:44",
+      "updated_at": "2026-11-27 01:11:38",
       "user_key": "alberta",
       "user_label": "💎 Альберта"
     },
     {
       "id": "CARD-132",
       "source": "office_board",
-      "title": "TIM: [Директор Альберты]",
-      "url": "",
-      "project": "Alberta",
+      "title": "/ceo Оцени экономический эффект и риски: https://www.altahq.com/lp/ai-calling-agent создать систему голосовых ИИ-агентов для прода",
+      "url": "https://www.altahq.com/lp/ai-calling-agent",
+      "project": "Unity Inc",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
       "skills": [
-        "seo-plan",
+        "seo-audit",
+        "seo-technical",
         "cro",
-        "deep-research",
-        "semrush-keyword-research"
+        "copywriting",
+        "semrush-competitor-gap"
       ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-27 01:13:08",
-      "user_key": "alberta",
-      "user_label": "💎 Альберта"
+      "updated_at": "2026-10-23 18:21:27",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-134",
       "source": "office_board",
-      "title": "TIM: [Директор Альберты]",
+      "title": "REPORT: Полный отчёт по проектам",
       "url": "",
-      "project": "Alberta",
+      "project": "Traffic",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -2764,16 +3134,16 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-27 01:21:47",
-      "user_key": "alberta",
-      "user_label": "💎 Альберта"
+      "updated_at": "2026-10-23 19:07:15",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-133",
       "source": "office_board",
-      "title": "TIM: [Директор Альберты]",
+      "title": "[Ответ к #131] /ceo",
       "url": "",
-      "project": "Alberta",
+      "project": "Traffic",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -2785,9 +3155,9 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-27 01:21:14",
-      "user_key": "alberta",
-      "user_label": "💎 Альберта"
+      "updated_at": "2026-10-23 19:09:53",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-135",
@@ -2807,7 +3177,7 @@
       ],
       "action_plan_ru": "MVP скрипт aituber_faceless_generator_mvp.py и спецификация перенесены в 03_Утверждено_и_Распределено.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-27 12:22:23",
+      "updated_at": "2026-11-27 12:22:03",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -2829,7 +3199,7 @@
       ],
       "action_plan_ru": "AI PNG Print-on-Demand интегрирован в матрицу продуктов HOPE_SYNTAX_MOBILE_APP_BUILDER_SPEC_157_155.md.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-27 20:45:08",
+      "updated_at": "2026-11-27 20:45:06",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -2878,28 +3248,6 @@
       "user_label": "👑 Власлав (Штаб)"
     },
     {
-      "id": "CARD-138",
-      "source": "office_board",
-      "title": "https://info.fisherinvestments.com/en-ca/campaigns/dgri/1m?PC=FACCCAEA99&CC=0FKX&fbclid=IwdGRjcAVKEihleHRuA2FlbQEwAHBkb2YFYWRpZAAA",
-      "url": "https://info.fisherinvestments.com/en-ca/campaigns/dgri/1m?PC=FACCCAEA99&CC=0FKX&fbclid=IwdGRjcAVKEihleHRuA2FlbQEwAHBkb2YFYWRpZAAAL9DMy-hjc3J0YwZhcHBfaWQMMzUwNjg1NTMxNzI4AAEeGIJ47jgk11JTWJ8KVTEJdE4bJ6",
-      "project": "Главный Штаб",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "ads"
-      ],
-      "action_plan_ru": "High-ticket фильтр Fisher Investments ($1M+ Lead Magnet) объединен с US_CAPITAL_CREDIT_AND_VC_FUNNEL_SYSTEM_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-137",
       "source": "office_board",
       "title": "TIM: [Тим] Изучи все задачи которые здесь ставили и спланируй создай себе список понимания что стоит тебе делать в первую очер",
@@ -2917,29 +3265,7 @@
       ],
       "action_plan_ru": "Git worktrees + самообучающиеся скиллы + DeepSeek API роутинг интегрированы в DEEPSEEK_8LAYER_SCION_HARNESS_BLUEPRINT_2026.md.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-27 20:48:34",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-141",
-      "source": "office_board",
-      "title": "https://pivexfunded.com/dynamic?prc_id=1204&utm_source=google&utm_medium=cpc&utm_campaign=24389595055&utm_adgroupid=204103486929&u",
-      "url": "https://pivexfunded.com/dynamic?prc_id=1204&utm_source=google&utm_medium=cpc&utm_campaign=24389595055&utm_adgroupid=204103486929&utm_ad=828897820683&utm_type=demgen&utm_acc=3067916666&gad_source=2&gad",
-      "project": "Костя",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "ads"
-      ],
-      "action_plan_ru": "Архитектура prop-trading бэкенда и 80% profit-split Pivex Funded оформлена в FINTECH_ETORO_PIVEX_MONETIZATION_PACK_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
+      "updated_at": "2026-11-27 20:48:20",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -2990,9 +3316,9 @@
     {
       "id": "CARD-144",
       "source": "office_board",
-      "title": "TIM: [Директор Альберты] Пусть девушка с 1 фото будет полностью одета в одежду как на 2 фото и обувь, сумка и аксессуары точно как",
-      "url": "",
-      "project": "Alberta",
+      "title": "https://onapsis.com/sap-cybersecurity/?utm_source=google&utm_medium=cpc&utm_campaign=Demand_Gen_Retargeting&utm_content=7931743762",
+      "url": "https://onapsis.com/sap-cybersecurity/?utm_source=google&utm_medium=cpc&utm_campaign=Demand_Gen_Retargeting&utm_content=793174376294&utm_term=&gad_source=2&gad_campaignid=23468575625",
+      "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -3005,9 +3331,9 @@
       ],
       "action_plan_ru": "Onapsis SAP Cybersecurity — бенчмарк B2B security-офферов и lead-magnets для крупных корпораций.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-01 09:45:26",
-      "user_key": "alberta",
-      "user_label": "💎 Альберта"
+      "updated_at": "2026-11-17 21:12:23",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-145",
@@ -3055,8 +3381,8 @@
     {
       "id": "CARD-149",
       "source": "office_board",
-      "title": "TIM: [Тим] Изучи и применить эти знания нам в систему после изучения\n\n[Привязанная ссылка для выполнения]: https://www.threads",
-      "url": "https://www.threads",
+      "title": "https://youtube.com/shorts/n224C0yfK9c?is=b_G0-dBrGSTehbJz изучи что за замена гит которая называется сайте scion?",
+      "url": "https://youtube.com/shorts/n224C0yfK9c?is=b_G0-dBrGSTehbJz",
       "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
@@ -3070,31 +3396,9 @@
       ],
       "action_plan_ru": "Прислать текст/скриншоты или войти в аккаунт; затем «🔁 Повторить разбор #149»",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-02 12:09:24",
+      "updated_at": "2026-11-17 21:12:23",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-148",
-      "source": "office_board",
-      "title": "TIM: [Директор Альберты] Сделай так, чтобы весь текст был виден",
-      "url": "",
-      "project": "Alberta",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "ads"
-      ],
-      "action_plan_ru": "Анализ Anthropic Scion (30k+ коммитов) + worktree-изоляция включены в DEEPSEEK_8LAYER_SCION_HARNESS_BLUEPRINT_2026.md.",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-02 10:04:25",
-      "user_key": "alberta",
-      "user_label": "💎 Альберта"
     },
     {
       "id": "CARD-147",
@@ -3162,33 +3466,11 @@
       "user_label": "👑 Власлав (Штаб)"
     },
     {
-      "id": "CARD-153",
-      "source": "office_board",
-      "title": "TIM: [Тим] ?\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/share/BAayhFVCDp",
-      "url": "https://www.threads.com/share/BAayhFVCDp",
-      "project": "Главный Штаб",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "ads"
-      ],
-      "action_plan_ru": "Бизнес-модель @intermiamibuzz (imbuzz.media Matchday/Season Sponsor Packs) интегрирована в GRIC_MEDIA_AND_SHADOWPAGES_FUNNEL_2026.md.",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-02 12:25:12",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-152",
       "source": "office_board",
-      "title": "TIM: [Тим] Что мне стоит изучить вместе с тобой их этой информации обучения\n\n[Привязанная ссылка для выполнения]: https://www.",
-      "url": "https://www.threads.com/share/BAayhFVCDp",
-      "project": "Главный Штаб",
+      "title": "What is sharktank https://youtube.com/shorts/PFO3cJzIFfc?is=LxhnjobZoOElyVH2 What is he talking about?",
+      "url": "https://youtube.com/shorts/PFO3cJzIFfc?is=LxhnjobZoOElyVH2",
+      "project": "Позновалка",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -3201,15 +3483,15 @@
       ],
       "action_plan_ru": "Прислать текст/скриншоты или войти в аккаунт; затем «🔁 Повторить разбор #152»",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-02 21:59:32",
+      "updated_at": "2026-11-17 21:12:23",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-151",
       "source": "office_board",
-      "title": "TIM: [Тим] Изучить и применить\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/share/BAag3ctXZl",
-      "url": "https://www.threads.com/share/BAag3ctXZl",
+      "title": "⚡️ Сэм Альтман устроил ПОДГОН — OpenAI дропнула модель GPT-6.1 Terra.  Теперь втрое быстрее справляется с задачами на компе, умеет",
+      "url": "",
       "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
@@ -3222,15 +3504,15 @@
       ],
       "action_plan_ru": "Модели нового поколения (GPT-6.1 Terra) — сравнить с Gemini/Argon/Carbon и подключить для ускорения агентов.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-02 12:25:42",
+      "updated_at": "2026-11-17 21:12:23",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-150",
       "source": "office_board",
-      "title": "TIM: [Тим] Примени нам в систему после изучения\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/share/_8Q0D16iF",
-      "url": "https://www.threads.com/share/_8Q0D16iF",
+      "title": "Anthropic выпустила новый ГАЙД по ИИ-агентам — в этот раз рассказали про субагентов и сокращение затрат.  Особенно полезно тем, кт",
+      "url": "",
       "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
@@ -3243,7 +3525,7 @@
       ],
       "action_plan_ru": "Anthropic Subagents & Token Optimization Guide — применить в архитектуре оркестратора Офиса.",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-02 22:00:27",
+      "updated_at": "2026-11-17 21:12:23",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -3286,7 +3568,7 @@
       ],
       "action_plan_ru": "Исследован Bit.Cloud Hope: Anything App и спроектирован GSG Anything Builder поверх Open V3 TMA (HOPE_SYNTAX_MOBILE_APP_BUILDER_SPEC_157_155.md).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-03 08:32:21",
+      "updated_at": "2026-12-03 08:32:04",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -3307,19 +3589,19 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-03 08:34:18",
+      "updated_at": "2026-12-04 22:23:56",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-159",
       "source": "office_board",
-      "title": "TIM: [Тим] https://youtube.com/shorts/vspBGjmYeE0?si=nwgsPMHuZZPl6v4j",
-      "url": "https://youtube.com/shorts/vspBGjmYeE0?si=nwgsPMHuZZPl6v4j",
-      "project": "Личный Офис: @true1team",
+      "title": "📷 Изучить скриншот тарифа Mini App Pro и текст воронки",
+      "url": "https://raw.githubusercontent.com/unityspirit/remote-agents-control/data/uploads/12_it_produktov/1793326294_1.jpg",
+      "project": "12 IT Продуктов (Короче Капитан)",
       "status": "done",
       "priority": "done",
-      "agent_id": "agent_research",
+      "agent_id": "agent_store",
       "skills": [
         "seo-audit",
         "seo-technical",
@@ -3329,9 +3611,9 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-04 01:54:00",
-      "user_key": "true1team",
-      "user_label": "🔥 @true1team"
+      "updated_at": "2026-10-29 20:12:19",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-160",
@@ -3373,7 +3655,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-04 13:18:28",
+      "updated_at": "2026-12-04 13:17:38",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -3395,30 +3677,31 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-04 13:27:19",
+      "updated_at": "2026-12-04 16:56:20",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-163",
       "source": "office_board",
-      "title": "TIM: найди проекты в папке Костя и отправь мне в телеграм @true1team",
+      "title": "TIM: [Тим] 💘 Reel Ai — ᴦᴇнᴇᴩᴀция ʙидᴇᴏ и ɸᴏᴛᴏ ᴨᴩяʍᴏ ʙ Tᴇlᴇgrᴀʍ\n\nЗᴀᴦᴩужᴀᴇɯь ɸᴏᴛᴏ → ʙыбиᴩᴀᴇɯь ᴩᴇжиʍ иᴧи ᴨиɯᴇɯь ᴄʙᴏй ᴄцᴇнᴀᴩий → ᴨ",
       "url": "",
-      "project": "Входящие_Офис",
+      "project": "Traffic",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
       "skills": [
-        "seo-plan",
-        "cro",
-        "deep-research",
-        "semrush-keyword-research"
+        "seo-content",
+        "ads",
+        "emails",
+        "free-tools",
+        "semrush-competitor-gap"
       ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-content, ads, emails).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-10-30 03:44:17",
-      "user_key": "true1team",
-      "user_label": "🔥 @true1team"
+      "updated_at": "2026-12-04 16:56:36",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-165",
@@ -3697,28 +3980,6 @@
       "updated_at": "2026-11-02 12:33:54",
       "user_key": "dima",
       "user_label": "🏭 Дима Урал"
-    },
-    {
-      "id": "CARD-17",
-      "source": "office_board",
-      "title": "https://space.gnssacademy.com/spacecareerweek26-yt/?utm_source=google&utm_medium=paid&utm_campaign=SCW26_GOOGLE_T1_NORD_DG-FRIO&ut",
-      "url": "https://space.gnssacademy.com/spacecareerweek26-yt/?utm_source=google&utm_medium=paid&utm_campaign=SCW26_GOOGLE_T1_NORD_DG-FRIO&utm_term=T1_NORD_LAL&utm_content=AD04",
-      "project": "Unity Inc",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "ads"
-      ],
-      "action_plan_ru": "Воронка Space Career Week 2026 GNSS Academy изучена и упакована в PERSONAL_MOBILITY_HIVE_ANTHROPIC_GENEALOGY_PACK_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-16",
@@ -4146,27 +4407,6 @@
       "user_label": "🐝 Татьяна"
     },
     {
-      "id": "CARD-170",
-      "source": "office_board",
-      "title": "Изучи тренды по книгам самым продающие в интернете для массового создания каждый день по новой книге и продажи размещение этих кни",
-      "url": "",
-      "project": "12 IT Продуктов (Короче Капитан)",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "market-research",
-        "competitor-profiling",
-        "seo-plan",
-        "deep-research"
-      ],
-      "action_plan_ru": "Конвейер ежедневных книг (KDP 2026 + Литрес + Ridero) проверен и описан в ai_bestseller_kdp_pack.json и HOPE_SYNTAX_MOBILE_APP_BUILDER_SPEC_157_155.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-34",
       "source": "office_board",
       "title": "Собрать архитектуру Telegram-бота и воронки подписки для Alberta Shirani на 1 000 000 ₽",
@@ -4252,28 +4492,6 @@
       "user_label": "💎 Альберта"
     },
     {
-      "id": "CARD-171",
-      "source": "office_board",
-      "title": "Собрал полностью локального голосового ассистента без облаков и подписок. Выкладываю в open source / Habr https://share.google/R7A",
-      "url": "https://share.google/R7ANrhteo63lRiY6G",
-      "project": "AltaHQ_AI_Calling",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_cloud",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "market-research"
-      ],
-      "action_plan_ru": "Локальный офлайн голосовой стек (STT+LLM+TTS + Barge-in) интегрирован в DEEPSEEK_8LAYER_SCION_HARNESS_BLUEPRINT_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-173",
       "source": "office_board",
       "title": "https://www.instagram.com/p/DfT-KuwmzcK/?img_index=3&psln=OWMwYXh0b28xNzI0 создай копию таких автономных ботов для меня и заработа",
@@ -4339,48 +4557,6 @@
       "user_label": "🏒 Юрий (КХЛ)"
     },
     {
-      "id": "CARD-175",
-      "source": "office_board",
-      "title": "Скуф из Японии заработал $13,450 за месяц на девушке, которую создал с помощью Claude. 47-летний мужик завёл виртуальной девушке а",
-      "url": "",
-      "project": "12 IT Продуктов (Короче Капитан)",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "deep-research",
-        "seo-plan",
-        "copywriting",
-        "launch"
-      ],
-      "action_plan_ru": "Блюпринт AI-инфлюенсера перенесен в 03_Утверждено_и_Распределено (Утверждено_175_AI_Influencer_Monetization_Blueprint.md).",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-174",
-      "source": "office_board",
-      "title": "Claude ищет людей без опыта работы с ИИ на удалённую работу с зарплатой до 3,3 млн рублей в месяц. Кандидатам предстоит изучать не",
-      "url": "",
-      "project": "Личное — обучение и релокация",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "deep-research",
-        "seo-plan",
-        "copywriting",
-        "launch"
-      ],
-      "action_plan_ru": "Проверен найм Anthropic Red Team / Alignment (дедлайн 22.11 прошел, постоянные вакансии и портфолио-трек описаны в PERSONAL_MOBILITY...).",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-38",
       "source": "office_board",
       "title": "RESEARCH_MORE: personal knowledge management AI second brain monetization workflows",
@@ -4440,9 +4616,9 @@
         "cro",
         "ads"
       ],
-      "action_plan_ru": "Актуальные тарифы Chaos V-Ray (Solo $540 / Premium $778.80 / Collection $1,210.80) + B2B 3D-туры оформлены в VRAY_THREEJS_AND_SOCIALVISOR_PRO_PACK_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
+      "action_plan_ru": "«✅ Утверждаю #177 → Unity Inc» или выбрать другой проект",
+      "result": "Статус на доске: done (owner=human)",
+      "updated_at": "2026-11-17 21:12:23",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -4511,27 +4687,6 @@
       "user_label": "💎 Альберта"
     },
     {
-      "id": "CARD-179",
-      "source": "office_board",
-      "title": "True 1, Тебе изменяют!",
-      "url": "http://socialvisor.pro/",
-      "project": "Unity Inc",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "deep-research",
-        "seo-plan",
-        "copywriting",
-        "launch"
-      ],
-      "action_plan_ru": "Проверено socialvisor.pro (сетевой таймаут); кликбейт 'проверка переписок' отсеян, легальный OSINT-формат зафиксирован в VRAY_THREEJS_AND_SOCIALVISOR_PRO_PACK_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-180",
       "source": "office_board",
       "title": "TIM: https://heeipaw.com/products/high-speed-portable-ssd-massive-storage-for-photos-videos-games-files_pxqt?HW-EU-DG-261104--%E7%",
@@ -4576,27 +4731,6 @@
       "user_label": "👑 Власлав (Штаб)"
     },
     {
-      "id": "CARD-182",
-      "source": "office_board",
-      "title": "👀 Зарабатывай вместе с нами",
-      "url": "",
-      "project": "12 IT Продуктов (Короче Капитан)",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "deep-research",
-        "seo-plan",
-        "copywriting",
-        "launch"
-      ],
-      "action_plan_ru": "Механика реселлинга 3,000 AI-шаблонов за Telegram Stars включена в HOPE_SYNTAX_MOBILE_APP_BUILDER_SPEC_157_155.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-41",
       "source": "office_board",
       "title": "TIM: https://www.altahq.com/lp/ai-calling-agent?utm_term=&utm_campaign=DemandGen_RestOfEurope&utm_source=adwords&utm_medium=ppc&hs",
@@ -4615,49 +4749,6 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
       "updated_at": "2026-11-06 14:56:36",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-42",
-      "source": "office_board",
-      "title": "Даже мощные LLM теряются в длинных текстах. Исследователи выяснили почему / Habr https://share.google/awZh7BQB5WAIKYyCg",
-      "url": "https://share.google/awZh7BQB5WAIKYyCg",
-      "project": "Главный Штаб",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro"
-      ],
-      "action_plan_ru": "Феномен 'Lost in the Middle' и Contextual Retrieval решены в архитектуре DEEPSEEK_8LAYER_SCION_HARNESS_BLUEPRINT_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-184",
-      "source": "office_board",
-      "title": "https://www.etoro.com/?utm_source=55386&utm_campaign=CAMP24426321014|AG206924747412|Devicem|KW|MT|Target|Targetid|Creative83055079",
-      "url": "https://www.etoro.com/?utm_source=55386&utm_campaign=CAMP24426321014|AG206924747412|Devicem|KW|MT|Target|Targetid|Creative830550792632&Task=",
-      "project": "Костя",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "ads"
-      ],
-      "action_plan_ru": "Условия партнерской программы eToro Partners ($200-$250 CPA / 25% RevShare) разобраны в FINTECH_ETORO_PIVEX_MONETIZATION_PACK_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -5050,28 +5141,6 @@
       "user_label": "👑 Власлав (Штаб)"
     },
     {
-      "id": "CARD-61",
-      "source": "office_board",
-      "title": "https://go.shadowpages.io/thealexanderlari-booking?utm_term=1322537527",
-      "url": "https://go.shadowpages.io/thealexanderlari-booking?utm_term=1322537527",
-      "project": "Traffic",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "ads"
-      ],
-      "action_plan_ru": "Воронка Shadow Pages + пре-фильтр Calendly интегрированы в GRIC_MEDIA_AND_SHADOWPAGES_FUNNEL_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-60",
       "source": "office_board",
       "title": "TIM: https://plan.muscle-booster.io/ what are they making money on ?",
@@ -5089,28 +5158,6 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
       "updated_at": "2026-11-17 14:56:46",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-59",
-      "source": "office_board",
-      "title": "https://youtube.com/shorts/uz-zrN-3b2A?is=-P6mTLH9trYsCyt7 learn how to make your own ai system implement this service",
-      "url": "https://youtube.com/shorts/uz-zrN-3b2A?is=-P6mTLH9trYsCyt7",
-      "project": "Главный Штаб",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "pricing"
-      ],
-      "action_plan_ru": "8-слойная архитектура корпоративного ИИ интегрирована в DEEPSEEK_8LAYER_SCION_HARNESS_BLUEPRINT_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -5133,28 +5180,6 @@
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
       "updated_at": "2026-11-17 14:58:17",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-57",
-      "source": "office_board",
-      "title": "https://www.instagram.com/reel/DfcReHwgDIu/?psln=cnhwdWRnMDFsOHJ0 learn from this post and tell me what you learned and continue",
-      "url": "https://www.instagram.com/reel/DfcReHwgDIu/?psln=cnhwdWRnMDFsOHJ0",
-      "project": "Позновалка",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "seo-geo",
-        "cro",
-        "pricing"
-      ],
-      "action_plan_ru": "Kali NetHunter 2026.3 NFC Arsenal зафиксирован как security-заметка в INFRA_SYSADMIN_DIGEST_AND_HOSTINGER_VPS_PACK_2026.md.",
-      "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-26 09:04:17",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -5395,27 +5420,6 @@
       "user_label": "👑 Власлав (Штаб)"
     },
     {
-      "id": "CARD-79",
-      "source": "office_board",
-      "title": "TIM: [Тим] https://www.outsource.gov.uz/en?fbclid=IwVERTSAVpyANleHRuA2FlbQIxMABwZG9mBXNydGMGYXBwX2lkDDM1MDY4NTUzMTcyOAABH30T3Y",
-      "url": "https://www.outsource.gov.uz/en?fbclid=IwVERTSAVpyANleHRuA2FlbQIxMABwZG9mBXNydGMGYXBwX2lkDDM1MDY4NTUzMTcyOAABH30T3Y",
-      "project": "Главный Штаб",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_seo",
-      "skills": [
-        "market-research",
-        "pricing",
-        "seo-audit",
-        "lead-intelligence"
-      ],
-      "action_plan_ru": "# IT Park Uzbekistan (`outsource.gov.uz/en`) — Консолидация #79 и #81\n\n- **Источники:** https://www.outsource.gov.uz/en (Задачи `#79` и `#81`)\n- **Проект:** `Главный Штаб`\n- **SEO & GEO аудит (Claude SEO Autopilot):** HTTP 200 · `88/100` (`robots.txt=False`, `llms.txt=False`, `JSON-LD=0`, `multiple-h1`)\n\n## Ключевые факты\n- 4,200+ резидентских техно-компаний, $2.8B экспортной выручки, 25,000+ IT-выпускников/год.\n- **0% Corporate Tax** на экспорт IT/AI/BPO-услуг и SaaS (льгота резидента IT Park).\n- **Zero-Risk Subsidies:** компенсация офисов до 12–36 мес., частичное возмещение ФОТ до 15%, регистрация за 3 рабочих дня.\n\n## 4 Модели Монетизации / Рекламы для Global Spirit Group\n1. **B2B Lead Ge",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 11:06:10",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
       "id": "CARD-80",
       "source": "office_board",
       "title": "TIM: YouTube I-lJCF2HPSA — Anthropic только что УНИЧТОЖИЛ причину ПОЛЬЗОВАТЬСЯ Claude.",
@@ -5456,28 +5460,29 @@
     {
       "id": "CARD-82",
       "source": "office_board",
-      "title": "TIM: [Тим] Детально посмотри что делает этот сайт и что сделанно, какие разработки использует и в чём преимущества",
-      "url": "",
+      "title": "Детально посмотри что делает этот сайт и что сделанно, какие разработки использует и в чём преимущества",
+      "url": "https://www.outsource.gov.uz/en?fbclid=IwVERDUAVp6epleHRuA2FlbQIxMABwZG9mBXNydGMGYXBwX2lkDDM1MDY4NTUzMTcyOAABHwLWH0ulQFCPNCt2zHCOLCWgPTn7JRn43tiOq7bgbCEZbiVFupzLXXGMmUGK_aem_4preRRiNE3Y5JjCINYpD5w",
       "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
-      "agent_id": "agent_research",
+      "agent_id": "agent_seo",
       "skills": [
         "seo-audit",
         "seo-technical",
         "cro",
-        "copywriting"
+        "copywriting",
+        "semrush-competitor-gap"
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 11:05:23",
+      "updated_at": "2026-11-18 04:09:03",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-83",
       "source": "office_board",
-      "title": "TIM: [Тим] https://quasarlab.dev/",
+      "title": "CMD: TIM: [Тим] https://quasarlab.dev/ | PROJ: Главный Штаб",
       "url": "https://quasarlab.dev/",
       "project": "Главный Штаб",
       "status": "done",
@@ -5491,7 +5496,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 11:05:04",
+      "updated_at": "2026-11-20 18:42:32",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -5519,7 +5524,7 @@
     {
       "id": "CARD-85",
       "source": "office_board",
-      "title": "TIM: [Тим] https://youtu.be/I-lJCF2HPSA?is=78ZDOQJpolH1nkL9",
+      "title": "https://youtu.be/I-lJCF2HPSA?is=78ZDOQJpolH1nkL9",
       "url": "https://youtu.be/I-lJCF2HPSA?is=78ZDOQJpolH1nkL9",
       "project": "Главный Штаб",
       "status": "done",
@@ -5533,36 +5538,36 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 11:04:11",
+      "updated_at": "2026-11-18 09:16:44",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-86",
       "source": "office_board",
-      "title": "TIM: [Тим] https://clodix.ai — Разбор + собственный бесплатный SEO-автопилот и SaaS на продажу",
+      "title": "CMD: CMD: TIM: [Тим] https://clodix.ai — Разбор + собственный бесплатный SEO-автопилот и SaaS на продажу | PROJ: 12 IT Продуктов (",
       "url": "https://clodix.ai",
-      "project": "12 IT Продуктов (Короче Капитан)",
+      "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_seo",
       "skills": [
         "seo-audit",
-        "seo-content",
-        "seo-geo",
-        "pricing",
-        "launch"
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "semrush-competitor-gap"
       ],
-      "action_plan_ru": "# Разбор `clodix.ai` — Создание бесплатного SEO-автопилота для себя и SaaS на продажу\n\n- **Источник:** `https://www.clodix.ai/` и `https://www.clodix.ai/pricing` (изучено 19.11.2026)\n- **Проект:** `12 IT Продуктов (Короче Капитан)` / `Главный Штаб`\n- **Готовый рабочий прототип:** `C:\\Users\\Vlaslav\\Downloads\\12 IT Продуктов (Короче Капитан)\\seo_content_autopilot_engine.py`\n\n---\n\n## 1. Что именно делает Clodix.ai и как они зарабатывают\n\n**Clodix.ai** — это AI-автопилот SEO- и GEO-контента (*«SEO grind, handled for you»*), который обещает заменить SEO-агентство за `$5,000/мес`:\n1. **Онбординг по URL (2 минуты):** клиент вводит ссылку на свой сайт → система сама изучает бренд, тон голоса (`Tone ",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 11:03:13",
+      "updated_at": "2026-11-21 00:17:55",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-87",
       "source": "office_board",
-      "title": "TIM: [Тим] https://youtube.com/shorts/PXpujJZ_MWA?is=1S1py850MRT8Dlrm",
+      "title": "https://youtube.com/shorts/PXpujJZ_MWA?is=1S1py850MRT8Dlrm",
       "url": "https://youtube.com/shorts/PXpujJZ_MWA?is=1S1py850MRT8Dlrm",
       "project": "Главный Штаб",
       "status": "done",
@@ -5577,14 +5582,14 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 11:02:19",
+      "updated_at": "2026-11-21 13:28:58",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-88",
       "source": "office_board",
-      "title": "TIM: [Тим] https://youtube.com/shorts/C8PkQngLV8U?is=RYCn7N3WUiSgnOac",
+      "title": "https://youtube.com/shorts/C8PkQngLV8U?is=RYCn7N3WUiSgnOac",
       "url": "https://youtube.com/shorts/C8PkQngLV8U?is=RYCn7N3WUiSgnOac",
       "project": "True 1 Team",
       "status": "done",
@@ -5599,35 +5604,35 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 11:01:19",
+      "updated_at": "2026-11-19 16:40:52",
       "user_key": "true1team",
       "user_label": "🔥 @true1team"
     },
     {
       "id": "CARD-89",
       "source": "office_board",
-      "title": "TIM: [Тим] Изучи что за сеть и как была сделана, что рекламирует?",
+      "title": "CMD: TIM: [Тим] Изучи что за сеть и как была сделана, что рекламирует? | PROJ: Traffic",
       "url": "",
-      "project": "Traffic",
+      "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_traffic",
       "skills": [
-        "seo-plan",
-        "cro",
-        "deep-research",
-        "semrush-keyword-research"
+        "seo-content",
+        "ads",
+        "emails",
+        "free-tools"
       ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-content, ads, emails).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 11:00:19",
+      "updated_at": "2026-11-22 01:17:24",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-90",
       "source": "office_board",
-      "title": "TIM: [Тим] https://www.instagram.com/p/Df2vZaXE7RH/?img_index=4&cnvx=MTR6NGk1MXc0NTllZw==",
+      "title": "https://www.instagram.com/p/Df2vZaXE7RH/?img_index=4&cnvx=MTR6NGk1MXc0NTllZw==",
       "url": "https://www.instagram.com/p/Df2vZaXE7RH/?img_index=4&cnvx=MTR6NGk1MXc0NTllZw==",
       "project": "Traffic",
       "status": "done",
@@ -5642,19 +5647,19 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 11:00:01",
+      "updated_at": "2026-11-20 05:37:43",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-91",
       "source": "office_board",
-      "title": "TIM: [Тим] https://www.instagram.com/reel/DdU3ZaFTFC7/?fqnt=MXM0YjdjNW5sMWNpcw==",
+      "title": "CMD: TIM: [Тим] https://www.instagram.com/reel/DdU3ZaFTFC7/?fqnt=MXM0YjdjNW5sMWNpcw== | PROJ: Traffic",
       "url": "https://www.instagram.com/reel/DdU3ZaFTFC7/?fqnt=MXM0YjdjNW5sMWNpcw==",
-      "project": "Traffic",
+      "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
-      "agent_id": "agent_research",
+      "agent_id": "agent_traffic",
       "skills": [
         "seo-audit",
         "seo-technical",
@@ -5664,14 +5669,14 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:59:21",
+      "updated_at": "2026-11-21 21:10:17",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-92",
       "source": "office_board",
-      "title": "TIM: [Тим] https://youtube.com/shorts/PXpujJZ_MWA?is=m1mnsNT_toXtsrHd",
+      "title": "https://youtube.com/shorts/PXpujJZ_MWA?is=m1mnsNT_toXtsrHd",
       "url": "https://youtube.com/shorts/PXpujJZ_MWA?is=m1mnsNT_toXtsrHd",
       "project": "Traffic",
       "status": "done",
@@ -5686,16 +5691,37 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:58:55",
+      "updated_at": "2026-11-20 19:02:24",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-93",
       "source": "office_board",
-      "title": "TIM: [Тим] Study and let's connect this method",
+      "title": "CMD: TIM: [Тим] Study and let's connect this method | PROJ: Traffic",
       "url": "",
-      "project": "Traffic",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_traffic",
+      "skills": [
+        "seo-content",
+        "ads",
+        "emails",
+        "free-tools"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-content, ads, emails).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-21 21:10:17",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-94",
+      "source": "office_board",
+      "title": "CMD: TIM: [Тим] Как сделать такой роутер самостоятельно для России ? Чтобы работали американские сервисы как этом те | PROJ: Входя",
+      "url": "",
+      "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -5707,16 +5733,60 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:58:00",
+      "updated_at": "2026-11-21 17:39:09",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-96",
+      "source": "office_board",
+      "title": "CMD: TIM: [Тим] Study this project where are they making money from and how to make the same profitable project! Make Deep researc",
+      "url": "",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_traffic",
+      "skills": [
+        "seo-content",
+        "ads",
+        "emails",
+        "free-tools",
+        "semrush-competitor-gap"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-content, ads, emails).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-21 17:39:03",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-95",
       "source": "office_board",
-      "title": "TIM: [Тим] https://univerus.ai/",
+      "title": "CMD: TIM: [Тим] https://univerus.ai/ | PROJ: Traffic",
       "url": "https://univerus.ai/",
-      "project": "Traffic",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_traffic",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-content"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-21 23:40:06",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-97",
+      "source": "office_board",
+      "title": "CMD: TIM: [Тим] https://www.instagram.com/reel/Da-jPxwIOWe/?jplx=NzlocDNxdTlya20y | PROJ: Входящие_Офис",
+      "url": "https://www.instagram.com/reel/Da-jPxwIOWe/?jplx=NzlocDNxdTlya20y",
+      "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -5725,11 +5795,96 @@
         "seo-technical",
         "cro",
         "copywriting",
-        "semrush-competitor-gap"
+        "seo-content"
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:57:10",
+      "updated_at": "2026-11-22 08:28:15",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-98",
+      "source": "office_board",
+      "title": "CMD: TIM: [Тим] https://www.instagram.com/p/Dfs5Rp5E-JX/?img_index=5&evlk=MXNwdmllNXJremVndg== | PROJ: Входящие_Офис",
+      "url": "https://www.instagram.com/p/Dfs5Rp5E-JX/?img_index=5&evlk=MXNwdmllNXJremVndg==",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting",
+        "seo-content"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-22 16:34:03",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-99",
+      "source": "office_board",
+      "title": "CMD: TIM: [Тим] I want to sell service by providing training to build apps how can I build one for my needs and afte | PROJ: Входя",
+      "url": "",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_research",
+      "skills": [
+        "semrush-competitor-gap",
+        "semrush-serp-analysis",
+        "deep-research",
+        "pricing"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: semrush-competitor-gap, semrush-serp-analysis, deep-research).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-22 16:34:03",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-100",
+      "source": "office_board",
+      "title": "CMD: TIM: [Тим] https://www.google.com/url?opi=89978449&q=https://www.comss.ru/page.php%3Fid%3D23006&sa=U&ved=2ahUKE | PROJ: Входя",
+      "url": "https://www.google.com/url?opi=89978449&q=https://www.comss.ru/page.php%3Fid%3D23006&sa=U&ved=2ahUKE",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-22 21:34:13",
+      "user_key": "vlaslav",
+      "user_label": "👑 Власлав (Штаб)"
+    },
+    {
+      "id": "CARD-101",
+      "source": "office_board",
+      "title": "CMD: TIM: [Тим] Сделай нам такой же сайт с такими сервисами для России после детального изучения как это работает? | PROJ: Входящи",
+      "url": "",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-audit",
+        "seo-technical",
+        "cro",
+        "copywriting"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-22 16:34:07",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -5758,7 +5913,7 @@
     {
       "id": "CARD-104",
       "source": "office_board",
-      "title": "TIM: [Тим] https://youtube.com/shorts/HuCODFehKRg?is=8HE1MoXLlXBZ2Wro",
+      "title": "https://youtube.com/shorts/HuCODFehKRg?is=8HE1MoXLlXBZ2Wro",
       "url": "https://youtube.com/shorts/HuCODFehKRg?is=8HE1MoXLlXBZ2Wro",
       "project": "Главный Штаб",
       "status": "done",
@@ -5773,36 +5928,14 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:53:04",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-gh-102",
-      "source": "office_board",
-      "title": "https://www.instagram.com/reel/DfUoq06IRm9/?fqnt=MWZwOWQ4YnFhem13NA==\n\nStudy and tell me how to make this work myself like service",
-      "url": "https://www.instagram.com/reel/DfUoq06IRm9/?fqnt=MWZwOWQ4YnFhem13NA==\\n\\nStudy",
-      "project": "Главный Штаб",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "cro",
-        "copywriting",
-        "seo-content"
-      ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-22 14:30:16",
+      "updated_at": "2026-11-22 14:30:12",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-105",
       "source": "office_board",
-      "title": "TIM: [Тим] The richest person in San Francisco doesn’t work at Anthropic https://www.sfchronicle.com/sf/article/greg-brockman-",
+      "title": "CMD: TIM: [Тим] The richest person in San Francisco doesn’t work at Anthropic https://www.sfchronicle.com/sf/article/greg-brockman",
       "url": "https://www.sfchronicle.com/sf/article/greg-brockman-",
       "project": "Главный Штаб",
       "status": "done",
@@ -5816,16 +5949,16 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:52:01",
+      "updated_at": "2026-11-23 22:48:06",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
-      "id": "CARD-gh-107",
+      "id": "CARD-106",
       "source": "office_board",
-      "title": "📷 Xiaomi 14T (Android 16 / HyperOS 3.0) — Unity Inc · AmneziaVPN Setup For Beeline",
+      "title": "CMD: AUTH_SYNC: Быстрая заявка REQ-029596 (@MShlomoN / @MShlomoN) | PROJ: Входящие_Офис",
       "url": "",
-      "project": "Unity Inc",
+      "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
       "agent_id": "agent_research",
@@ -5837,14 +5970,35 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-23 13:33:00",
+      "updated_at": "2026-11-23 17:30:51",
+      "user_key": "mshlomon",
+      "user_label": "🧪 @MShlomoN (Full-Access QA)"
+    },
+    {
+      "id": "CARD-gh-107",
+      "source": "office_board",
+      "title": "CMD: TIM: [Тим] This is my version of my phone find a folder Unity Inc project in folder amneziavpn setup for beeline | PROJ: Глав",
+      "url": "",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_research",
+      "skills": [
+        "seo-plan",
+        "cro",
+        "deep-research",
+        "semrush-keyword-research"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-23 22:48:06",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-108",
       "source": "office_board",
-      "title": "TIM: [Тим] https://www.facebook.com/share/p/1ChJaWNsh1/",
+      "title": "https://www.facebook.com/share/p/1ChJaWNsh1/",
       "url": "https://www.facebook.com/share/p/1ChJaWNsh1/",
       "project": "Главный Штаб",
       "status": "done",
@@ -5858,7 +6012,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:50:47",
+      "updated_at": "2026-11-23 16:09:45",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -5886,7 +6040,7 @@
     {
       "id": "CARD-110",
       "source": "office_board",
-      "title": "TIM: [Тим] https://aituber.app/",
+      "title": "CMD: TIM: [Тим] https://aituber.app/ | PROJ: Главный Штаб",
       "url": "https://aituber.app/",
       "project": "Главный Штаб",
       "status": "done",
@@ -5901,14 +6055,14 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:48:58",
+      "updated_at": "2026-11-24 18:22:04",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-111",
       "source": "office_board",
-      "title": "TIM: [Тим] https://www.instagram.com/reel/De2l_0uoPLx/?lqvp=d3lhZWs5anhjYzRh",
+      "title": "https://www.instagram.com/reel/De2l_0uoPLx/?lqvp=d3lhZWs5anhjYzRh",
       "url": "https://www.instagram.com/reel/De2l_0uoPLx/?lqvp=d3lhZWs5anhjYzRh",
       "project": "Главный Штаб",
       "status": "done",
@@ -5923,14 +6077,14 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:48:12",
+      "updated_at": "2026-11-24 17:00:49",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-112",
       "source": "office_board",
-      "title": "TIM: [Тим] https://www.instagram.com/reel/DfPtwayN0bR/?dmpr=MTlnbjVhazBrYWxpMg==",
+      "title": "https://www.instagram.com/reel/DfPtwayN0bR/?dmpr=MTlnbjVhazBrYWxpMg==",
       "url": "https://www.instagram.com/reel/DfPtwayN0bR/?dmpr=MTlnbjVhazBrYWxpMg==",
       "project": "Главный Штаб",
       "status": "done",
@@ -5945,14 +6099,14 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:47:41",
+      "updated_at": "2026-11-24 23:43:47",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-113",
       "source": "office_board",
-      "title": "какие у нас есть готовые наработки для Альберты по теме трансформации личности?",
+      "title": "CMD: какие у нас есть готовые наработки для Альберты по теме трансформации личности? | PROJ: Главный Штаб",
       "url": "",
       "project": "Главный Штаб",
       "status": "done",
@@ -5966,179 +6120,9 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:46:50",
+      "updated_at": "2026-11-25 13:14:23",
       "user_key": "alberta",
       "user_label": "💎 Альберта"
-    },
-    {
-      "id": "CARD-106",
-      "source": "office_board",
-      "title": "AUTH_SYNC: Быстрая заявка REQ-029596 (@MShlomoN / @MShlomoN)",
-      "url": "",
-      "project": "Входящие_Офис",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-plan",
-        "cro",
-        "deep-research",
-        "semrush-keyword-research"
-      ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:51:38",
-      "user_key": "mshlomon",
-      "user_label": "🧪 @MShlomoN (Full-Access QA)"
-    },
-    {
-      "id": "CARD-101",
-      "source": "office_board",
-      "title": "TIM: [Тим] Сделай нам такой же сайт с такими сервисами для России после детального изучения как это работает?",
-      "url": "",
-      "project": "Входящие_Офис",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "cro",
-        "copywriting"
-      ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:54:28",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-100",
-      "source": "office_board",
-      "title": "TIM: [Тим] https://www.google.com/url?opi=89978449&q=https://www.comss.ru/page.php%3Fid%3D23006&sa=U&ved=2ahUKE",
-      "url": "https://www.google.com/url?opi=89978449&q=https://www.comss.ru/page.php%3Fid%3D23006&sa=U&ved=2ahUKE",
-      "project": "Входящие_Офис",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "cro",
-        "copywriting"
-      ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:54:54",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-99",
-      "source": "office_board",
-      "title": "TIM: [Тим] I want to sell service by providing training to build apps how can I build one for my needs and afte",
-      "url": "",
-      "project": "Входящие_Офис",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "semrush-competitor-gap",
-        "semrush-serp-analysis",
-        "deep-research",
-        "pricing"
-      ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: semrush-competitor-gap, semrush-serp-analysis, deep-research).",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:55:10",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-98",
-      "source": "office_board",
-      "title": "TIM: [Тим] https://www.instagram.com/p/Dfs5Rp5E-JX/?img_index=5&evlk=MXNwdmllNXJremVndg==",
-      "url": "https://www.instagram.com/p/Dfs5Rp5E-JX/?img_index=5&evlk=MXNwdmllNXJremVndg==",
-      "project": "Входящие_Офис",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "cro",
-        "copywriting",
-        "seo-content"
-      ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:55:47",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-97",
-      "source": "office_board",
-      "title": "TIM: [Тим] https://www.instagram.com/reel/Da-jPxwIOWe/?jplx=NzlocDNxdTlya20y",
-      "url": "https://www.instagram.com/reel/Da-jPxwIOWe/?jplx=NzlocDNxdTlya20y",
-      "project": "Входящие_Офис",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-audit",
-        "seo-technical",
-        "cro",
-        "copywriting",
-        "seo-content"
-      ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:56:21",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-96",
-      "source": "office_board",
-      "title": "TIM: [Тим] Study this project where are they making money from and how to make the same profitable project! Make Deep research",
-      "url": "",
-      "project": "Traffic",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "semrush-competitor-gap",
-        "semrush-serp-analysis",
-        "deep-research",
-        "pricing"
-      ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: semrush-competitor-gap, semrush-serp-analysis, deep-research).",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:56:44",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
-    },
-    {
-      "id": "CARD-94",
-      "source": "office_board",
-      "title": "TIM: [Тим] Как сделать такой роутер самостоятельно для России ? Чтобы работали американские сервисы как этом те",
-      "url": "",
-      "project": "Входящие_Офис",
-      "status": "done",
-      "priority": "done",
-      "agent_id": "agent_research",
-      "skills": [
-        "seo-plan",
-        "cro",
-        "deep-research",
-        "semrush-keyword-research"
-      ],
-      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
-      "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 10:57:43",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-114",
@@ -6157,7 +6141,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 13:41:40",
+      "updated_at": "2026-11-25 13:41:08",
       "user_key": "tatiana",
       "user_label": "🐝 Татьяна"
     },
@@ -6221,7 +6205,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-local, seo-maps, lead-intelligence).",
       "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-25 14:27:00",
+      "updated_at": "2026-11-25 14:30:00",
       "user_key": "alberta",
       "user_label": "💎 Альберта"
     },
@@ -6242,14 +6226,14 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=agent)",
-      "updated_at": "2026-11-25 14:27:00",
+      "updated_at": "2026-11-25 14:30:00",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-117",
       "source": "office_board",
-      "title": "TIM: [Тим] https://www.facebook.com/share/r/1J1RAhAG8v/",
+      "title": "CMD: TIM: [Тим] https://www.facebook.com/share/r/1J1RAhAG8v/ | PROJ: Главный Штаб",
       "url": "https://www.facebook.com/share/r/1J1RAhAG8v/",
       "project": "Главный Штаб",
       "status": "done",
@@ -6263,7 +6247,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-25 22:21:52",
+      "updated_at": "2026-11-26 03:29:12",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -6320,15 +6304,13 @@
       "priority": "done",
       "agent_id": "agent_research",
       "skills": [
-        "team-agent-orchestration",
-        "council",
-        "strategic-compact",
-        "api-connector-builder",
-        "feature-dev"
+        "cold-email",
+        "investor-outreach",
+        "lead-intelligence"
       ],
-      "action_plan_ru": "Агентство развернуто: 7 автономных агентов 24/7, экспресс-аудит (180 сек), недельные видео-спринты, Telegram-команды /agency, полные права для @unityspiritpartners и @mshlomon.",
+      "action_plan_ru": "7 автономных агентов запущены, API и бот подключены.",
       "result": "Статус на доске: done (owner=director_tim)",
-      "updated_at": "2026-11-26 08:03:03",
+      "updated_at": "2026-12-05T13:17:37Z",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -6342,13 +6324,14 @@
       "priority": "done",
       "agent_id": "agent_traffic",
       "skills": [
-        "mobile-responsive-layout",
-        "network-troubleshooter",
-        "security-review"
+        "seo-local",
+        "seo-maps",
+        "lead-intelligence",
+        "offers"
       ],
-      "action_plan_ru": "Мобильная адаптивность хаба подтверждена на экранах 375x812. VPN-каскад 2026 упакован и передан в Личный Офис.",
+      "action_plan_ru": "Мобильная адаптивность проверена (0 overflow). VPN 2026 доставлен.",
       "result": "Статус на доске: done (owner=director_tim)",
-      "updated_at": "2026-11-26 08:03:03",
+      "updated_at": "2026-12-05T13:17:37Z",
       "user_key": "mshlomon",
       "user_label": "🧪 @MShlomoN (Full-Access QA)"
     },
@@ -6432,7 +6415,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-26 06:59:10",
+      "updated_at": "2026-11-26 06:58:44",
       "user_key": "mshlomon",
       "user_label": "🧪 @MShlomoN (Full-Access QA)"
     },
@@ -6458,46 +6441,130 @@
       "user_label": "💎 Альберта"
     },
     {
-      "id": "CARD-gh-138",
+      "id": "CARD-gh-127",
       "source": "office_board",
-      "title": "Практикум для селлеров в Москве\nhttps://dmitri-kovpak.online/?tgclid=ozlH9VHANg5E7Fg_OAtX-4jrZTr7uEOA-045Ey2hQGk",
-      "url": "https://dmitri-kovpak.online/?tgclid=ozlH9VHANg5E7Fg_OAtX-4jrZTr7uEOA-045Ey2hQGk",
-      "project": "Traffic",
+      "title": "CMD: DIRECTOR_ДИРЕКТОР АЛЬБЕРТЫ: Выполнение шага #1 (Alberta) | PROJ: Alberta",
+      "url": "",
+      "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
-      "agent_id": "agent_research",
+      "agent_id": "agent_traffic",
+      "skills": [
+        "seo-local",
+        "seo-maps",
+        "lead-intelligence",
+        "offers"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-local, seo-maps, lead-intelligence).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-26 14:13:23",
+      "user_key": "alberta",
+      "user_label": "💎 Альберта"
+    },
+    {
+      "id": "CARD-gh-132",
+      "source": "office_board",
+      "title": "CMD: TIM: [Директор Альберты]  | PROJ: Alberta",
+      "url": "",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_traffic",
+      "skills": [
+        "seo-local",
+        "seo-maps",
+        "lead-intelligence",
+        "offers"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-local, seo-maps, lead-intelligence).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-27 08:12:38",
+      "user_key": "alberta",
+      "user_label": "💎 Альберта"
+    },
+    {
+      "id": "CARD-gh-133",
+      "source": "office_board",
+      "title": "CMD: TIM: [Директор Альберты]  | PROJ: Alberta",
+      "url": "",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_traffic",
+      "skills": [
+        "seo-local",
+        "seo-maps",
+        "lead-intelligence",
+        "offers"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-local, seo-maps, lead-intelligence).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-27 08:21:08",
+      "user_key": "alberta",
+      "user_label": "💎 Альберта"
+    },
+    {
+      "id": "CARD-gh-134",
+      "source": "office_board",
+      "title": "CMD: TIM: [Директор Альберты]  | PROJ: Alberta",
+      "url": "",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_traffic",
+      "skills": [
+        "seo-local",
+        "seo-maps",
+        "lead-intelligence",
+        "offers"
+      ],
+      "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-local, seo-maps, lead-intelligence).",
+      "result": "Статус на доске: done (owner=gatekeeper)",
+      "updated_at": "2026-11-27 08:21:16",
+      "user_key": "alberta",
+      "user_label": "💎 Альберта"
+    },
+    {
+      "id": "CARD-gh-138",
+      "source": "office_board",
+      "title": "CMD: TIM: [Тим] Практикум для селлеров в Москве\nhttps://dmitri-kovpak.online/?tgclid=ozlH9VHANg5E7Fg_OAtX-4jrZTr7uEOA-045Ey2hQGk |",
+      "url": "https://dmitri-kovpak.online/?tgclid=ozlH9VHANg5E7Fg_OAtX-4jrZTr7uEOA-045Ey2hQGk",
+      "project": "Главный Штаб",
+      "status": "done",
+      "priority": "done",
+      "agent_id": "agent_traffic",
       "skills": [
         "seo-audit",
         "seo-technical",
         "cro",
         "copywriting",
-        "seo-local"
+        "seo-content"
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-29 09:16:41",
+      "updated_at": "2026-11-30 01:03:40",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
     {
       "id": "CARD-gh-139",
       "source": "office_board",
-      "title": "http://FTD.team\nИзучи и создай план для нас как мы можем делать тоже самое",
+      "title": "CMD: TIM: [Тим] http://FTD.team\nИзучи и создай план для нас как мы можем делать тоже самое | PROJ: Traffic",
       "url": "http://FTD.team\\nИзучи",
-      "project": "Traffic",
+      "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
-      "agent_id": "agent_research",
+      "agent_id": "agent_traffic",
       "skills": [
         "seo-audit",
         "seo-technical",
         "cro",
         "copywriting",
-        "semrush-competitor-gap"
+        "seo-content"
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-11-29 09:21:07",
+      "updated_at": "2026-11-30 01:03:40",
       "user_key": "vlaslav",
       "user_label": "👑 Власлав (Штаб)"
     },
@@ -6667,7 +6734,7 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-plan, cro, deep-research).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-03 01:58:15",
+      "updated_at": "2026-12-05 02:42:01",
       "user_key": "alberta",
       "user_label": "💎 Альберта"
     },
@@ -6760,10 +6827,10 @@
       "user_label": "👑 Власлав (Штаб)"
     },
     {
-      "id": "CARD-gh-152",
+      "id": "CARD-gh-159",
       "source": "office_board",
-      "title": "Что мне стоит изучить вместе с тобой их этой информации обучения\n\n[Привязанная ссылка для выполнения]: https://www.threads.com/sha",
-      "url": "https://www.threads.com/share/BAayhFVCDp",
+      "title": "CMD: TIM: [Тим] https://youtube.com/shorts/vspBGjmYeE0?si=nwgsPMHuZZPl6v4j | PROJ: Личный Офис: @true1team",
+      "url": "https://youtube.com/shorts/vspBGjmYeE0?si=nwgsPMHuZZPl6v4j",
       "project": "Главный Штаб",
       "status": "done",
       "priority": "done",
@@ -6777,59 +6844,17 @@
       ],
       "action_plan_ru": "Выполнено и учтено в системе знаний Офиса (скиллы: seo-audit, seo-technical, cro).",
       "result": "Статус на доске: done (owner=gatekeeper)",
-      "updated_at": "2026-12-02 12:14:49",
-      "user_key": "vlaslav",
-      "user_label": "👑 Власлав (Штаб)"
+      "updated_at": "2026-12-04 08:10:11",
+      "user_key": "true1team",
+      "user_label": "🔥 @true1team"
     }
   ],
   "live_feed": [
     {
-      "ts": "2026-12-04T21:29:24Z",
+      "ts": "2026-12-05T13:17:31Z",
       "actor": "Claude SEO-Автопилот",
       "kind": "seo",
       "text": "Выполнен цикл (periodic_6h): локал 98.0/100, домены 81.6/100, задач: 1"
-    },
-    {
-      "ts": "2026-11-19T22:50:07.978274+00:00",
-      "actor": "Директор (Главный Штаб)",
-      "kind": "director",
-      "text": "Исполнен запрос (#87): https://youtube.com/shorts/PXpujJZ_MWA?is=1S1py850MRT8Dlrm"
-    },
-    {
-      "ts": "2026-11-19T22:50:27.555221+00:00",
-      "actor": "Директор (Главный Штаб)",
-      "kind": "director",
-      "text": "Исполнен запрос (#87): Implement this harness to our use — контекст: https://youtube.com/shorts/PXpujJZ_MWA?is=1S1py850MRT8Dlrm (https://youtube.com/shorts/PXpujJZ_MWA?is=1S1py850MRT8Dlrm)"
-    },
-    {
-      "ts": "2026-11-19T23:41:12.317623+00:00",
-      "actor": "Директор (True 1 Team)",
-      "kind": "director",
-      "text": "Исполнен запрос (#88): https://youtube.com/shorts/C8PkQngLV8U?is=RYCn7N3WUiSgnOac"
-    },
-    {
-      "ts": "2026-11-19T23:41:18.805465+00:00",
-      "actor": "Директор (Traffic)",
-      "kind": "director",
-      "text": "Исполнен запрос (#89): Изучи что за сеть и как была сделана, что рекламирует?"
-    },
-    {
-      "ts": "2026-11-19T23:59:30.224365+00:00",
-      "actor": "Директор (Traffic)",
-      "kind": "director",
-      "text": "Исполнен запрос (#89): Nereo.io это рекламируют в ролике что эта за платформа и на чем они зарабатывают деньги. Изучи разбери и создай нам такую же сестему заработка только лучше. — контекст: Изучи что з"
-    },
-    {
-      "ts": "2026-11-20T12:38:01.741293+00:00",
-      "actor": "Директор (Traffic)",
-      "kind": "director",
-      "text": "Исполнен запрос (#90): https://www.instagram.com/p/Df2vZaXE7RH/?img_index=4&cnvx=MTR6NGk1MXc0NTllZw=="
-    },
-    {
-      "ts": "2026-11-20T20:02:56.642546+00:00",
-      "actor": "Директор (Traffic)",
-      "kind": "director",
-      "text": "Исполнен запрос (#91): https://www.instagram.com/reel/DdU3ZaFTFC7/?fqnt=MXM0YjdjNW5sMWNpcw=="
     },
     {
       "ts": "2026-11-21T02:02:47.949226+00:00",
@@ -6848,6 +6873,48 @@
       "actor": "Директор (Traffic)",
       "kind": "director",
       "text": "Исполнен запрос (#-): Study this project where are they making money from and how to make the same profitable project! Make Deep research how to make better project profitable for us!!!"
+    },
+    {
+      "ts": "2026-11-21T20:29:12.722096+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#87): Выполни конкретный Шаг #1 и дай готовый результат по запросу: Что для него сегодня было сделано? https://youtube.com/shorts/PXpujJZ_MWA?is=1S1py850MRT8Dlrm"
+    },
+    {
+      "ts": "2026-11-22T21:30:20.986277+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#103): https://www.instagram.com/reel/DcbbTdxyhbs/?knvt=MWN6NjJ0eGY2ZGVnbg=="
+    },
+    {
+      "ts": "2026-11-22T21:30:31.344564+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#104): https://youtube.com/shorts/HuCODFehKRg?is=8HE1MoXLlXBZ2Wro"
+    },
+    {
+      "ts": "2026-11-22T21:30:46.914396+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#102): https://www.instagram.com/reel/DfUoq06IRm9/?fqnt=MWZwOWQ4YnFhem13NA==\n\nStudy and tell me how to make this work myself like service butter"
+    },
+    {
+      "ts": "2026-11-23T15:04:12.877523+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#105): The richest person in San Francisco doesn’t work at Anthropic https://www.sfchronicle.com/sf/article/greg-brockman-openai-net-worth-22541824.php"
+    },
+    {
+      "ts": "2026-11-23T20:12:41.003545+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#107): This is my version of my phone find a folder Unity Inc project in folder amneziavpn setup for beeline"
+    },
+    {
+      "ts": "2026-11-23T20:17:17.998243+00:00",
+      "actor": "Директор (Главный Штаб)",
+      "kind": "director",
+      "text": "Исполнен запрос (#107): This is my version of my phone find a folder Unity Inc project in folder amneziavpn setup for beeline — контекст: This is my version of my phone find a folder Unity Inc project in "
     }
   ],
   "fetch_errors": []
